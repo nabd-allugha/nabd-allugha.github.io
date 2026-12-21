@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nabd-allugha.pages.dev/sitemap.xml
+Sitemap: https://nabd-allugha.github.io/sitemap.xml
