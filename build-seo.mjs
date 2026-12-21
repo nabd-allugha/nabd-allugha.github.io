@@ -678,7 +678,7 @@ D.grades.forEach((g) => {
     const body = crumbs('<a href="/' + g.id + '/tests/">الاختبارات</a> / ' + esc(cur.l.title)) +
       '<h1 class="page-title">اختبار: ' + esc(cur.l.title) + '</h1>' +
       '<p class="page-sub">' + esc(cur.l.type) + ' · ' + esc(cur.unit.title) + ' · ' + arCount(items.length, 'question') + ' · شهادة تقدير من ٥٠٪</p>' +
-      (g.id === 'p6' ? passageBlock(Q['p6:unit:' + g.units.indexOf(cur.unit) + ':passage'], 'u:' + g.id + ':' + g.units.indexOf(cur.unit)) : '') +
+      passageBlock(Q[g.id + ':unit:' + g.units.indexOf(cur.unit) + ':passage'], 'u:' + g.id + ':' + g.units.indexOf(cur.unit)) +
       '<section class="section"><div class="section-head"><h2>الأسئلة</h2></div><div class="card lsec">' + qList(items) +
       '<p><a class="btn btn-sm" href="/' + g.id + '/lesson/' + i + '/">ذاكر الدرس الأول</a></p></div></section>';
     fs.mkdirSync(dir, { recursive: true });

@@ -1333,7 +1333,7 @@
         inner += '</div>';
         var secH = /^ملخص النص$/.test((sec.h || '').trim()) ? 'ملخص النصّ' : sec.h;
         var secPageMatch = String(sec.source || '').match(/ص\s*([٠-٩0-9]+(?:\s*[–-]\s*[٠-٩0-9]+)?)/);
-        var secPage = secPageMatch && !/ص\s*[٠-٩0-9]/.test(secH || '') ? secPageMatch[1].replace(/\s+/g, '') : '';
+        var secPage = secPageMatch && !/ص\s*[٠-٩0-9]/.test(secH || '') ? secPageMatch[1].replace(/\s+/g, '').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }) : '';
         if (/نصّ الاستماع|نص الاستماع|تفريغ التسجيل/.test(secH)) {
         var lparas = (sec.paras || []).slice();
         if (!lparas.length && sec.list) lparas = sec.list.slice();
@@ -2040,7 +2040,7 @@
       '<h1 class="page-title">' + esc(x.l.title) + '</h1>' +
       '<p class="page-sub">' + esc(x.u.title) + (qn ? ' · ' + arCount(qn,'question') : '') + '</p>' +
       (function () {
-        var ui = g.units.indexOf(x.u), pv = g.id === 'p6' ? unitPassage(g.id, ui) : null;
+        var ui = g.units.indexOf(x.u), pv = unitPassage(g.id, ui);
         return pv ? passageHTML(pv, 'u:' + g.id + ':' + ui) : '';
       })() +
       (qn ? quizSection(g.id, i) : '<div class="note">' + ICONS.info + '<span>أسئلة هذا الدرس قيد الإعداد.</span></div>') +
