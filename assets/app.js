@@ -344,6 +344,64 @@
     return !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
   }
 
+  /* «أصنع قاموسي»: خانات كتابة + حفظ في المتصفح (مفتاح لكل صف/درس) */
+  function dictTable(sec, gid, li) {
+    var rows = sec.table || [];
+    var key = gid + ':' + li;
+    var out = '<div class="lvocab dict" data-dict="' + esc(key) + '">' +
+      '<div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span></div>';
+    for (var r = 0; r < rows.length; r++) {
+      out += '<div class="vrow">' +
+        '<input class="vw din" type="text" data-k="w' + r + '" placeholder="الكلمة" aria-label="الكلمة ' + (r + 1) + '" autocomplete="off">' +
+        '<input class="vm din" type="text" data-k="m' + r + '" placeholder="المعنى" aria-label="المعنى ' + (r + 1) + '" autocomplete="off">' +
+        '</div>';
+    }
+    out += '<div class="dictbar">' +
+      '<button type="button" class="btn btn-sm" data-dict-save>حفظ</button>' +
+      '<button type="button" class="btn btn-line btn-sm" data-dict-clear>مسح</button>' +
+      '<span class="dictmsg" data-dict-msg hidden>اتحفظ ✓</span></div></div>';
+    return out;
+  }
+
+  function wireDict() {
+    var boxes = document.querySelectorAll('[data-dict]');
+    for (var i = 0; i < boxes.length; i++) {
+      (function (box) {
+        if (box.getAttribute('data-wired') === '1') return;
+        box.setAttribute('data-wired', '1');
+        var key = 'nabd:dict:' + box.getAttribute('data-dict');
+        var inputs = box.querySelectorAll('.din');
+        var msg = box.querySelector('[data-dict-msg]');
+        function load() {
+          try {
+            var saved = JSON.parse(localStorage.getItem(key) || '{}');
+            for (var j = 0; j < inputs.length; j++) {
+              var k = inputs[j].getAttribute('data-k');
+              if (saved[k]) inputs[j].value = saved[k];
+            }
+          } catch (e) {}
+        }
+        load();
+        var save = box.querySelector('[data-dict-save]');
+        var clr = box.querySelector('[data-dict-clear]');
+        if (save) save.addEventListener('click', function () {
+          var data = {};
+          for (var j = 0; j < inputs.length; j++) {
+            var k = inputs[j].getAttribute('data-k');
+            if (inputs[j].value.trim()) data[k] = inputs[j].value.trim();
+          }
+          try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+          if (msg) { msg.hidden = false; setTimeout(function () { msg.hidden = true; }, 2000); }
+        });
+        if (clr) clr.addEventListener('click', function () {
+          for (var j = 0; j < inputs.length; j++) inputs[j].value = '';
+          try { localStorage.removeItem(key); } catch (e) {}
+          if (msg) msg.hidden = true;
+        });
+      })(boxes[i]);
+    }
+  }
+
   function vocabTable(sec) {
     var rows = sec.table || [];
     var hasX = rows.some(function (r) { return r && r[2]; });
@@ -1204,7 +1262,9 @@
           var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && !t.open; });
           inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'مهام مفتوحة — اكتب إجابتك ثم اضغط «شوف الإجابة»' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
         }
-        if (sec.table && isVocab(sec)) {
+        if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
+          inner += dictTable(sec, g.id, i);
+        } else if (sec.table && isVocab(sec)) {
           inner += vocabTable(sec);
         } else if (sec.table && sec.cols) {
           var _khatt = /أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '';
@@ -2959,6 +3019,7 @@
     }
     fixHashLinks(app);
     try { wireListen(); } catch (e) {}   /* العناصر اتولدت من جديد بعد الرسم — لازم نربطها */
+    try { wireDict(); } catch (e) {}
 
     if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.getElementById('gamesHost'), parts.slice(1));
     setActive(nav);
@@ -2966,6 +3027,7 @@
     wireToc();
     wireName();
     wireListen();
+    wireDict();
     if (parts[0] === 'lesson') wireQuiz(parts[1], parseInt(parts[2], 10));
     if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && !/^unit\//.test(parts[3])) wireQuiz(parts[1], parseInt(parts[3], 10));
     if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && /^unit\//.test(parts[3])) wireUnitQuiz(parts[1], parseInt(parts[3].split('/')[1], 10));
