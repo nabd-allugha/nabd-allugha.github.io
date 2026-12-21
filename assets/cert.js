@@ -369,18 +369,23 @@ window.NABD_CERT = (function () {
     unit2: {
       src: '/assets/cert/unit2.png', ink: '#1b2e5a', gold: '#8a6a28',
       name:  { x: .505, y: .437, size: .042, max: .48 },
-      test:  { x: .500, y: .462, size: .016, max: .40, color: '#1b2e5a' },
+      test:  { x: .500, y: .471, size: .015, max: .40, color: '#1b2e5a' },
       score: { x: .500, y: .518, size: .019, color: '#8a6a28' },
       date:  { x: .730, y: .815, size: .023, color: '#1b2e5a' },
       num:   { x: .730, y: .845, size: .015, color: '#5a4a22' }
     },
     unit3: {
       src: '/assets/cert/unit3.png', ink: '#1b2e5a', gold: '#8a6a28',
+      /* الأقواس المطبوعة في التصميم بتتغطى بنفس نسيج الخلفية قبل كتابة التاريخ والرقم */
+      cover: [
+        { x: .452, y: .743, w: .182, h: .040, src: .340 },
+        { x: .460, y: .801, w: .176, h: .040, src: .340 }
+      ],
       name:  { x: .352, y: .447, size: .042, max: .33 },
-      test:  { x: .352, y: .297, size: .020, max: .40, color: '#1b2e5a' },
+      test:  { x: .352, y: .312, size: .016, max: .34, color: '#1b2e5a' },
       score: { x: .352, y: .497, size: .020, color: '#8a6a28' },
-      date:  { x: .368, y: .773, size: .017, color: '#1b2e5a' },
-      num:   { x: .368, y: .815, size: .016, color: '#1b2e5a', bare: true }
+      date:  { x: .630, y: .771, size: .021, max: .176, align: 'right', prefix: 'التاريخ: ', color: '#1b2e5a' },
+      num:   { x: .632, y: .829, size: .019, max: .170, align: 'right', prefix: 'رقم الشهادة: ', color: '#1b2e5a' }
     },
     final: {
       src: '/assets/cert/final.png', ink: '#e6c877', gold: '#e6c877',
@@ -427,6 +432,17 @@ window.NABD_CERT = (function () {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
 
+      // تغطية الأقواس المطبوعة في الخلفية بنفس نسيجها
+      if (D0.cover) {
+        D0.cover.forEach(function (c) {
+          var sx = Math.round(img.width * (c.src != null ? c.src : 0.34));
+          var sw = Math.max(4, Math.round(img.width * 0.05));
+          var sy = Math.round(img.height * c.y);
+          var sh = Math.max(4, Math.round(img.height * c.h));
+          ctx.drawImage(img, sx, sy, sw, sh, W * c.x, H * c.y, W * c.w, H * c.h);
+        });
+      }
+
       // اسم الطالب
       var nm = String(data.name || '');
       var ns = fitFont(ctx, nm, W * D0.name.max, Math.round(H * D0.name.size), 700, 'NabdKufi, Tahoma, Arial');
@@ -451,16 +467,28 @@ window.NABD_CERT = (function () {
 
       // التاريخ
       if (D0.date) {
+        var dtxt = (D0.date.prefix || '') + (data.date || today());
+        var dsz = Math.round(H * D0.date.size);
         ctx.fillStyle = D0.date.color || D0.ink;
-        ctx.font = '700 ' + Math.round(H * D0.date.size) + 'px NabdKufi, Tahoma, Arial';
-        ctx.fillText(data.date || today(), W * D0.date.x, H * D0.date.y);
+        ctx.font = '700 ' + dsz + 'px NabdKufi, Tahoma, Arial';
+        if (D0.date.max) dsz = fitFont(ctx, dtxt, W * D0.date.max, dsz, 700, 'NabdKufi, Tahoma, Arial');
+        ctx.font = '700 ' + dsz + 'px NabdKufi, Tahoma, Arial';
+        ctx.textAlign = D0.date.align || 'center';
+        ctx.fillText(dtxt, W * D0.date.x, H * D0.date.y);
+        ctx.textAlign = 'center';
       }
 
       // رقم الشهادة
       if (D0.num && data.certNo) {
+        var ntxt = (D0.num.bare ? '' : (D0.num.prefix || 'رقم الشهادة: ')) + data.certNo;
+        var nsz = Math.round(H * D0.num.size);
         ctx.fillStyle = D0.num.color || D0.ink;
-        ctx.font = '400 ' + Math.round(H * D0.num.size) + 'px NabdKufi, Tahoma, Arial';
-        ctx.fillText((D0.num.bare ? '' : 'رقم الشهادة: ') + data.certNo, W * D0.num.x, H * D0.num.y);
+        ctx.font = '400 ' + nsz + 'px NabdKufi, Tahoma, Arial';
+        if (D0.num.max) nsz = fitFont(ctx, ntxt, W * D0.num.max, nsz, 400, 'NabdKufi, Tahoma, Arial');
+        ctx.font = '400 ' + nsz + 'px NabdKufi, Tahoma, Arial';
+        ctx.textAlign = D0.num.align || 'center';
+        ctx.fillText(ntxt, W * D0.num.x, H * D0.num.y);
+        ctx.textAlign = 'center';
       }
       return canvas;
     });
