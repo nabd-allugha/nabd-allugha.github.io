@@ -3020,6 +3020,11 @@
     fixHashLinks(app);
     try { wireListen(); } catch (e) {}   /* العناصر اتولدت من جديد بعد الرسم — لازم نربطها */
     try { wireDict(); } catch (e) {}
+    /* قسم فيه تمارين تفاعلية جديدة: يتفتح عشان الطالب يشوفها */
+    try {
+      var _ex = document.querySelector('.ex-wrap');
+      if (_ex) { var _exd = _ex.closest ? _ex.closest('details') : null; if (_exd) _exd.open = true; }
+    } catch (e) {}
 
     if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.getElementById('gamesHost'), parts.slice(1));
     setActive(nav);
