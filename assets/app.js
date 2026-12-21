@@ -1208,6 +1208,7 @@
         if (/^نصّ الاستماع$/.test((sec.h || '').trim())) return;
         var empty = !((sec.paras && sec.paras.length) || (sec.list && sec.list.length) || (sec.table && sec.table.length) ||
           (sec.verses && sec.verses.length) || (sec.exercises && sec.exercises.length) || (sec.free && sec.free.length) ||
+          (sec.blocks && sec.blocks.length) ||
           (sec.rubric && sec.rubric.rows && sec.rubric.rows.length));
         if (empty) return;
         /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام.
@@ -1233,10 +1234,28 @@
           return '<div class="vpair"><span class="vhalf">' + esc(v[0]) + '</span>' +
             (v[1] ? '<span class="vhalf">' + esc(v[1]) + '</span>' : '') + '</div>';
         }).join('') + '</div>';
-        if (sec.paras) sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
+        if (sec.blocks && sec.blocks.length) {
+          /* كتل مرتّبة: فقرة/جدول/صورة بترتيبها زي الكتاب */
+          sec.blocks.forEach(function (B) {
+            if (B.type === 'paragraph') {
+              inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(B.text, isNahw).replace(/\n/g, '<br>') + '</p>';
+            } else if (B.type === 'table' && B.cols) {
+              var _rows = '';
+              (B.rows || []).forEach(function (row, ri) {
+                var cells = '';
+                for (var c = 0; c < B.cols; c++) cells += '<span class="tcell">' + (row[c] ? rich(row[c]) : '') + '</span>';
+                _rows += '<div class="trow' + (B.head && ri === 0 ? ' head' : '') + '">' + cells + '</div>';
+              });
+              inner += '<div class="ltbl" style="--cols:' + B.cols + '">' + _rows + '</div>';
+            } else if (B.type === 'image' && B.src) {
+              inner += '<img src="' + esc(B.src) + '" alt="' + esc(B.alt || '') + '" loading="lazy" style="display:block;width:100%;max-width:100%;height:auto;margin:12px auto 0">';
+            }
+          });
+        } else if (sec.paras) sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
         var _rubHead = /^(أقيّم|أقيم|أطوّر أدائي|أطور أدائي)/.test((sec.h || '').trim());
         var _rub = (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) ? sec.rubric : ((_rubHead && sec.list) ? { rows: sec.list } : null);
-        if (sec.list && !_rub) inner += '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (t) { return '<li' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</li>'; }).join('') + '</ul>';
+        var _isTadribat = (sec.h || '').trim() === 'تدريبات';
+        if (sec.list && !_rub && !_isTadribat) inner += '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (t) { return '<li' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</li>'; }).join('') + '</ul>';
         if (_rub) {
           var _rc = _rub.cols || ['سأحاول مرّة أخرى', 'حقّقت الهدف', 'أظهرت تقدّمًا'];
           inner += '<div class="lrubric" data-rubric="1"><div class="lr-row lr-head"><span class="lr-t">البند</span>' +
