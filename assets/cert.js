@@ -1,0 +1,366 @@
+/* شهادة التدريب — رسم على canvas بحيث تتحفظ صورة أو تتطبع PDF من الموبايل.
+   هوية واحدة، وتصميم مختلف: المرحلة الابتدائية بحيوية وألوان، والإعدادية أهدى وأكثر رسمية. */
+/* الأرقام في الشهادة باللاتيني: الخط بيخلي ٥ تشبه ٠ */
+  function latNum(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);});}
+
+window.NABD_CERT = (function () {
+  var AR_D = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
+
+  function today() {
+    var d = new Date();
+    return num(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + num(d.getFullYear());
+  }
+
+  function theme(gid) {
+    return (gid === 'p4' || gid === 'p5' || gid === 'p6') ? 'primary' : 'prep';
+  }
+
+  function fonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('700 40px NabdKufi'),
+      document.fonts.load('400 30px NabdNaskh'),
+      document.fonts.load('700 30px NabdNaskh')
+    ]).catch(function () {});
+  }
+
+  function line(ctx, x1, y1, x2, y2, color, w) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = w;
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  function diamond(ctx, x, y, r, color) {
+    ctx.beginPath(); ctx.fillStyle = color;
+    ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* data: {name, gradeLabel, gradeShort, lesson, unit, right, total, pct, level} */
+  function renderClassic(canvas, data) {
+    return fonts().then(function () {
+      var W = 1400, H = 990;
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      var th = data.theme || 'primary';
+      var NAVY = '#203864', GOLD = '#C9A227', CREAM = th === 'primary' ? '#FDF2DC' : '#FFFDF6';
+      var INK = '#1b2a46';
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      // خلفية
+      ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
+
+      if (th === 'primary') {
+        // نقاط ملوّنة خفيفة في الأركان
+        var dots = [[70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]];
+        dots.forEach(function (p, i) {
+          ctx.beginPath(); ctx.fillStyle = i % 2 ? 'rgba(201,162,39,.22)' : 'rgba(32,56,100,.10)';
+          ctx.arc(p[0], p[1], 42, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.strokeStyle = NAVY; ctx.lineWidth = 16; ctx.strokeRect(26, 26, W - 52, H - 52);
+        ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(56, 56, W - 112, H - 112);
+      } else {
+        ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.strokeRect(40, 40, W - 80, H - 80);
+        ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.strokeRect(58, 58, W - 116, H - 116);
+        line(ctx, 120, 120, W - 120, 120, 'rgba(32,56,100,.16)', 1);
+      }
+
+      // هوية أعلى
+      ctx.fillStyle = NAVY;
+      ctx.font = '700 30px NabdKufi, Tahoma, Arial';
+      ctx.fillText('نبض اللغة العربية', W / 2, th === 'primary' ? 128 : 118);
+      ctx.fillStyle = GOLD;
+      ctx.font = '400 22px NabdKufi, Tahoma, Arial';
+      ctx.fillText('الأستاذ تميم عبدالتواب', W / 2, th === 'primary' ? 166 : 154);
+
+      // عنوان الشهادة
+      ctx.fillStyle = NAVY;
+      ctx.font = th === 'primary' ? '700 74px NabdKufi, Tahoma, Arial' : '700 64px NabdNaskh, Tahoma, Arial';
+      ctx.fillText(data.title, W / 2, th === 'primary' ? 300 : 290);
+      // خط ذهبي تحت العنوان
+      var tw = Math.min(560, ctx.measureText(data.title).width + 120);
+      line(ctx, W / 2 - tw / 2, (th === 'primary' ? 300 : 290) + 26, W / 2 + tw / 2, (th === 'primary' ? 300 : 290) + 26, GOLD, 5);
+      diamond(ctx, W / 2, (th === 'primary' ? 300 : 290) + 26, 9, GOLD);
+
+      // سطر التفريق تحت العنوان
+      if (data.subtitle) {
+        ctx.fillStyle = GOLD;
+        ctx.font = '700 26px NabdKufi, Tahoma, Arial';
+        ctx.fillText(data.subtitle, W / 2, (th === 'primary' ? 300 : 290) + 66);
+      }
+
+      // «تُمنح هذه الشهادة إلى»
+      ctx.fillStyle = 'rgba(32,56,100,.72)';
+      ctx.font = '400 28px NabdNaskh, Tahoma, Arial';
+      ctx.fillText('تُمنح هذه الشهادة إلى', W / 2, 432);
+
+      // الاسم
+      ctx.fillStyle = INK;
+      ctx.font = '700 66px NabdKufi, Tahoma, Arial';
+      ctx.fillText(data.name, W / 2, 518);
+      var nw = data.blank ? 760 : Math.min(900, ctx.measureText(data.name).width + 160);
+      line(ctx, W / 2 - nw / 2, 540, W / 2 + nw / 2, 540, 'rgba(201,162,39,.85)', 3);
+
+      // السطر التوضيحي
+      ctx.fillStyle = INK;
+      ctx.font = '400 30px NabdNaskh, Tahoma, Arial';
+      ctx.fillText(data.line1, W / 2, 596);
+      ctx.fillStyle = 'rgba(32,56,100,.8)';
+      ctx.font = '400 26px NabdNaskh, Tahoma, Arial';
+      ctx.fillText(data.line2, W / 2, 640);
+
+      // النتيجة في إطار
+      var bw = 470, bh = 96, bx = W / 2 - bw / 2, by = 672;
+      ctx.fillStyle = th === 'primary' ? 'rgba(201,162,39,.14)' : 'rgba(32,56,100,.06)';
+      ctx.strokeStyle = th === 'primary' ? 'rgba(201,162,39,.75)' : 'rgba(32,56,100,.35)';
+      ctx.lineWidth = 3;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 22); ctx.fill(); ctx.stroke(); }
+      else { ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh); }
+      ctx.fillStyle = NAVY;
+      ctx.font = '700 38px NabdKufi, Tahoma, Arial';
+      ctx.fillText('النتيجة: ' + latNum(data.score), W / 2, by + 62);
+
+      // التاريخ + التوقيع
+      var fy = H - 108;
+      ctx.fillStyle = 'rgba(32,56,100,.78)';
+      ctx.font = '400 24px NabdNaskh, Tahoma, Arial';
+      ctx.fillText('التاريخ: ' + data.date, W - 150, fy);
+      line(ctx, W - 430, fy + 14, W - 150, fy + 14, 'rgba(32,56,100,.35)', 2);
+
+      ctx.fillStyle = 'rgba(32,56,100,.78)';
+      ctx.fillText('التوقيع', 300, fy - 44);
+      ctx.fillStyle = NAVY;
+      ctx.font = '700 30px NabdKufi, Tahoma, Arial';
+      ctx.fillText('الأستاذ تميم عبدالتواب', 300, fy);
+      line(ctx, 120, fy + 14, 480, fy + 14, 'rgba(32,56,100,.35)', 2);
+
+      // ختم
+      var cx = W / 2, cy = fy - 6;
+      ctx.beginPath(); ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(201,162,39,.5)'; ctx.lineWidth = 2; ctx.arc(cx, cy, 41, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = NAVY; ctx.font = '700 30px NabdKufi, Tahoma, Arial';
+      ctx.fillText('نبض', cx, cy + 4);
+      ctx.fillStyle = GOLD; ctx.font = '400 12px NabdKufi, Tahoma, Arial';
+      ctx.fillText('اللغة العربية', cx, cy + 28);
+
+
+      return canvas;
+    });
+  }
+
+  /* شهادة إتمام الوحدة — تصميم مستقل تمامًا: كحلي غامق، إطار مزدوج، زخارف أركان،
+     نجمة ثمانية، شريط سفلي. مش نسخة مكبّرة من شهادة الدرس. */
+  function renderUnit(canvas, data) {
+    return fonts().then(function () {
+      var W = 1680, H = 1188;
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      var NAVY = '#14203c', DEEP = '#0d1730', GOLD = '#C9A227', LGOLD = '#E7C866', CREAM = '#FDF2DC';
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      var bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, NAVY); bg.addColorStop(.55, '#1b2c52'); bg.addColorStop(1, DEEP);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 10; ctx.strokeRect(34, 34, W - 68, H - 68);
+      ctx.strokeStyle = 'rgba(231,200,102,.55)'; ctx.lineWidth = 2; ctx.strokeRect(58, 58, W - 116, H - 116);
+
+      function corner(x, y, sx, sy) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy);
+        ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.beginPath();
+        ctx.moveTo(0, 120); ctx.lineTo(0, 0); ctx.lineTo(120, 0); ctx.stroke();
+        ctx.strokeStyle = 'rgba(231,200,102,.8)'; ctx.lineWidth = 3; ctx.beginPath();
+        ctx.moveTo(0, 84); ctx.lineTo(0, 0); ctx.lineTo(84, 0); ctx.stroke();
+        diamond(ctx, 0, 0, 9, GOLD);
+        ctx.restore();
+      }
+      corner(74, 74, 1, 1); corner(W - 74, 74, -1, 1);
+      corner(74, H - 74, 1, -1); corner(W - 74, H - 74, -1, -1);
+
+      var cx = W / 2;
+      // وردة ذهبية أعلى الشهادة
+      ctx.save(); ctx.translate(cx, 128);
+      for (var i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath(); ctx.fillStyle = 'rgba(201,162,39,.85)';
+        ctx.ellipse(0, -42, 9, 20, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.fillStyle = GOLD; ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.fillStyle = NAVY; ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = CREAM; ctx.font = '700 30px NabdKufi, Tahoma, Arial';
+      ctx.fillText('نبض اللغة العربية', cx, 238);
+      ctx.fillStyle = LGOLD; ctx.font = '400 21px NabdKufi, Tahoma, Arial';
+      ctx.fillText('الأستاذ تميم عبدالتواب', cx, 270);
+
+      ctx.fillStyle = CREAM; ctx.font = '700 78px NabdKufi, Tahoma, Arial';
+      ctx.fillText(data.title, cx, 382);
+      line(ctx, cx - 330, 412, cx + 330, 412, GOLD, 5);
+      diamond(ctx, cx, 412, 11, GOLD);
+      line(ctx, cx - 230, 436, cx + 230, 436, 'rgba(231,200,102,.5)', 2);
+
+      if (data.level) {
+        ctx.fillStyle = LGOLD; ctx.font = '700 30px NabdKufi, Tahoma, Arial';
+        ctx.fillText(data.level, cx, 482);
+      }
+      if (data.subtitle) {
+        ctx.fillStyle = CREAM; ctx.font = '700 36px NabdKufi, Tahoma, Arial';
+        ctx.fillText(data.subtitle, cx, 518);
+      }
+
+      ctx.fillStyle = 'rgba(253,242,220,.92)'; ctx.font = '400 34px NabdNaskh, Tahoma, Arial';
+      ctx.fillText('تُمنح هذه الشهادة إلى', cx, 580);
+
+      ctx.fillStyle = CREAM; ctx.font = '700 74px NabdKufi, Tahoma, Arial';
+      ctx.fillText(data.name, cx, 668);
+      var nw = data.blank ? 820 : Math.min(980, ctx.measureText(data.name).width + 200);
+      line(ctx, cx - nw / 2, 694, cx + nw / 2, 694, GOLD, 3);
+
+      ctx.fillStyle = CREAM; ctx.font = '400 40px NabdNaskh, Tahoma, Arial';
+      ctx.fillText(data.line1, cx, 754);
+      ctx.fillStyle = 'rgba(253,242,220,.92)'; ctx.font = '400 33px NabdNaskh, Tahoma, Arial';
+      ctx.fillText(data.line2, cx, 800);
+
+      var bw = 540, bh = 104, bx = cx - bw / 2, by = 826;
+      ctx.fillStyle = 'rgba(201,162,39,.12)'; ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 16); ctx.fill(); ctx.stroke(); }
+      else { ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh); }
+      ctx.fillStyle = CREAM; ctx.font = '700 40px NabdKufi, Tahoma, Arial';
+      ctx.fillText('النتيجة: ' + latNum(data.score), cx, by + 66);
+
+      var fy = H - 140;
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(253,242,220,.92)'; ctx.font = '400 28px NabdNaskh, Tahoma, Arial';
+      ctx.fillText('التاريخ: ' + data.date, W - 140, fy);
+      ctx.restore();
+      line(ctx, W - 540, fy + 16, W - 150, fy + 16, 'rgba(231,200,102,.45)', 2);
+
+      ctx.fillStyle = 'rgba(253,242,220,.92)'; ctx.font = '400 28px NabdNaskh, Tahoma, Arial';
+      ctx.fillText('توقيع الأستاذ', 330, fy - 44);
+      ctx.fillStyle = CREAM; ctx.font = '700 34px NabdKufi, Tahoma, Arial';
+      ctx.fillText('تميم عبدالتواب', 330, fy);
+      line(ctx, 150, fy + 16, 510, fy + 16, 'rgba(231,200,102,.45)', 2);
+
+      // ميدالية الختم: نجمة ثمانية داخل حلقتين
+      ctx.save(); ctx.translate(cx, fy - 34);
+      ctx.beginPath(); ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(231,200,102,.6)'; ctx.lineWidth = 2; ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.fillStyle = 'rgba(201,162,39,.16)';
+      for (var j = 0; j < 8; j++) {
+        var a1 = j * Math.PI / 4, a2 = a1 + Math.PI / 8;
+        var r1 = 44, r2 = 20;
+        if (j === 0) ctx.moveTo(Math.cos(a1) * r1, Math.sin(a1) * r1);
+        else ctx.lineTo(Math.cos(a1) * r1, Math.sin(a1) * r1);
+        ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+      }
+      ctx.closePath(); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = CREAM; ctx.font = '700 34px NabdKufi, Tahoma, Arial';
+      ctx.fillText('نبض', 0, 12);
+      ctx.fillStyle = LGOLD; ctx.font = '400 14px NabdKufi, Tahoma, Arial';
+      ctx.fillText('إتمام وحدة', 0, 36);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(201,162,39,.16)'; ctx.fillRect(72, H - 118, W - 144, 44);
+      ctx.fillStyle = LGOLD; ctx.font = '400 22px NabdKufi, Tahoma, Arial';
+      ctx.fillText('نبض اللغة العربية — الأستاذ تميم عبدالتواب — منهج وزارة التربية والتعليم', cx, H - 88);
+
+      return canvas;
+    });
+  }
+
+
+  /* ---------- تصميم شهادة الأستاذ (خلفية صورة) ---------- */
+  var BG_SRC = 'assets/cert-bg.jpg';
+  var bgPromise = null;
+  /* إحداثيات النص كنسبة من أبعاد الصورة — مقاسة من التصميم نفسه */
+  var BG = {
+    nameX: 0.408, nameY: 0.489, nameMax: 0.272, nameSize: 0.056, nameColor: '#1B2E5A',
+    dotX0: 0.256, dotX1: 0.612, dotSrcY: 0.4770, dotSrcH: 0.0090, dotDstY: 0.4890, dotDstH: 0.0110, paper: '#FBEFD6',
+    scoreX: 0.422, scoreY: 0.548, scoreSize: 0.030, scoreColor: '#8A6A28',
+    dateX: 0.633, dateY: 0.852, dateSize: 0.040, dateColor: '#1F2E5A'
+  };
+
+  function loadBg() {
+    if (bgPromise) return bgPromise;
+    bgPromise = new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('cert-bg')); };
+      img.src = BG_SRC;
+    });
+    return bgPromise;
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function numericDate(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate());
+  }
+
+  function renderDesign(canvas, data) {
+    return fonts().then(function () { return loadBg(); }).then(function (img) {
+      var W = 1400, H = Math.round(W * img.height / img.width);
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, W, H);
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      // نمحو النقط كلها: ننسخ شريطًا نظيفًا من الورق فوق سطر النقط بالكامل
+      var dotW = img.width * (BG.dotX1 - BG.dotX0);
+      ctx.drawImage(img,
+        img.width * BG.dotX0, img.height * BG.dotSrcY, dotW, img.height * BG.dotSrcH,
+        W * BG.dotX0, H * BG.dotDstY, W * (BG.dotX1 - BG.dotX0), H * BG.dotDstH);
+
+      var name = data.name || '';
+      var size = Math.round(H * BG.nameSize);
+      ctx.fillStyle = BG.nameColor;
+      do {
+        ctx.font = '700 ' + size + 'px NabdKufi, Tahoma, Arial';
+        if (ctx.measureText(name).width <= W * BG.nameMax || size <= 14) break;
+        size -= 2;
+      } while (true);
+      ctx.fillText(name, W * BG.nameX, H * BG.nameY);
+      // خط ذهبي رفيع تحت الاسم
+      ctx.strokeStyle = 'rgba(201,162,39,.55)';
+      ctx.lineWidth = Math.max(2, Math.round(H * 0.0022));
+      ctx.beginPath();
+      ctx.moveTo(W * 0.268, H * 0.5015);
+      ctx.lineTo(W * 0.570, H * 0.5015);
+      ctx.stroke();
+
+      // الدرجة
+      if (data.score) {
+        ctx.fillStyle = BG.scoreColor;
+        ctx.font = '700 ' + Math.round(H * BG.scoreSize) + 'px NabdKufi, Tahoma, Arial';
+        ctx.fillText('النتيجة: ' + latNum(data.score), W * BG.scoreX, H * BG.scoreY);
+      }
+
+      // التاريخ
+      ctx.fillStyle = BG.dateColor;
+      ctx.font = '700 ' + Math.round(H * BG.dateSize) + 'px Georgia, Times New Roman, serif';
+      ctx.fillText(data.dateISO || numericDate(data.dateMs), W * BG.dateX, H * BG.dateY);
+
+      return canvas;
+    });
+  }
+
+  /* الواجهة: تصميم الأستاذ أولًا، ولو الصورة مش متاحة نرجع للتصميم القديم */
+  function render(canvas, data) {
+    if (data && data.design === 'classic') return renderClassic(canvas, data);
+    return renderDesign(canvas, data).catch(function () { return renderClassic(canvas, data); });
+  }
+
+  return { render: render, renderClassic: renderClassic, renderUnit: renderUnit, theme: theme, num: num, today: today };
+
+})();

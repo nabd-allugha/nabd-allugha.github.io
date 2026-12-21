@@ -1,0 +1,27 @@
+# هيدرز الأمان والكاش — صيغة Cloudflare Pages / Netlify
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+
+# الألعاب مش للفهرسة (صفحات تفاعلية كتير ومحتوى رفيع)
+/games/*
+  X-Robots-Tag: noindex, follow
+/games/
+  X-Robots-Tag: noindex, follow
+
+# شل التطبيق
+/200.html
+  X-Robots-Tag: noindex, follow
+/200
+  X-Robots-Tag: noindex, follow
