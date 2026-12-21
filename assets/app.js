@@ -187,7 +187,15 @@
   }
 
   function quizCount(gid, i) {
-    var it = (window.NABD_QUIZ || {})[gid + ':' + i];
+    var all = window.NABD_QUIZ || {};
+    if (gid === 'p6') {
+      var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/);
+      if (m && Number(m[1]) === Number(i)) {
+        var t = all['p6:test:' + i];
+        if (t && t.length) return t.length;
+      }
+    }
+    var it = all[gid + ':' + i];
     return (it && it.length) ? it.length : 0;
   }
 
