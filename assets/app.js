@@ -1077,9 +1077,20 @@
         var li = sh.closest('.bfree-item');
         var ans = li ? li.querySelector('.bfree-ans') : null;
         if (!ans) return;
+        var ta0 = li ? li.querySelector('.bfree-in') : null;
+        if (ans.hidden) {
+          var attempt = ta0 ? String(ta0.value || '').replace(/\s+/g, '') : '';
+          if (attempt.length < 15) {
+            if (ta0 && ta0.focus) ta0.focus();
+            sh.textContent = 'اكتب محاولتك الأول (١٥ حرفًا على الأقل)';
+            sh.classList.add('bfree-need');
+            setTimeout(function () { sh.textContent = 'تحقّق'; sh.classList.remove('bfree-need'); }, 2200);
+            return;
+          }
+        }
         var opening = ans.hidden;
         ans.hidden = !opening;
-        sh.textContent = opening ? 'إخفاء الإجابة' : 'شوف الإجابة';
+        sh.textContent = opening ? 'إخفاء الإجابة' : 'تحقّق';
         return;
       }
       var cl = e.target && e.target.closest ? e.target.closest('[data-free-clear]') : null;
@@ -1273,7 +1284,7 @@
               freeHtml += '<li class="bfree-item"><div class="bfree-q">' + rich(t.q) + '</div>' +
                 '<textarea class="bfree-in" rows="3" placeholder="اكتب إجابتك هنا…" style="display:block;width:100%;max-width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.8;padding:9px 11px;border:1px solid rgba(32,56,100,.28);border-radius:10px;background:#fff;color:#2b2a26;resize:vertical"></textarea>' +
                 '<div class="bfree-acts">' +
-                (_openOnly ? '' : '<button type="button" class="btn btn-sm" data-free-show="1">شوف الإجابة</button>') +
+                (_openOnly ? '' : '<button type="button" class="btn btn-sm" data-free-show="1">تحقّق</button>') +
                 '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
                 (_openOnly ? '' : '<div class="bfree-ans" hidden><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(t.a || '') + '</div>') + '</li>';
             } else {
@@ -1281,7 +1292,7 @@
             }
           });
           var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && !t.open; });
-          inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'مهام مفتوحة — اكتب إجابتك ثم اضغط «شوف الإجابة»' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
+          inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'مهام مفتوحة — اكتب محاولتك ثم اضغط «تحقّق» لتظهر إجابة مقترحة' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
         }
         if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
           inner += dictTable(sec, g.id, i);
