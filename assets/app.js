@@ -1254,8 +1254,7 @@
         } else if (sec.paras) sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
         var _rubHead = /^(أقيّم|أقيم|أطوّر أدائي|أطور أدائي)/.test((sec.h || '').trim());
         var _rub = (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) ? sec.rubric : ((_rubHead && sec.list) ? { rows: sec.list } : null);
-        var _isTadribat = (sec.h || '').trim() === 'تدريبات';
-        if (sec.list && !_rub && !_isTadribat) inner += '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (t) { return '<li' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</li>'; }).join('') + '</ul>';
+        if (sec.list && !_rub) inner += '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (t) { return '<li' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</li>'; }).join('') + '</ul>';
         if (_rub) {
           var _rc = _rub.cols || ['سأحاول مرّة أخرى', 'حقّقت الهدف', 'أظهرت تقدّمًا'];
           inner += '<div class="lrubric" data-rubric="1"><div class="lr-row lr-head"><span class="lr-t">البند</span>' +
