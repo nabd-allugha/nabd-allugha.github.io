@@ -1210,11 +1210,10 @@
           (sec.verses && sec.verses.length) || (sec.exercises && sec.exercises.length) || (sec.free && sec.free.length) ||
           (sec.rubric && sec.rubric.rows && sec.rubric.rows.length));
         if (empty) return;
-        /* «تدريبات»: كارت فاضي مقفول زي القديم — الأنشطة والأسئلة متكررة في «تدريب على الدرس» و«تدريب تفاعلي» */
+        /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام.
+           استثناء واحد: لو الدرس ليه بيانات في محرّك التمارين التفاعلية، المحرّك هو اللي بيعرضها. */
         if ((sec.h || '').trim() === 'تدريبات') {
-          droppedSec[k] = 1;
-          secs.push({ id: 's' + k, h: 'تدريبات', open: false, body: '<div class="card lsec"></div>' });
-          return;
+          if (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) return;
         }
         var isNahw = g.id === 'p4' && /نحو/.test(sec.h || '');
         var inner = '<div class="card lsec">';
