@@ -189,7 +189,8 @@
   function quizCount(gid, i) {
     var all = window.NABD_QUIZ || {};
     if (gid === 'p6') {
-      var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/);
+      var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/) ||
+              (window.location.pathname || '').match(/\/p6\/tests\/(\d+)\/?(?:$|\?)/);
       if (m && Number(m[1]) === Number(i)) {
         var t = all['p6:test:' + i];
         if (t && t.length) return t.length;
@@ -1388,7 +1389,8 @@
   function quizItems(gid, i) {
     /* سادسة: صفحة الاختبار /p6/tests/<i> بتقرا البنك الكامل p6:test:<i> */
     if (gid === 'p6') {
-      var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/);
+      var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/) ||
+              (window.location.pathname || '').match(/\/p6\/tests\/(\d+)\/?(?:$|\?)/);
       if (m && Number(m[1]) === Number(i)) {
         var t = QZ()['p6:test:' + i];
         if (t && t.length) return t;
