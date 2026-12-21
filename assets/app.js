@@ -1226,6 +1226,8 @@
         if (/نصّ الاستماع|نص الاستماع|تفريغ التسجيل/.test(secH)) {
         var lparas = (sec.paras || []).slice();
         if (!lparas.length && sec.list) lparas = sec.list.slice();
+        /* لا نصّ استماع في الكتاب: السكشن بيتشال بالكامل */
+        if (!lparas.length || lparas.every(function (t) { return /لا نضيف إلى الكتاب ما ليس فيه/.test(String(t)); })) return;
         secs.push({ id: 's' + k, h: 'نصّ الاستماع', open: true, body: listenCard('l:' + g.id + ':' + i, lparas) });
         return;
       }

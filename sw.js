@@ -1,4 +1,4 @@
-const VERSION = "v765";
+const VERSION = "v766";
 var ASSETS = [
   './',
   'index.html',
