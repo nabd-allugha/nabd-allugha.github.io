@@ -1374,6 +1374,14 @@
   function QZ() { return window.NABD_QUIZ || {}; }
 
   function quizItems(gid, i) {
+    /* سادسة: صفحة الاختبار /p6/tests/<i> بتقرا البنك الكامل p6:test:<i> */
+    if (gid === 'p6') {
+      var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/);
+      if (m && Number(m[1]) === Number(i)) {
+        var t = QZ()['p6:test:' + i];
+        if (t && t.length) return t;
+      }
+    }
     var it = QZ()[gid + ':' + i];
     return (it && it.length) ? it : null;
   }
@@ -2017,6 +2025,10 @@
       '<p class="crumbs"><a href="#/grade/' + g.id + '/tests">الاختبارات</a> / ' + esc(x.l.title) + '</p>' +
       '<h1 class="page-title">' + esc(x.l.title) + '</h1>' +
       '<p class="page-sub">' + esc(x.u.title) + (qn ? ' · ' + arCount(qn,'question') : '') + '</p>' +
+      (function () {
+        var ui = g.units.indexOf(x.u), pv = g.id === 'p6' ? unitPassage(g.id, ui) : null;
+        return pv ? passageHTML(pv, 'u:' + g.id + ':' + ui) : '';
+      })() +
       (qn ? quizSection(g.id, i) : '<div class="note">' + ICONS.info + '<span>أسئلة هذا الدرس قيد الإعداد.</span></div>') +
       '</div>';
   }
