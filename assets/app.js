@@ -186,6 +186,14 @@
     '</div>';
   }
 
+  function pageHTML(p) {
+    var t = String(p || '').trim();
+    if (!t) return '';
+    var m = t.match(/^ص\s*(.*)$/);
+    if (!m) return esc(t);
+    return 'ص<bdi dir="ltr">' + esc(m[1].trim()) + '</bdi>';
+  }
+
   function quizCount(gid, i) {
     var all = window.NABD_QUIZ || {};
     if (gid === 'p6') {
@@ -1191,7 +1199,7 @@
       '<p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/grades">الصفوف</a> / ' +
       '<a href="#/grade/' + g.id + '">' + esc(g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
-      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + ((l.pages || (c && c.pages)) ? ' · <bdi dir="ltr">' + esc(l.pages || c.pages) + '</bdi>' : '') + '</p>' +
+      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + ((l.pages || (c && c.pages)) ? ' · ' + pageHTML(l.pages || c.pages) : '') + '</p>' +
       (introLines ? '<p class="page-intro">' + introLines.map(function (x) { return rich(x); }).join(' ') + '</p>' : '') +
       (l.author ? '<p class="page-author">' + esc(l.author) + '</p>' : '') +
       nameBlock() +

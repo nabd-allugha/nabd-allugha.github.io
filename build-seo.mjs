@@ -149,6 +149,14 @@ const vocabTable = (sec) => {
   return h + '</div>';
 };
 
+const pageHTML = (p) => {
+  const t = String(p || '').trim();
+  if (!t) return '';
+  const m = t.match(/^ص\s*(.*)$/);
+  if (!m) return esc(t);
+  return 'ص<bdi dir="ltr">' + esc(m[1].trim()) + '</bdi>';
+};
+
 const flat = (g) => {
   const out = [];
   g.units.forEach((u) => u.lessons.forEach((l) => out.push({ l, unit: u })));
@@ -399,7 +407,7 @@ for (const g of D.grades) {
     if (!c) return;
     let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
-      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + esc(l.pages) : '') + '</p>';
+      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
     /* شريط الاسم ستاتيك من أول رسمة عشان ظهوره ميزقش زرار التشغيل */
     body += '<div class="nbar nbar-ask" data-nbar-ask>' +
       '<label class="nlabel" for="topName">اكتب اسمك الأول، عشان يتحفظ ويتكتب في الشهادة</label>' +
