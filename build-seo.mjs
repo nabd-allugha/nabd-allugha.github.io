@@ -863,6 +863,7 @@ Object.keys(GTYPES).forEach((tid) => {
   const typeRows = Object.keys(ALLTYPES).map((tid) => {
     const t = ALLTYPES[tid];
     const n = gamePages.filter((x) => x.tid === tid).length;
+    if (!n) return '';
     return '<li><a href="/games/' + tid + '/">' + esc(t.name) + '</a> <small>(' + arCount(n, 'game') + ')</small>' + (t.goal ? ' — ' + esc(t.goal) : '') + '</li>';
   }).join('');
 
