@@ -1,0 +1,40 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة الشهادة</title>
+<link rel="stylesheet" href="/assets/style.min.css">
+<style>
+  body{margin:0;background:#0f1b33;padding:16px;font-family:system-ui,Tahoma,sans-serif}
+  .wrap{max-width:1400px;margin:0 auto}
+  canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .bar{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 6px;color:#FDF2DC}
+  .bar input{padding:8px 10px;border-radius:8px;border:1px solid #C9A227;font:inherit;width:220px}
+  .bar button{padding:8px 14px;border-radius:8px;border:0;background:#C9A227;color:#0f1b33;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <input id="nm" value="أحمد محمود عبد الرحمن" maxlength="40">
+    <input id="sc" value="٩ من ١٠ (٩٠٪)" maxlength="40">
+    <button id="go" type="button">ارسم</button>
+  </div>
+  <canvas id="cv"></canvas>
+</div>
+<script src="/assets/cert.min.js"></script>
+<script>
+  function draw() {
+    var name = document.getElementById('nm').value || 'اسم الطالب';
+    var score = document.getElementById('sc').value || '';
+    window.NABD_CERT.render(document.getElementById('cv'), {
+      name: name, score: score, dateMs: Date.now(), design: 'teacher'
+    });
+  }
+  document.getElementById('go').addEventListener('click', draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); else draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# إعدادات نيتفلاي — موقع نبض اللغة العربية
+# قواعد التوجيه كلها في _redirects (ملف واحد مرتب، أول قاعدة مطابقة هي اللي بتتنفذ)
+[build]
+  publish = "."
+
+# هيدرز أمان
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+# كاش طويل للملفات الثابتة
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# نوع المحتوى الصحيح لملف الـPWA
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

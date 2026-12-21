@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>t</title>
+<body><pre id="out">running</pre>
+<iframe id="f" style="width:420px;height:900px"></iframe>
+<script>
+var LESSON = new URLSearchParams(location.search).get('l') || '/p5/lesson/0/';
+var f = document.getElementById('f'), out = document.getElementById('out');
+f.src = LESSON;
+f.onload = function () {
+  try { f.contentWindow.localStorage.setItem('nabd:student', 'تجربة'); } catch (e) {}
+  setTimeout(run, 1200);
+};
+function run() {
+  var d = f.contentDocument, w = f.contentWindow, log = [];
+  var chips = d.querySelectorAll('[data-gpick]');
+  var startBtn = d.querySelector('[data-gstart]');
+  log.push('chips=' + chips.length + ' start=' + (startBtn ? 'y' : 'n'));
+  var k = 0;
+  function step() {
+    if (k >= chips.length) { out.textContent = log.join(" / "); document.title = 'DONE'; return; }
+    chips[k].click();
+    var sb = d.querySelector('[data-gstart]');
+    var desc = d.querySelector('[data-gdesc]');
+    var stage = d.querySelector('[data-gstage]') || d.querySelector('.gstage');
+    log.push('--- game ' + k + ' | desc: ' + (desc ? desc.textContent.slice(0, 90) : '?'));
+    if (sb) sb.click();
+    setTimeout(function () {
+      var st = d.querySelector('[data-gstage]') || d.querySelector('.gstage') || d.querySelector('[data-gplay]');
+      var txt = st ? st.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) : '(no stage)';
+      log.push('    stage: ' + txt);
+      k++; setTimeout(step, 200);
+    }, 900);
+  }
+  step();
+}
+</script>

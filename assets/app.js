@@ -1130,7 +1130,7 @@
       var secs = [];
       if (c.audio) {
         secs.push({ id: 'audio', h: 'الاستماع إلى النصّ', open: true,
-          body: '<div class="card lsec"><p class="laudio"><audio controls preload="metadata" data-lkey="l:' + esc(g.id + ':' + i) + '" src="' + esc(c.audio) + '"></audio></p>' + (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div>' });
+          body: '<div class="card lsec">' + audioPlayer('l:' + g.id + ':' + i, c.audio) + (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div>' });
       }
       var lt = (window.NABD_LISTEN || {})[g.id + ':' + i];
       if (lt && lt.length) {
@@ -1142,6 +1142,7 @@
           body: '<div class="card lsec"><ul class="lgoal">' + c.goals.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul></div>' });
       }
       var bqStore = [];
+      var droppedSec = {};   /* أقسام «تدريبات» بقت كارت فاضي: أسئلتها البنكية تروح للتدريب التفاعلي */
       var allQ = quizItems(g.id, i) || [];
       var inlineQ = allQ.filter(function (x) { return x.si !== undefined; });
       c.sections.forEach(function (sec, k) {
@@ -1151,6 +1152,12 @@
           (sec.verses && sec.verses.length) || (sec.exercises && sec.exercises.length) || (sec.free && sec.free.length) ||
           (sec.rubric && sec.rubric.rows && sec.rubric.rows.length));
         if (empty) return;
+        /* «تدريبات»: كارت فاضي مقفول زي القديم — الأنشطة والأسئلة متكررة في «تدريب على الدرس» و«تدريب تفاعلي» */
+        if ((sec.h || '').trim() === 'تدريبات') {
+          droppedSec[k] = 1;
+          secs.push({ id: 's' + k, h: 'تدريبات', open: false, body: '<div class="card lsec"></div>' });
+          return;
+        }
         var isNahw = g.id === 'p4' && /نحو/.test(sec.h || '');
         var inner = '<div class="card lsec">';
         if (sec.audio) {
@@ -1158,7 +1165,7 @@
           inner += '<div class="sharhaudio">' +
             '<button type="button" class="btn btn-sm btn-play" data-sharh-btn="1" data-lbl="' + _sl + '">' +
               secBtnText(_sl) + '</button>' +
-            '<audio class="sharh-audio" controls preload="none" src="' + esc(sec.audio) + '" hidden></audio>' +
+            '<audio class="sharh-audio" preload="metadata" src="' + esc(sec.audio) + '" hidden></audio>' +
             '</div>';
         }
         if (sec.verses) inner += '<div class="lpoem">' + sec.verses.map(function (v) {
@@ -1200,8 +1207,9 @@
         if (sec.table && isVocab(sec)) {
           inner += vocabTable(sec);
         } else if (sec.table && sec.cols) {
+          var _khatt = /أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '';
           var ncols = sec.cols;
-          inner += '<div class="ltbl" style="--cols:' + ncols + '">' + sec.table.map(function (r, ri) {
+          inner += '<div class="ltbl' + _khatt + '" style="--cols:' + ncols + '">' + sec.table.map(function (r, ri) {
             var cells = '';
             for (var c = 0; c < ncols; c++) cells += '<span class="tcell">' + (r[c] ? rich(r[c]) : '') + '</span>';
             return '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' + cells + '</div>';
@@ -1234,7 +1242,7 @@
       secs.push({ id: 's' + k, h: secH, open: sec.open === false ? false : true, body: inner });
       });
 
-      var unassigned = allQ.filter(function (x) { return x.si === undefined; });
+      var unassigned = allQ.filter(function (x) { return x.si === undefined || droppedSec[x.si]; });
       var qn = unassigned.length ? quizCount(g.id, i) : 0;
       out += '<nav class="ltoc" aria-label="فهرس الدرس"><span class="ltoc-t">فهرس الدرس</span><div class="ltoc-list">' +
         secs.map(function (x) { return '<button type="button" class="toc-chip" data-sec="' + x.id + '">' + esc(x.h) + '</button>'; }).join('') +
@@ -1308,7 +1316,7 @@
       }
     }
     var all = (head ? [head.replace(/<[^>]+>/g, '')] : []).concat(rest.map(function (t) { return String(t); }));
-    return listenCard(key || 'u', all);
+    return listenCard(key || 'u', all, { hint: 'أجب سؤالًا واحدًا صحيحًا، وبعدها يفتح النصّ.', label: 'أجب سؤالًا وافتح النصّ' });
   }
 
   function quizShell() {
@@ -1341,7 +1349,10 @@
   function wireQuiz(gid, i) {
     var box = document.querySelector('#quiz .quiz');
     var items = quizItems(gid, i);
-    if (box && items) mountQuiz(box, items, { cert: true, grade: byId(D.grades, gid), index: i, listenKey: 'l:' + gid + ':' + i });
+    if (box && items) {
+      if (!box.innerHTML.replace(/\s/g, '')) box.innerHTML = quizShell();   /* الصفحة الثابتة فيها الحاوية فاضية */
+      mountQuiz(box, items, { cert: true, grade: byId(D.grades, gid), index: i, listenKey: 'l:' + gid + ':' + i });
+    }
     var boxes = document.querySelectorAll('[data-bq]');
     var store = window.__nabdBQ || [];
     for (var k = 0; k < boxes.length; k++) {
@@ -1374,18 +1385,137 @@
   }
   window.NABD_LISTEN_UNLOCK = unlockListen;
 
+  /* يجيب نصّ الاستماع من ملف JSON مرة واحدة، وبعدها بيفضل في الصفحة */
+  function loadListenText(body, done) {
+    if (!body) return;
+    if (body.getAttribute('data-loaded') === '1') { if (done) done(); return; }
+    var src = body.getAttribute('data-src');
+    if (!src) { if (done) done(); return; }
+    body.innerHTML = '<p class="small">جارٍ تحميل النصّ…</p>';
+    fetch(src, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (paras) {
+      body.innerHTML = (paras || []).map(function (t) { return '<p>' + rich(String(t)) + '</p>'; }).join('');
+      body.setAttribute('data-loaded', '1');
+      if (done) done();
+    }).catch(function () {
+      body.innerHTML = '<p class="small">تعذّر تحميل النصّ. حدّث الصفحة وحاول تاني.</p>';
+    });
+  }
+
+  /* ---------- مشغّل الصوت ---------- */
+  function audioPlayer(key, src) {
+    return '<div class="laudio" data-laudio data-lkey="' + esc(key) + '">' +
+      '<button type="button" class="btn btn-sm la-play" data-la-play>شغّل التسجيل</button>' +
+      '<input type="range" class="la-bar" data-la-bar min="0" max="1000" value="0" step="1" aria-label="موضع التسجيل">' +
+      '<span class="la-time" data-la-time dir="ltr">٠:٠٠ / ٠:٠٠</span>' +
+      '<span class="la-buf" data-la-buf hidden>بيحمّل…</span>' +
+      '<audio preload="metadata" playsinline data-la-audio data-lkey="' + esc(key) + '" src="' + esc(src) + '"></audio>' +
+      '<p class="small la-err" data-la-err hidden>التسجيل مش بيتحمّل على الشبكة دي. <a data-la-dl href="' + esc(src) + '" download>نزّل التسجيل</a> وشغّله من مشغّل التليفون، أو استعمل المشغّل تحت.</p>' +
+      '</div>';
+  }
+  function fmtTime(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    var m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function wireAudio() {
+    var boxes = document.querySelectorAll('[data-laudio]');
+    for (var i = 0; i < boxes.length; i++) {
+      (function (box) {
+        if (box.getAttribute('data-wired') === '1') return;   /* ما نربطش نفس العنصر مرتين */
+        box.setAttribute('data-wired', '1');
+        var a = box.querySelector('[data-la-audio]');
+        var b = box.querySelector('[data-la-play]');
+        var bar = box.querySelector('[data-la-bar]');
+        var tm = box.querySelector('[data-la-time]');
+        var err = box.querySelector('[data-la-err]');
+        var buf = box.querySelector('[data-la-buf]');
+        var retried = false, userPaused = false;
+        if (!a || !b) return;
+        function paint() {
+          if (tm) tm.textContent = fmtTime(a.currentTime) + ' / ' + fmtTime(a.duration);
+          if (bar && a.duration) bar.value = String(Math.round((a.currentTime / a.duration) * 1000));
+        }
+        function buffering(on) { if (buf) buf.hidden = !on; }
+        var timeout = null;
+        function fail() { buffering(false); if (err) err.hidden = false; b.textContent = 'التسجيل مش بيتحمّل'; }
+        b.addEventListener('click', function () {
+          if (a.paused) {
+            userPaused = false;
+            buffering(true);
+            if (!a.getAttribute('data-started')) { a.setAttribute('data-started', '1'); try { a.load(); } catch (e) {} }
+            clearTimeout(timeout);
+            timeout = setTimeout(function () {
+              if (a.readyState < 1 && a.currentTime === 0) fail();   /* ٢٠ ثانية من غير بيانات = الشبكة مش قادرة */
+            }, 20000);
+            var pr = a.play();
+            if (pr && pr.catch) pr.catch(function () { buffering(false); if (err) err.hidden = false; });
+          } else {
+            userPaused = true;
+            buffering(false);
+            a.pause();
+          }
+        });
+        a.addEventListener('play', function () { b.textContent = 'إيقاف'; if (err) err.hidden = true; b.disabled = false; });
+        a.addEventListener('playing', function () { buffering(false); clearTimeout(timeout); b.textContent = 'إيقاف'; });
+        a.addEventListener('progress', function () {
+          if (!buf || buf.hidden) return;
+          try {
+            if (a.buffered && a.buffered.length && a.duration) {
+              var pct = Math.min(99, Math.round((a.buffered.end(a.buffered.length - 1) / a.duration) * 100));
+              buf.textContent = 'بيحمّل… ' + pct + '٪';
+            }
+          } catch (e) {}
+        });
+        a.addEventListener('waiting', function () { if (!userPaused) buffering(true); });
+        a.addEventListener('stalled', function () { if (!userPaused) buffering(true); });
+        a.addEventListener('canplay', function () { buffering(false); });
+        /* الإيقاف الحقيقي بس هو اللي بيرجّع النصّ — مش الـbuffering */
+        a.addEventListener('pause', function () { if (!userPaused) buffering(true); else { buffering(false); b.textContent = 'شغّل التسجيل'; } });
+        a.addEventListener('ended', function () { userPaused = false; buffering(false); b.textContent = 'شغّل التسجيل'; });
+        a.addEventListener('timeupdate', paint);
+        a.addEventListener('loadedmetadata', paint);
+        a.addEventListener('durationchange', paint);
+        setTimeout(paint, 400);
+        setTimeout(paint, 1500);
+        a.addEventListener('error', function () {
+          if (!retried && a.getAttribute('src')) {
+            retried = true;
+            var s = a.getAttribute('src');
+            a.setAttribute('src', s + (s.indexOf('?') >= 0 ? '&' : '?') + 'r=1');
+            try { a.load(); } catch (e) {}
+            return;
+          }
+          buffering(false);
+          if (err) err.hidden = false;
+        });
+        if (bar) bar.addEventListener('input', function () {
+          if (a.duration) a.currentTime = (Number(bar.value) / 1000) * a.duration;
+        });
+        paint();
+      })(boxes[i]);
+    }
+  }
+
   function wireListen() {
+    wireAudio();
     var boxes = document.querySelectorAll('[data-llisten]');
     for (var i2 = 0; i2 < boxes.length; i2++) {
       (function (box) {
         var key = box.getAttribute('data-llisten');
         var b = box.querySelector('[data-llisten-show]');
         var body = box.querySelector('[data-llisten-body]');
-        if (listenKeyUnlocked(key)) enableListenBox(box);
+        if (listenKeyUnlocked(key)) { enableListenBox(box); loadListenText(body); }
         if (b && body) b.addEventListener('click', function () {
           if (b.disabled) return;
-          if (body.hasAttribute('hidden')) { body.removeAttribute('hidden'); b.textContent = 'إخفاء نصّ الاستماع'; }
-          else { body.setAttribute('hidden', ''); b.textContent = 'أظهر نصّ الاستماع'; }
+          if (body.hasAttribute('hidden')) {
+            loadListenText(body, function () {
+              body.removeAttribute('hidden');
+              b.textContent = 'إخفاء نصّ الاستماع';
+            });
+          } else { body.setAttribute('hidden', ''); b.textContent = 'أظهر نصّ الاستماع'; }
         });
       })(boxes[i2]);
     }
@@ -1401,12 +1531,14 @@
   }
 
   /* بطاقة النصّ المقفول */
-  function listenCard(key, paras) {
+  /* النصّ نفسه مش بيتحط في الـHTML: بيتحمّل من /listen/<key>.json بعد ما القفل يتفتح */
+  function listenSrc(key) { return '/listen/' + String(key).replace(/:/g, '-') + '.json'; }
+  function listenCard(key, paras, opt) {
+    var o = opt || {};
     return '<div class="card lsec llisten" data-llisten="' + esc(key) + '">' +
-      '<p class="llisten-hint" data-llisten-hint>اسمع التسجيل الأول، وبعدها يفتح النصّ.</p>' +
-      '<button type="button" class="btn btn-sm" data-llisten-show disabled>اسمع الأول وأجب</button>' +
-      '<div class="llisten-body" data-llisten-body hidden>' +
-      paras.map(function (t) { return '<p>' + rich(String(t)) + '</p>'; }).join('') + '</div></div>';
+      '<p class="llisten-hint" data-llisten-hint>' + esc(o.hint || 'اسمع التسجيل الأول، وبعدها يفتح النصّ.') + '</p>' +
+      '<button type="button" class="btn btn-sm" data-llisten-show disabled>' + esc(o.label || 'اسمع الأول وأجب') + '</button>' +
+      '<div class="llisten-body" data-llisten-body data-src="' + esc(listenSrc(key)) + '" hidden></div></div>';
   }
 
   function mountQuiz(box, items, cfg) {
@@ -2719,12 +2851,35 @@
     }
   }
 
+  var STATIC_PATH = location.pathname;
   function render() {
     var parts = currentParts();
-    var needG = (parts[0] === 'grade' || parts[0] === 'lesson') ? parts[1] : null;
+    /* صفحة نوع لعبة مفتوحة مباشرة (من غير hash): الستاتيك فيه القائمة الجاهزة —
+       مبنرسمهاش من جديد لأن محتوى الصفوف مش محمّل هنا فبتطلع فاضية */
+    if (!location.hash && parts[0] === 'games' && parts[1] && !parts[2]) return;
+    /* طول ما إحنا على نفس المسار الثابت (من غير hash) الصفحة جاهزة من السيرفر —
+       منمسحهاش: بيحافظ على عناصر الصوت، وبيمنع إعادة رسم بمحتوى قديم */
+    /* الرسم في المتصفح مطلوب: الاختبارات التفاعلية والألعاب بتتركّب هنا.
+       عنصر الصوت بيتحفظ: بنسجّل حالته قبل الاستبدال ونرجّعه بعده. */
+    var keepStatic = false;
+    var audioKeep = [];
+    if (app) {
+      var _as = app.querySelectorAll('[data-la-audio]');
+      for (var _i = 0; _i < _as.length; _i++) {
+        if (_as[_i].currentTime > 0 || !_as[_i].paused) audioKeep.push({ src: _as[_i].getAttribute('src'), t: _as[_i].currentTime, playing: !_as[_i].paused });
+      }
+    }
+    var needG = (parts[0] === 'grade' || parts[0] === 'lesson') ? parts[1]
+      : (parts[0] === 'games' && parts[2] ? parts[2] : null);   /* صفحة لعبة: لازم محتوى الصف قبل الرسم */
     if (needG) {
       var g0 = byId(D.grades, needG);
       if (g0 && !g0.__noload && !gradeFull(g0)) { loadGrade(needG, render); return; }
+    }
+    /* مسار المراجعة عبر الهاش: لازم ملف المراجعات يكون محمّل قبل الرسم، وإلا تظهر «قيد الإعداد» */
+    if (parts[0] === 'grade' && parts[2] === 'review' && !window.NABD_REVIEWS && typeof ensureScript === 'function') {
+      ensureScript('NABD_REVIEWS', '/assets/reviews.min.js', render);
+      app.innerHTML = '<div class="view"><p class="page-sub">جارٍ تحميل المراجعة…</p></div>';
+      return;
     }
     track(parts);
     var html, nav = 'home';
@@ -2789,8 +2944,22 @@
     else if ((location.pathname || '').indexOf('/games') === 0) { location.replace('#/games'); html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
     else { html = notFound(); }
 
-    app.innerHTML = html;
+    if (!keepStatic) app.innerHTML = html;
+    if (audioKeep.length) {
+      var _bs = app.querySelectorAll('[data-la-audio]');
+      for (var _j = 0; _j < _bs.length; _j++) {
+        for (var _k = 0; _k < audioKeep.length; _k++) {
+          if (_bs[_j].getAttribute('src') === audioKeep[_k].src) {
+            try { _bs[_j].currentTime = audioKeep[_k].t; } catch (e) {}
+            if (audioKeep[_k].playing) { var _p = _bs[_j].play(); if (_p && _p.catch) _p.catch(function () {}); }
+            break;
+          }
+        }
+      }
+    }
     fixHashLinks(app);
+    try { wireListen(); } catch (e) {}   /* العناصر اتولدت من جديد بعد الرسم — لازم نربطها */
+
     if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.getElementById('gamesHost'), parts.slice(1));
     setActive(nav);
     wireUnits();
@@ -2918,9 +3087,15 @@
   if (document.readyState === 'complete') render();
   else window.addEventListener('load', render);
 
+  /* الـservice worker اتوقف: كان بيخلي التنقّل يفشل بـERR_FAILED. بنلغي أي تسجيل قديم ونفضّي الكاش. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js?v=' + Math.floor(Date.now() / 3600000)).catch(function () {});
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { r.unregister(); });
+      }).catch(function () {});
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+      }
     });
   }
 })();

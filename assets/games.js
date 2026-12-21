@@ -347,13 +347,13 @@
     return '<div class="wrap gpage"><p class="crumbs"><a href="#/games">الألعاب</a> / <a href="#/games/' + tid + '">' + esc(t ? t.name : '') + '</a></p>' +
       '<div class="card game gplay" data-gplay data-tid="' + tid + '" data-gid="' + gid + '" data-idx="' + idx + '"></div></div>';
   }
-  window.NABD_gamesRun = function (box) {
-    var tid = box.getAttribute('data-tid'), gid = box.getAttribute('data-gid'), idx = +box.getAttribute('data-idx');
-    var t = typeById(tid);
+  /* بناء أسئلة اللعبة — نفس المنطق اللي بيشغّل اللعبة، ومتاح للبناء الستاتيك كمان */
+  function buildQ(tid, gid, idx) {
     var g = null;
     grades().forEach(function (gr) { if (gr.id === gid) g = gr; });
-    if (!g) return;
+    if (!g) return [];
     var l = flatLessons(g)[idx];
+    if (!l) return [];
     var Q = [];
     if (tid === 'pick' || tid === 'wheel' || tid === 'ladder') Q = mcqFromBank(gid, idx, 12);
     else if (tid === 'tf') Q = tfFromPairs(l, 10);
@@ -374,6 +374,18 @@
       if (tid === 'spell') Q = (gd.pairs || []).map(function (p) { return { q: p[1], a: p[0] }; });
       gd._meta = gd.title;
     }
+    return Q;
+  }
+  window.NABD_gamesQuestions = buildQ;
+
+  window.NABD_gamesRun = function (box) {
+    var tid = box.getAttribute('data-tid'), gid = box.getAttribute('data-gid'), idx = +box.getAttribute('data-idx');
+    var t = typeById(tid);
+    var g = null;
+    grades().forEach(function (gr) { if (gr.id === gid) g = gr; });
+    if (!g) return;
+    var l = flatLessons(g)[idx];
+    var Q = buildQ(tid, gid, idx);
     if (!Q.length) { box.innerHTML = '<p class="page-sub">مفيش محتوى كفاية للعبة دي.</p>'; return; }
     var head = '<div class="ghead"><div><b>' + esc(t ? t.name : '') + '</b><span>' + esc(l.title) + '</span></div>' +
       '<div class="gscorebox"><span>النقاط</span><b data-sc>٠</b><span data-idx>١/' + ar(Q.length) + '</span></div></div>' +
@@ -466,11 +478,15 @@
     /* توصيل / سرعة / كوّن الكلمة / ترتيب (نمط: كلمة ← اختار المعنى) */
     function drawChoose() {
       var q = Q[i];
-      var pool = q.pool ? shuffle(q.pool.filter(function (x) { return x !== q.a; })).slice(0, 3)
+      /* الخيارات لازم تكون كلمات؛ pool ممكن يجي صفوف مفردات [كلمة، معنى، مثال] */
+      var _pool = q.pool ? q.pool.map(function (x) { return Array.isArray(x) ? x[0] : x; }) : null;
+      var pool = _pool ? shuffle(_pool.filter(function (x, _i) { return x && x !== q.a && _pool.indexOf(x) === _i; })).slice(0, 3)
         : shuffle(Q.filter(function (x) { return x.a !== q.a; })).slice(0, 3).map(function (x) { return x.a; });
       var opts = shuffle([q.a].concat(pool));
       var ask = 'اختار اللي يوصّل لـ: ';
-      if (tid === 'spell') ask = 'اختار الكلمة اللي معناها: ';
+      if (tid === 'blank') ask = 'أكمل الفراغ بالكلمة المناسبة: ';
+      else if (tid === 'whoami') ask = 'مين أنا؟ ';
+      else if (tid === 'spell') ask = 'اختار الكلمة اللي معناها: ';
       else if (tid === 'cause') ask = 'الحدث ده نتيجته إيه؟ ';
       else if (tid === 'blgmatch') ask = 'الصورة دي توحي بإيه؟ ';
       else if (tid === 'blgsort') ask = 'صنّف الصورة: ';

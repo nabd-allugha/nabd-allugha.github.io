@@ -1,0 +1,43 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<title>مقارنة الشهادات</title>
+<link rel="stylesheet" href="/assets/style.min.css">
+<style>
+body{margin:0;background:#eef1f6;font-family:system-ui,Tahoma,sans-serif}
+.row{display:flex;gap:10px;padding:10px;align-items:flex-start}
+.cell{flex:1;background:#fff;padding:6px;border-radius:8px}
+.cap{font:700 15px Tahoma;color:#203864;margin:2px 4px 6px}
+canvas{width:100%;height:auto;display:block;border:1px solid #ccc}
+</style></head><body>
+<div class="row" id="r1"><div class="cell"><div class="cap">١ — تصميم الأستاذ: الأصلية</div><canvas id="a1"></canvas></div><div class="cell"><div class="cap">١ — تصميم الأستاذ: الفاضية</div><canvas id="b1"></canvas></div></div>
+<div class="row" id="r2"><div class="cell"><div class="cap">٢ — الكلاسيكي ابتدائي: الأصلية</div><canvas id="a2"></canvas></div><div class="cell"><div class="cap">٢ — الكلاسيكي ابتدائي: الفاضية</div><canvas id="b2"></canvas></div></div>
+<div class="row" id="r3"><div class="cell"><div class="cap">٣ — الكلاسيكي إعدادي: الأصلية</div><canvas id="a3"></canvas></div><div class="cell"><div class="cap">٣ — الكلاسيكي إعدادي: الفاضية</div><canvas id="b3"></canvas></div></div>
+<div class="row" id="r4"><div class="cell"><div class="cap">٤ — إتمام الوحدة: الأصلية</div><canvas id="a4"></canvas></div><div class="cell"><div class="cap">٤ — إتمام الوحدة: الفاضية</div><canvas id="b4"></canvas></div></div>
+<script src="/assets/cert.min.js"></script>
+<script>
+var C=window.NABD_CERT;
+var NAME='أحمد محمود عبد الرحمن', SCORE='٩ من ١٠ (٩٠٪)', DOTS='....................................';
+function orig(kind, theme, title, subtitle, line1, line2, design){
+  return { title:title, subtitle:subtitle, level:'بدرجة تفوق', name:NAME, line1:line1, line2:line2,
+           score:SCORE, date:C.today(), dateMs:Date.now(), design:design, theme:theme };
+}
+var L1='لأدائه تدريب درس «صندوق الأحلام»';
+var L2P='الصف الرابع الابتدائي — الوحدة الأولى: أنا وحلمي — اللغة العربية، الفصل الدراسي الأول';
+var L2S='الصف الثاني الإعدادي — الوحدة الثالثة: علمٌ وقيَم — اللغة العربية، الفصل الدراسي الأول';
+function blank(title, theme, line1, line2){
+  return { title:title, subtitle:'بدرجة ....................', level:'بدرجة ....................', name:'', score:'', date:'', dateMs:null, blank:true, theme:theme,
+           line1:line1, line2:line2 };
+}
+function blankT(){ return { name:'', score:'....................', dateISO:' ', design:'teacher', blank:true }; }
+function draw(id, fn, data){ return fn(document.getElementById(id), data); }
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){
+  return draw('a1', C.render, orig('lesson','primary','شهادة تقدير','بدرجة تفوق',L1,L2P,'teacher'))
+   .then(function(){ return draw('b1', C.render, blankT()); })
+   .then(function(){ return draw('a2', C.renderClassic, orig('lesson','primary','شهادة تقدير','بدرجة تفوق',L1,L2P,'classic')); })
+   .then(function(){ return draw('b2', C.renderClassic, blank('شهادة تقدير','primary','لأدائه تدريب درس '+DOTS, DOTS+' — اللغة العربية، الفصل الدراسي الأول')); })
+   .then(function(){ return draw('a3', C.renderClassic, orig('lesson','prep','شهادة تقدير','بدرجة تفوق',L1,L2S,'classic')); })
+   .then(function(){ return draw('b3', C.renderClassic, blank('شهادة تقدير','prep','لأدائه تدريب درس '+DOTS, DOTS+' — اللغة العربية، الفصل الدراسي الأول')); })
+   .then(function(){ return draw('a4', C.renderUnit, orig('unit','prep','شهادة إتمام الوحدة','الوحدة الثالثة: علمٌ وقيَم','لإتمامه اختبار الوحدة بنجاح',L2S,'classic')); })
+   .then(function(){ var b4=blank('شهادة إتمام الوحدة','prep','لإتمامه اختبار الوحدة بنجاح', DOTS+' — اللغة العربية، الفصل الدراسي الأول'); b4.subtitle='الوحدة ....................'; return draw('b4', C.renderUnit, b4); })
+   .then(function(){ document.title='جاهز'; });
+}).catch(function(e){ document.title='ERR '+e.message; });
+</script></body></html>

@@ -1,1 +1,2 @@
-.DS_Store
+.surge/
+node_modules/

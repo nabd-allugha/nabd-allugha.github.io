@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+node sync-site.mjs
+for f in data listen reviews quiz sound cert progress app games; do
+  [ -f "assets/$f.js" ] && npx --yes esbuild "assets/$f.js" --minify --charset=utf8 --outfile="assets/$f.min.js" >/dev/null 2>&1
+done
+[ -f assets/style.css ] && npx --yes esbuild assets/style.css --minify --charset=utf8 --outfile=assets/style.min.css >/dev/null 2>&1
+node split-data.mjs
+for f in assets/data-core.js assets/d/p1.js assets/d/p2.js assets/d/p3.js assets/d/p4.js assets/d/p5.js assets/d/p6.js; do [ -f "$f" ] && npx --yes esbuild "$f" --minify --charset=utf8 --outfile="${f%.js}.min.js" >/dev/null 2>&1; done
+node check-dupes.mjs
+node build-seo.mjs
+cp index.html 200.html
+echo "✅ البناء تم (الفحص + الصفحات + 200.html + الملفات المضغوطة)"
