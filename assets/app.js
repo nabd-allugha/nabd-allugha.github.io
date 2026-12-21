@@ -19,7 +19,7 @@
     if (GLOAD[gid]) { GLOAD[gid].push(cb); return; }
     GLOAD[gid] = [cb];
     var el = document.createElement('script');
-    el.src = '/assets/d/' + gid + '.min.js';
+    el.src = '/assets/d/' + gid + '.min.js' + (window.NABD_DV ? '?v=' + window.NABD_DV : '');
     el.defer = true;
     el.onload = el.onerror = function () {
       var full = (window.NABD_G || {})[gid];
