@@ -3021,10 +3021,7 @@
     try { wireListen(); } catch (e) {}   /* العناصر اتولدت من جديد بعد الرسم — لازم نربطها */
     try { wireDict(); } catch (e) {}
     /* قسم فيه تمارين تفاعلية جديدة: يتفتح عشان الطالب يشوفها */
-    try {
-      var _ex = document.querySelector('.ex-wrap');
-      if (_ex) { var _exd = _ex.closest ? _ex.closest('details') : null; if (_exd) _exd.open = true; }
-    } catch (e) {}
+    try { if (window.__nabdOpenEx) window.__nabdOpenEx(); } catch (e) {}
 
     if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.getElementById('gamesHost'), parts.slice(1));
     setActive(nav);
@@ -3177,3 +3174,32 @@ document.addEventListener('click', function (e) {
   for (var i = 0; i < cells.length; i++) cells[i].classList.remove('on');
   b.classList.add('on');
 });
+
+/* قسم «تدريبات» التفاعلي: محرّك التمارين بيركّب محتواه بعد الرسم،
+   فبنفتح الأكورديون اللي جواه أول ما العنصر يظهر (ومع كل تنقّل). */
+window.__nabdOpenEx = (function () {
+  var tries = 0, timer = null;
+  function tryOpen() {
+    var ex = document.querySelector('.ex-wrap');
+    if (ex) {
+      var d = ex.closest ? ex.closest('details') : null;
+      if (d && !d.open) d.open = true;
+      return !!d;
+    }
+    return false;
+  }
+  function run() {
+    tries = 0;
+    if (timer) clearTimeout(timer);
+    (function tick() {
+      if (tryOpen()) return;
+      if (tries++ < 20) timer = setTimeout(tick, 250);
+    })();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 200); });
+  else setTimeout(run, 200);
+  window.addEventListener('load', run);
+  window.addEventListener('hashchange', function () { setTimeout(run, 120); });
+  window.addEventListener('popstate', function () { setTimeout(run, 120); });
+  return run;
+})();
