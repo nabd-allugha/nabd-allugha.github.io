@@ -1402,13 +1402,16 @@
     /* لو أول سطر عنوان قصير (زي «نص الاستماع: الحفاظ على البيئة») يظهر عنوانًا */
     if (paras.length > 1) {
       var first = String(paras[0]).trim();
+      first = first.replace(/^القراءة المتحررة\s*[:：]\s*/, '');
       if (first.length <= 90 && (/^نص/.test(first) || /[:：]/.test(first))) {
         head = '<p class="lpassage-t"><strong>' + rich(first) + '</strong></p>';
         rest = paras.slice(1);
       }
     }
-    var all = (head ? [head.replace(/<[^>]+>/g, '')] : []).concat(rest.map(function (t) { return String(t); }));
-    return listenCard(key || 'u', all, { hint: 'أجب سؤالًا واحدًا صحيحًا، وبعدها يفتح النصّ.', label: 'أجب سؤالًا وافتح النصّ' });
+    /* قراءة متحرّرة: الكارت مفتوح من الأول — الطالب لازم يقرأ قبل ما يجاوب */
+    return '<section class="section"><div class="section-head"><h2>القراءة المتحررة</h2></div>' +
+      '<div class="card lsec">' + head +
+      rest.map(function (t) { return '<p>' + rich(String(t)) + '</p>'; }).join('') + '</div></section>';
   }
 
   function quizShell() {
