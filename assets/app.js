@@ -1213,7 +1213,11 @@
         /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام.
            استثناء واحد: لو الدرس ليه بيانات في محرّك التمارين التفاعلية، المحرّك هو اللي بيعرضها. */
         if ((sec.h || '').trim() === 'تدريبات') {
-          if (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) return;
+          if (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) {
+            /* الدرس ليه محرّك تمارين تفاعلية: بنسيب كارت فاضي والمحرّك بيركّب فيه، والقسم بيتفتح لوحده */
+            secs.push({ id: 's' + k, h: 'تدريبات', open: false, body: '<div class="card lsec"></div>' });
+            return;
+          }
         }
         var isNahw = g.id === 'p4' && /نحو/.test(sec.h || '');
         var inner = '<div class="card lsec">';
