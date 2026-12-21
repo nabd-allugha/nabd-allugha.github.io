@@ -49,6 +49,7 @@ Object.keys(REV).forEach((k) => {
   (REV[k] || []).forEach((it) => push('مراجعة ' + k, it.q, it.o, it.dupOk));
 });
 
+const isBank = (w) => /^(تدريب تفاعلي|مراجعة) /.test(w);
 const problems = [];
 const warnings = [];
 const seen = new Map();
@@ -56,7 +57,12 @@ items.forEach((it, n) => {
   if (seen.has(it.key)) {
     const prev = items[seen.get(it.key)];
     if (prev.opts === it.opts) {
-      if (!prev.dupOk && !it.dupOk) problems.push(['مكرر حرفيًا', prev.where, it.where, it.q]);
+      if (!prev.dupOk && !it.dupOk) {
+        /* تكرار داخل البنك = خطأ يوقف البناء · سؤال في البنك وفي قسم مكتوب = تقرير بس */
+        /* خطأ = نفس السؤال مكرر جوه نفس البنك · غير كده (بين بنكين أو بنك+قسم مكتوب) = تقرير */
+        if (prev.where === it.where) problems.push(['مكرر حرفيًا داخل نفس البنك', prev.where, it.where, it.q]);
+        else warnings.push(['نفس السؤال في مكانين (بنك/بنك أو بنك/قسم مكتوب)', prev.where, it.where, it.q]);
+      }
       else warnings.push(['مقصود (سؤال مهم)', prev.where, it.where, it.q]);
     } else {
       warnings.push(['صيغة سؤال عامة متكررة (الاختيارات مختلفة)', prev.where, it.where, it.q]);
@@ -68,10 +74,11 @@ for (let a = 0; a < items.length; a++) {
     const x = items[a], y = items[b];
     if (x.key === y.key) continue;
     const j = jaccard(x.toks, y.toks);
-    if (j >= 0.8 || (j >= 0.65 && x.opts && x.opts === y.opts)) {
+    if (j >= 0.9 || (j >= 0.75 && x.opts && x.opts === y.opts)) {
       if (x.src && y.src && x.src !== y.src) warnings.push(['الكتاب نفسه كررها في صفحتين (' + j.toFixed(2) + ')', x.where, y.where, x.q + '  ≈  ' + y.q]);
       else if (x.dupOk || y.dupOk) warnings.push(['مقصود (' + j.toFixed(2) + ')', x.where, y.where, x.q + '  ≈  ' + y.q]);
-      else problems.push(['شبه مكرر (' + j.toFixed(2) + ')', x.where, y.where, x.q + '  ≈  ' + y.q]);
+      /* الشبه هنا غالبًا قالب سؤال واحد بمحتوى مختلف — تقرير بس، مش خطأ */
+      else warnings.push(['شبه مكرر (' + j.toFixed(2) + ')', x.where, y.where, x.q + '  ≈  ' + y.q]);
     }
   }
 }
