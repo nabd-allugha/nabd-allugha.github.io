@@ -1286,7 +1286,7 @@
                 '<div class="bfree-acts">' +
                 (_openOnly ? '' : '<button type="button" class="btn btn-sm" data-free-show="1">تحقّق</button>') +
                 '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
-                (_openOnly ? '' : '<div class="bfree-ans" hidden><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(t.a || '') + '</div>') + '</li>';
+                (_openOnly ? '' : '<div class="bfree-ans" hidden><span class="bfree-ans-t">إجابة مقترحة:</span>' + rich(t.a || '') + '</div>') + '</li>';
             } else {
               freeHtml += '<li>' + rich(t) + '</li>';
             }
