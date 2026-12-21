@@ -1416,6 +1416,18 @@
 
   /* نصّ الاستماع لاختبار الوحدة: مفتاح اختياري «الصف:unit:رقم الوحدة:passage»
      قيمته نصّ واحد أو مصفوفة فقرات — opt-in، وأي وحدة مش مستخدماه زي ما هي */
+  /* نصّ قراءة خاص بدرس معيّن: «الصف:lesson:رقم الدرس:passage» — بياخد الأولوية على نصّ الوحدة */
+  function lessonPassage(gid, i) {
+    var p = QZ()[gid + ':lesson:' + i + ':passage'];
+    if (!p) return null;
+    if (typeof p === 'string') return p.trim() ? [p] : null;
+    if (Object.prototype.toString.call(p) === '[object Array]') {
+      var paras = p.filter(function (t) { return t && String(t).trim(); });
+      return paras.length ? paras : null;
+    }
+    return null;
+  }
+
   function unitPassage(gid, ui) {
     var p = QZ()[gid + ':unit:' + ui + ':passage'];
     if (!p) return null;
@@ -2048,7 +2060,7 @@
       '<h1 class="page-title">' + esc(x.l.title) + '</h1>' +
       '<p class="page-sub">' + esc(x.u.title) + (qn ? ' · ' + arCount(qn,'question') : '') + '</p>' +
       (function () {
-        var ui = g.units.indexOf(x.u), pv = unitPassage(g.id, ui);
+        var ui = g.units.indexOf(x.u), pv = lessonPassage(g.id, i) || unitPassage(g.id, ui);
         return pv ? passageHTML(pv, 'u:' + g.id + ':' + ui) : '';
       })() +
       (qn ? quizSection(g.id, i) : '<div class="note">' + ICONS.info + '<span>أسئلة هذا الدرس قيد الإعداد.</span></div>') +
