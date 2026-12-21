@@ -1,0 +1,1054 @@
+/* يبني صفحات HTML حقيقية لكل صف ودرس + sitemap.xml + robots.txt
+   كل صفحة فيها المحتوى نفسه في الـHTML (مش سبا بس) عشان محركات البحث تقراه. */
+import fs from 'fs';
+import path from 'path';
+import vm from 'vm';
+
+import { SITE } from './site.mjs';
+const BRAND = 'نبض اللغة العربية — الأستاذ تميم عبدالتواب';
+const TODAY = new Date().toISOString().slice(0, 10);
+
+const ctx = { window: {} };
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('assets/data.js', 'utf8'), ctx);
+vm.runInContext(fs.readFileSync('assets/quiz.js', 'utf8'), ctx);
+const D = ctx.window.NABD;
+const Q = ctx.window.NABD_QUIZ || {};
+vm.runInContext(fs.readFileSync('assets/reviews.js', 'utf8'), ctx);
+const RV = ctx.window.NABD_REVIEWS || {};
+
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
+
+const COUNT_FORMS = {
+  game: ['لعبة واحدة', 'لعبتان', 'ألعاب', 'لعبة'],
+  lesson: ['درس واحد', 'درسان', 'دروس', 'درس'],
+  question: ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤال'],
+  unit: ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'],
+  cert: ['شهادة واحدة', 'شهادتان', 'شهادات', 'شهادة'],
+  point: ['نقطة واحدة', 'نقطتان', 'نقاط', 'نقطة'],
+  page: ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'],
+  second: ['ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية'],
+  pound: ['جنيه واحد', 'جنيهان', 'جنيهات', 'جنيه'],
+  'عنصر': ['عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا']
+};
+const arCount = (n, kind) => {
+  if (!Number(n)) return '';
+  n = Number(n) || 0;
+  const f = COUNT_FORMS[kind] || COUNT_FORMS.game;
+  if (n === 1) return f[0];
+  if (n === 2) return f[1];
+  if (n <= 10) return ar(n) + ' ' + f[2];
+  return ar(n) + ' ' + f[3];
+};
+
+const labelLines = (h) => {
+  const re = /<span class="hl-k[^"]*">[^<]*<\/span>\s*[:：]/g;
+  const m = h.match(re);
+  if (!m || m.length < 2) return h;
+  const parts = h.split(/(?=<span class="hl-k[^"]*">[^<]*<\/span>\s*[:：])/);
+  let out = parts[0];
+  for (let i = 1; i < parts.length; i++) {
+    const prev = out.replace(/\s+$/, '');
+    if (prev !== '' && !/<br>$/.test(prev)) {
+      const waw = /\sو$/.test(prev);
+      if (waw) out = out.replace(/\sو\s*$/, ' ');
+      out += '<br>' + (waw ? 'وَ' : '');
+    }
+    out += parts[i];
+  }
+  return out;
+};
+
+const numLines = (h) => {
+  const bits = h.split(/(?=\([٠-٩]{1,2}\))/);
+  if (bits.length < 3) return labelLines(h);
+  let out = bits[0];
+  for (let i = 1; i < bits.length; i++) {
+    const prev = out.replace(/\s+$/, '');
+    const ch = prev.slice(-1);
+    const head = bits[i].slice(0, 14);
+    if (prev === '' || '.»؛؟!:>'.indexOf(ch) >= 0 || /^\([٠-٩]{1,2}\)\s*\*\*/.test(head)) out += '<br>';
+    out += bits[i];
+  }
+  return labelLines(out);
+};
+
+const rich = (t) => numLines(esc(t)
+  .replace(/\*\*([^*]+)\*\*/g, '<span class="hl-k">$1</span>')
+  .replace(/__([^_]+)__/g, '<span class="hl-e">$1</span>')
+  .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>'));
+
+/* نصّ سؤال أو خيار: نفس علامات التمييز (hl-k/hl-e) لكن من غير فواصل أسطر */
+const qmd = (t) => esc(t)
+  .replace(/\*\*([^*]+)\*\*/g, '<span class="hl-k">$1</span>')
+  .replace(/__([^_]+)__/g, '<span class="hl-e">$1</span>')
+  .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>')
+  .replace(/\*{1,2}/g, '');
+
+const liParts = (t) => {
+  const str = String(t == null ? '' : t);
+  if (!/\s\*\s/.test(str)) return [str];
+  const parts = str.split(/\s+\*\s+/).filter((x) => String(x).trim() !== '');
+  if (parts.length < 2) return [str];
+  if (/[:：]\s*$/.test(parts[0])) { parts[1] = parts[0].replace(/\s+$/, '') + ' ' + parts[1]; parts.shift(); }
+  return parts;
+};
+
+/* «أصنع قاموسي»: خانات كتابة (نفس ماركب app.js) — القيم بتتحمّل من المتصفح */
+const dictTable = (sec, gid, li) => {
+  const rows = sec.table || [];
+  let h = '<div class="lvocab dict" data-dict="' + esc(gid + ':' + li) + '"><div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span></div>';
+  rows.forEach((r, ri) => {
+    h += '<div class="vrow">' +
+      '<input class="vw din" type="text" data-k="w' + ri + '" placeholder="الكلمة" aria-label="الكلمة ' + (ri + 1) + '" autocomplete="off">' +
+      '<input class="vm din" type="text" data-k="m' + ri + '" placeholder="المعنى" aria-label="المعنى ' + (ri + 1) + '" autocomplete="off">' +
+      '</div>';
+  });
+  h += '<div class="dictbar"><button type="button" class="btn btn-sm" data-dict-save>حفظ</button>' +
+    '<button type="button" class="btn btn-line btn-sm" data-dict-clear>مسح</button>' +
+    '<span class="dictmsg" data-dict-msg hidden>اتحفظ ✓</span></div></div>';
+  return h;
+};
+
+const isVocab = (sec) => !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
+const vocabTable = (sec) => {
+  const rows = sec.table || [];
+  const hasX = rows.some((r) => r && r[2]);
+  /* عنوان العمود التالت: افتراضي «مثال من الدرس»، ولو القسم عنده thirdHeaderByWord
+     يتقرأ عنوان لكل كلمة (زي «المضاد») — نفس منطق الـrenderer في app.js */
+  const thw = (sec.thirdHeaderByWord && typeof sec.thirdHeaderByWord === 'object') ? sec.thirdHeaderByWord : null;
+  const headOf = (r) => {
+    if (!thw || !r || !r[2]) return '';
+    let v = thw[r[0]];
+    if (v == null) {
+      const k = Object.keys(thw).find((key) => String(key).trim() === String(r[0]).trim());
+      if (k != null) v = thw[k];
+    }
+    return v ? String(v) : '';
+  };
+  const rowsWithX = rows.filter((r) => r && r[2]).length;
+  const heads = rows.map(headOf).filter(Boolean);
+  const uniq = heads.filter((v, i) => heads.indexOf(v) === i);
+  const uniform = uniq.length === 1 && heads.length === rowsWithX;
+  const colHead = uniform ? uniq[0] : 'مثال من الدرس';
+  const mixed = !uniform && uniq.length > 0;
+  let h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '"><div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +
+    (hasX ? '<span class="vhx">' + esc(colHead) + '</span>' : '') + '</div>';
+  h += rows.map((r) => {
+    const t = headOf(r);
+    const lab = (mixed && t && t !== colHead) ? '<span class="vxh">' + esc(t) + '</span>' : '';
+    return '<div class="vrow"><span class="vw">' + esc(r[0]) + '</span>' +
+      '<span class="vm">' + esc(r[1]) + '</span>' +
+      (r[2] ? '<span class="vx">' + lab + rich(r[2]) + '</span>' : '') + '</div>';
+  }).join('');
+  return h + '</div>';
+};
+
+const pageHTML = (p) => {
+  const t = String(p || '').trim();
+  if (!t) return '';
+  const m = t.match(/^ص\s*(.*)$/);
+  if (!m) return esc(t);
+  return 'ص<bdi dir="ltr">' + esc(m[1].trim()) + '</bdi>';
+};
+
+const flat = (g) => {
+  const out = [];
+  g.units.forEach((u) => u.lessons.forEach((l) => out.push({ l, unit: u })));
+  return out;
+};
+const ready = (g) => flat(g).filter((x) => x.l.content).length;
+
+const template = fs.readFileSync('_template.html', 'utf8');
+
+/* بصمة الملفات: كل نشر بيغيّر رقم النسخة فالمتصفح ميشوفش نسخة قديمة من الكاش */
+import crypto from 'crypto';
+const stamp = (f) => {
+  try { return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8); }
+  catch (e) { return '0'; }
+};
+const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'), css: stamp('assets/style.min.css'),
+  ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
+const cacheBust = (h) => h
+  .replace(/src="\/assets\/app\.min\.js"/g, 'src="/assets/app.min.js?v=' + VER.js + '"')
+  .replace(/src="\/assets\/quiz\.min\.js"/g, 'src="/assets/quiz.min.js?v=' + VER.quiz + '"')
+  .replace(/href="\/assets\/style\.min\.css"/g, 'href="/assets/style.min.css?v=' + VER.css + '"');
+/* دروس عندها بيانات في محرّك التمارين التفاعلية: المحرّك بيعرضها، ومفيش عرض ساكن تحته */
+const EX_KEYS = (() => {
+  try {
+    const src = fs.readFileSync('assets/exercises.min.js', 'utf8');
+    return new Set((src.match(/["'](p[1-6]:\d+)["']\s*:/g) || []).map((m) => m.match(/p[1-6]:\d+/)[0]));
+  } catch (e) { return new Set(); }
+})();
+/* التمارين التفاعلية: بتتحمّل في صفحات الدروس بس */
+const withExercises = (html, urlPath) => {
+  if (!/^\/p[1-6]\/lesson\//.test(urlPath || '')) return html;
+  const tag = '  <script defer src="/assets/exercises.min.js?v=' + VER.ex + '"></script>\n';
+  let out = html
+    .replace('</head>', '  <link rel="stylesheet" href="/assets/exercises.min.css?v=' + VER.excss + '">\n</head>');
+  /* السكربت بيتحمّل قبل app.min.js عشان الريندر يعرف الدروس اللي المحرّك بيعرضها */
+  if (/<script defer src="\/assets\/app\.min\.js[^"]*"><\/script>/.test(out)) {
+    out = out.replace(/([ \t]*<script defer src="\/assets\/app\.min\.js[^"]*"><\/script>)/, tag + '$1');
+  } else {
+    out = out.replace('</body>', tag + '</body>');
+  }
+  return out;
+};
+
+/* sw.js: بصمة النسخة بتتولّد مع كل بناء — الـSW بيلغي نفسه ويمسح الكاش ومبيسجّلش نفسه تاني */
+try {
+  const swV = VER.js + '-' + VER.d + '-' + VER.quiz + '-' + VER.css;
+  const sw = `/* ملف بيولّد مع البناء: بيلغي نفسه ويمسح كل الكاش عند أي متصفح لسه محتفظ بالنسخة القديمة. */
+const VERSION = "${swV}";
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    try {
+      const ks = await caches.keys();
+      await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+    } catch (err) {}
+    try { await self.registration.unregister(); } catch (err) {}
+  })());
+});
+self.addEventListener('fetch', function (e) {
+  e.respondWith(fetch(e.request).catch(function () { return new Response('', { status: 504 }); }));
+});
+`;
+  fs.writeFileSync('sw.js', sw);
+} catch (e) { console.log('sw: ' + e.message); }
+
+function page({ title, desc, urlPath, body, jsonld, noindex }) {
+  let html = cacheBust(template);
+  html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
+  html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
+  html = html.replace(/<meta name="description" content="[^"]*">/,
+    '<meta name="description" content="' + esc(desc) + '">');
+  html = html.replace(/<link rel="canonical" href="[^"]*">/,
+    '<link rel="canonical" href="' + SITE + urlPath + '">');
+  html = html.replace(/<meta property="og:title" content="[^"]*">/,
+    '<meta property="og:title" content="' + esc(title) + '">');
+  html = html.replace(/<meta property="og:description" content="[^"]*">/,
+    '<meta property="og:description" content="' + esc(desc) + '">');
+  html = html.replace(/<meta property="og:url" content="[^"]*">/,
+    '<meta property="og:url" content="' + SITE + urlPath + '">');
+  var blocks = [org];
+  if (jsonld) blocks.push(jsonld);
+  /* نسخة ملفات الداتا (assets/d/*.js) — عشان تحديث المحتوى يبان فورًا وميتقريش من الكاش */
+  html = html.replace('</head>', '<script>window.NABD_DV=' + JSON.stringify(VER.d) + ';</script>\n</head>');
+  html = html.replace('</head>', blocks.map(function (b) {
+    return '<script type="application/ld+json">' + JSON.stringify(b) + '</script>';
+  }).join('\n') + '\n' + (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') + '</head>');
+  html = html.replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/,
+    '<main id="app" tabindex="-1"><div class="view">' + body + '</div></main>');
+  return withExercises(html, urlPath);
+}
+
+const org = {
+  '@context': 'https://schema.org', '@type': 'EducationalOrganization',
+  name: 'نبض اللغة العربية — الأستاذ تميم عبدالتواب', url: SITE + '/',
+  founder: { '@type': 'Person', name: 'تميم عبدالتواب', jobTitle: 'مدرس اللغة العربية' },
+  areaServed: 'EG', inLanguage: 'ar'
+};
+
+const urls = [];
+
+/* ---------- الرئيسية ---------- */
+const homeCards = D.grades.map((g) =>
+  '<li><a href="/' + g.id + '/"><strong>' + esc(g.label) + '</strong> — ' +
+  (ready(g) ? 'شرح ' + ar(ready(g)) + ' من ' + ar(flat(g).length) + ' دروس' : 'الشرح قيد الإعداد') + '</a></li>').join('');
+const homeBody =
+  '<section class="hero"><span class="eyebrow">نبض اللغة العربية</span>' +
+  '<h1>الأستاذ تميم عبدالتواب</h1>' +
+  '<p class="lead">شرح النحو والصرف وقراءة النصوص، على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ — من رابعة ابتدائي لتالتة إعدادي.</p></section>' +
+  '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
+  '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>';
+fs.writeFileSync('index.html', page({
+  title: 'نبض اللغة العربية — الأستاذ تميم عبدالتواب | شرح وتدريبات اللغة العربية',
+  desc: 'شرح وتدريبات اللغة العربية على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ من رابعة ابتدائي لتالتة إعدادي، مع الأستاذ تميم عبدالتواب: شرح كل درس، قواعد نحوية وإملائية، وتدريبات تفاعلية بشهادة تقدير.',
+  urlPath: '/', body: homeBody, jsonld: org
+}));
+urls.push(['/', '1.0']);
+
+/* ---------- الصفوف ---------- */
+const gradesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / الصفوف</p><h1 class="page-title">الصفوف</h1>' +
+  '<p class="page-sub">من رابعة ابتدائي لتالتة إعدادي — كل صف بوحدات كتاب الوزارة.</p><div class="card"><ul>' +
+  D.grades.map((g) => '<li><a href="/' + g.id + '/">' + esc(g.label) + '</a> — ' + esc(g.stage) +
+    (ready(g) ? ' · شرح وتدريب' : ' · الشرح قريب')).join('') + '</ul></div>';
+fs.mkdirSync('grades',{recursive:true});
+fs.writeFileSync('grades/index.html', page({
+  title: 'الصفوف الدراسية — من رابعة ابتدائي لتالتة إعدادي | ' + BRAND,
+  desc: 'صفوف اللغة العربية عند الأستاذ تميم عبدالتواب: رابعة وخامسة وسادسة ابتدائي، وأولى وتانية وتالتة إعدادي، كل صف بوحدات كتاب الوزارة ودروسه.',
+  urlPath: '/grades/', body: gradesBody
+}));
+urls.push(['/grades/', '0.8']);
+
+/* ---------- المذكرات والتواصل ---------- */
+fs.mkdirSync('notes',{recursive:true});
+const orderUrl = (b) => D.links.whatsapp.url + '?text=' + encodeURIComponent('السلام عليكم أستاذ تميم، عايز أطلب مذكرة ' + b.title + ' — ' + b.grade + ' (' + ar(b.price) + ' جنيه).');
+const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذكرات</p>' +
+  '<h1 class="page-title">المذكرات والامتحانات</h1>' +
+  '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
+  (D.booklets || []).map((b) => '<section class="section"><div class="card lsec"><div class="booklet">' +
+    '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
+    '<div class="binfo"><h3>' + esc(b.title) + ' — ' + esc(b.grade) + '</h3>' +
+    '<p>' + esc(b.desc) + '</p>' +
+    '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
+    '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' +
+    '<p><a class="btn btn-sm" href="' + orderUrl(b) + '" rel="noopener">اطلب المذكرة</a></p>' +
+    '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
+    '</div></div></div></section>').join('') +
+  '<div class="note" style="margin-top:14px"><span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
+  '<a href="' + D.links.whatsapp.url + '" rel="noopener" dir="ltr">' + esc(D.meta.phone) + '</a></span></div>';
+fs.writeFileSync('notes/index.html', page({
+  title: 'المذكرات والامتحانات | ' + BRAND,
+  desc: 'مذكرات القواعد النحوية والإملائية وامتحانات اللغة العربية للأستاذ تميم عبدالتواب.',
+  urlPath: '/notes/', body: notesBody
+}));
+urls.push(['/notes/', '0.5']);
+fs.mkdirSync('about',{recursive:true});
+fs.writeFileSync('about/index.html', page({
+  title: 'عن الأستاذ تميم عبدالتواب | نبض اللغة العربية',
+  desc: 'الأستاذ تميم عبدالتواب، معلم اللغة العربية: خبرة في تدريس اللغة العربية للطلاب المصريين وغير المصريين، ورسالته في بناء الإنسان قبل نقل المعرفة.',
+  urlPath: '/about/',
+  body: '<p class="crumbs"><a href="/">الرئيسية</a> / عن الأستاذ</p><h1 class="page-title">الأستاذ تميم عبدالتواب | معلم اللغة العربية</h1><div class="card lsec">' +
+    '<p>معلم لغة عربية، خريج كلية اللغة العربية بجامعة الأزهر الشريف بتقدير امتياز.</p>' +
+    '<p>بدأ شغفي بالتدريس منذ الصغر، حيث كنت أجد متعتي في شرح الدروس لزملائي وتبسيط المعلومات لهم ومساعدتهم على فهم ما يصعب عليهم، حتى أصبح التعليم بالنسبة لي شغفًا ورغبة حقيقية قبل أن يكون مجالًا للعمل.</p>' +
+    '<p>أمتلك خبرة في تدريس اللغة العربية لمدة 4 أعوام، من خلال التدريس المدرسي والدروس الخاصة والتعليم أونلاين، للطلاب المصريين وغير المصريين، حتى المرحلة الجامعية.</p>' +
+    '<p>أعتمد في تدريسي على تبسيط المعلومة، والتدرج في الشرح من الأساسيات إلى المستويات المتقدمة، مع الاهتمام بالفهم والتطبيق والتدريب العملي، وربط القواعد النحوية بالشواهد القرآنية والأدبية والأمثلة الحياتية.</p>' +
+    '<p>ولا أرى أن رسالة المعلم تقتصر على نقل المعرفة وتعليم المناهج، بل تمتد إلى بناء الإنسان وتشكيل وعيه وغرس القيم والأخلاق الحميدة في نفسه؛ لذلك أحرص على توجيه طلابي ونصحهم، وتنمية روح المسؤولية والاحترام وحب التعلم لديهم، إيمانًا مني بأن أثر المعلم الحقيقي لا يُقاس بما يتركه من معلومات فحسب، بل بما يتركه من أثر طيب في نفوس طلابه وشخصياتهم.</p>' +
+    '<p>رسالتي: أن أجعل تعلم اللغة العربية تجربة ممتعة ومثمرة، وأن أساهم في بناء جيل يجمع بين العلم والأخلاق، ويمتلك المعرفة والوعي والثقة بالنفس، ويستطيع أن يحقق أفضل ما لديه.</p>' + '</div>'
+}));
+urls.push(['/about/', '0.6']);
+
+fs.mkdirSync('contact',{recursive:true});
+fs.writeFileSync('contact/index.html', page({
+  title: 'تواصل وجروبات الصفوف | ' + BRAND,
+  desc: 'تواصل مع الأستاذ تميم عبدالتواب على واتساب والتليجرام، وجروبات الواتساب لكل صف.',
+  urlPath: '/contact/', body: '<p class="crumbs"><a href="/">الرئيسية</a> / تواصل</p><h1 class="page-title">تواصل</h1><p class="page-sub">واتساب: <a href="https://wa.me/201121212035">01121212035</a> · التليجرام: <a href="' + D.links.telegram.url + '">قناة الأستاذ</a></p>'
+}));
+urls.push(['/contact/', '0.5']);
+
+
+/* النصّ مش بيتكتب في الـHTML: بيتكتب ملف JSON في /listen/ وبيتحمّل بعد ما القفل يتفتح */
+fs.mkdirSync('listen', { recursive: true });
+const listenFile = (key) => '/listen/' + String(key).replace(/:/g, '-') + '.json';
+
+/* مشغّل صوت مخصّص: زرار واحد واضح + شريط تقدّم + وقت (أزرار المتصفح الافتراضية بتطلع رمادية على الموبايل) */
+const audioPlayer = (key, src) => '<div class="laudio" data-laudio data-lkey="' + esc(key) + '">' +
+  '<button type="button" class="btn btn-sm la-play" data-la-play>شغّل التسجيل</button>' +
+  '<input type="range" class="la-bar" data-la-bar min="0" max="1000" value="0" step="1" aria-label="موضع التسجيل">' +
+  '<span class="la-time" data-la-time dir="ltr">٠:٠٠ / ٠:٠٠</span>' +
+  '<span class="la-buf" data-la-buf hidden>بيحمّل…</span>' +
+  '<audio preload="metadata" playsinline data-la-audio data-lkey="' + esc(key) + '" src="' + esc(src) + '"></audio>' +
+  '<p class="small la-err" data-la-err hidden>التسجيل مش بيتحمّل على الشبكة دي. <a data-la-dl href="' + esc(src) + '" download>نزّل التسجيل</a> وشغّله من مشغّل التليفون، أو استعمل المشغّل تحت.</p>' +
+  '</div>';
+
+const listenCard = (key, paras, opt) => {
+  const o = opt || {};
+  const hint = o.hint || 'اسمع التسجيل الأول، وبعدها يفتح النصّ.';
+  const label = o.label || 'اسمع الأول وأجب';
+  const file = listenFile(key);
+  fs.writeFileSync('.' + file, JSON.stringify((paras || []).map((t) => String(t))));
+  return '<div class="card lsec llisten" data-llisten="' + esc(key) + '">' +
+  '<p class="llisten-hint" data-llisten-hint>' + esc(hint) + '</p>' +
+  '<button type="button" class="btn btn-sm" data-llisten-show disabled>' + esc(label) + '</button>' +
+  '<div class="llisten-body" data-llisten-body data-src="' + esc(file) + '" hidden></div></div>';
+};
+
+/* ---------- صفحة كل صف + صفحة كل درس ---------- */
+for (const g of D.grades) {
+  const all = flat(g);
+  const readyCount = ready(g);
+  const unitsHtml = g.units.map((u) => {
+    const rows = u.lessons.map((l) => {
+      const i = all.findIndex((x) => x.l === l);
+      const head = '<strong>' + esc(l.title) + '</strong> <small>(' + esc(l.type) + ')</small>';
+      return '<li>' + (l.content ? '<a href="/' + g.id + '/lesson/' + i + '/">' + head + '</a>' : head +
+        ' <span class="lstat soon">قريب</span>') + '</li>';
+    }).join('');
+    return '<section class="section"><div class="section-head"><h2>' + esc(u.title) + '</h2></div><div class="card"><ul>' + rows + '</ul></div></section>';
+  }).join('');
+
+  const gradeBody = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / ' + esc(g.short) + '</p>' +
+    '<h1 class="page-title">' + esc(g.label) + '</h1>' +
+    '<p class="page-sub">' + esc(g.stage) + ' · ' + arCount(g.units.length,'unit') + ' · ' + arCount(all.length,'lesson') +
+    (readyCount ? ' · شرح ' + ar(readyCount) + ' من ' + ar(all.length) + ' دروس' : ' · الشرح قيد الإعداد') + '</p>' +
+    unitsHtml +
+    '<div class="card"><h3>كتاب الوزارة</h3><p>' + esc(g.book ? g.book.title : 'كتاب اللغة العربية — ' + g.short + '، الترم الأول') + '</p></div>';
+  fs.mkdirSync(g.id, { recursive: true });
+  fs.writeFileSync(g.id + '/index.html', page({
+    title: g.label + ' — اللغة العربية الترم الأول | ' + BRAND,
+    desc: g.label + ' عند الأستاذ تميم عبدالتواب: ' + ar(all.length) + ' درس على ' + ar(g.units.length) + ' وحدات من كتاب الوزارة' + (readyCount ? '، مع شرح وتدريبات تفاعلية.' : '، والشرح قيد الإعداد.'),
+    urlPath: '/' + g.id + '/', body: gradeBody,
+    jsonld: { '@context': 'https://schema.org', '@type': 'Course', name: g.label + ' — اللغة العربية', inLanguage: 'ar', provider: { '@type': 'Person', name: 'تميم عبدالتواب' }, url: SITE + '/' + g.id + '/' }
+  }));
+  urls.push(['/' + g.id + '/', '0.9']);
+
+  [['games', 'ألعاب الصف', 'ألعاب تفاعلية على دروس ' + g.short + ' حسب مادة كل درس: توصيل المفردات، التصنيف، الترتيب، والتصويب، مع سبب لكل إجابة.'],
+   ['tests', 'اختبارات الصف', 'التدريبات والأسئلة التفاعلية لصف ' + g.short + ': اختيار من متعدد، تصحيح فوري مع السبب، درجة، وإعادة، ومصدر وصفحة لكل سؤال.'],
+   ['review', 'مراجعة الصف', 'مراجعة عامة على وحدات ' + g.short + ' وعلى المنهج كله، بأسئلة من كتاب الوزارة وكتاب التقييمات والأداءات.']].forEach(([slug, label, d]) => {
+    fs.mkdirSync(g.id + '/' + slug, { recursive: true });
+    fs.writeFileSync(g.id + '/' + slug + '/index.html', page({
+      title: label + ' — ' + g.short + ' | ' + BRAND,
+      desc: d,
+      urlPath: '/' + g.id + '/' + slug + '/', body: gradeBody,
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: label + ' — ' + g.short, inLanguage: 'ar', url: SITE + '/' + g.id + '/' + slug + '/' }
+    }));
+    urls.push(['/' + g.id + '/' + slug + '/', '0.6']);
+  });
+
+  all.forEach((cur, i) => {
+    const l = cur.l, c = l.content;
+    if (!c) return;
+    let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / ' + esc(l.title) + '</p>' +
+      '<h1 class="page-title">' + esc(l.title) + '</h1>' +
+      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
+    /* شريط الاسم ستاتيك من أول رسمة عشان ظهوره ميزقش زرار التشغيل */
+    body += '<div class="nbar nbar-ask" data-nbar-ask>' +
+      '<label class="nlabel" for="topName">اكتب اسمك الأول، عشان يتحفظ ويتكتب في الشهادة</label>' +
+      '<div class="nrow"><input id="topName" class="ninput" type="text" maxlength="40" placeholder="اسم الطالب" autocomplete="name">' +
+      '<button type="button" class="btn btn-sm" data-namesave>حفظ</button></div>' +
+      '<p class="nerr" data-nameerr hidden>اكتب اسمك الأول على الأقل.</p></div>';
+    if (c.goals && c.goals.length) {
+      body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +
+        c.goals.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></div></section>';
+    }
+    if (c.audio) {
+      body += '<section class="section"><div class="card lsec">' + audioPlayer('l:' + g.id + ':' + i, c.audio) + (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div></section>';
+    }
+    (c.sections || []).forEach((sec) => {
+      if (/نصّ الاستماع|نص الاستماع|تفريغ التسجيل/.test(sec.h || '')) {
+        const lparas = (sec.paras && sec.paras.length) ? sec.paras.slice() : (sec.list || []).slice();
+        /* لا نصّ استماع في الكتاب: السكشن بيتشال بالكامل بدل زر بيكشف «مفيش نصّ» */
+        if (!lparas.length || lparas.every((t) => /لا نضيف إلى الكتاب ما ليس فيه/.test(String(t)))) return;
+        body += '<section class="section"><div class="section-head"><h2>نصّ الاستماع</h2></div>' +
+          listenCard('l:' + g.id + ':' + i, lparas) + '</section>';
+        return;
+      }
+      /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام */
+      if ((sec.h || '').trim() === 'تدريبات') {
+        const hasContent = !!((sec.exercises && sec.exercises.length) || (sec.list && sec.list.length) ||
+          (sec.free && sec.free.length) || (sec.table && sec.table.length) ||
+          (sec.paras && sec.paras.length) || (sec.verses && sec.verses.length));
+        if (!hasContent) return;                    /* مفيش محتوى خالص: القسم بيتشال بدل كارت فاضي */
+        if (EX_KEYS.has(g.id + ':' + i)) {           /* محرّك التمارين التفاعلية بيركّب في الكارت ده */
+          body += '<section class="section"><div class="section-head"><h2>تدريبات</h2></div><div class="card lsec"></div></section>';
+          return;
+        }
+      }
+      const isScript = !!sec.script;
+      body += isScript
+        ? '<section class="section"><details class="acc" open><summary class="section-head"><h2>' + esc(sec.h) + '</h2><span class="acc-ic" aria-hidden="true"></span></summary><div class="card lsec">'
+        : '<section class="section"><div class="section-head"><h2>' + esc(sec.h) + '</h2></div><div class="card lsec">';
+      if (sec.verses) body += '<div class="lpoem">' + sec.verses.map((v) =>
+        '<div class="vpair"><span class="vhalf">' + esc(v[0]) + '</span>' +
+        (v[1] ? '<span class="vhalf">' + esc(v[1]) + '</span>' : '') + '</div>').join('') + '</div>';
+      if (sec.blocks && sec.blocks.length) {
+        /* كتل مرتّبة: فقرة/جدول/صورة بترتيبها زي الكتاب */
+        sec.blocks.forEach((B) => {
+          if (B.type === 'paragraph') body += '<p>' + rich(B.text).replace(/\n/g, '<br>') + '</p>';
+          else if (B.type === 'table' && B.cols) {
+            body += '<div class="ltbl" style="--cols:' + B.cols + '">' + (B.rows || []).map((row, ri) =>
+              '<div class="trow' + (B.head && ri === 0 ? ' head' : '') + '">' +
+              Array.from({ length: B.cols }, (_, c) => '<span class="tcell">' + (row[c] ? rich(row[c]) : '') + '</span>').join('') +
+              '</div>').join('') + '</div>';
+          } else if (B.type === 'image' && B.src) {
+            body += '<img src="' + esc(B.src) + '" alt="' + esc(B.alt || '') + '" loading="lazy" style="display:block;width:100%;max-width:100%;height:auto;margin:12px auto 0">';
+          }
+        });
+      } else {
+        (sec.paras || []).forEach((t) => { body += '<p>' + rich(t) + '</p>'; });
+      }
+      if (sec.list && sec.list.length) body += '<ul>' + sec.list.flatMap(liParts).map((t) => '<li>' + rich(t) + '</li>').join('') + '</ul>';
+      if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
+        body += dictTable(sec, g.id, i);
+      } else if (sec.table && isVocab(sec)) {
+        body += vocabTable(sec);
+      } else if (sec.table && (sec.cols || 0) >= 3) {
+        const nc = sec.cols;
+        body += '<div class="ltbl' + (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '') + '" style="--cols:' + nc + '">' + sec.table.map((r, ri) =>
+          '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' +
+          Array.from({ length: nc }, (_, c) => '<span class="tcell">' + (r[c] ? rich(r[c]) : '') + '</span>').join('') +
+          '</div>').join('') + '</div>';
+      } else if (sec.table) body += (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? '<div class="khatt">' + vocabTable(sec) + '</div>' : vocabTable(sec));
+      /* مهام مفتوحة: سؤال + الإجابة النموذجية مقفولة */
+      if (sec.free && sec.free.length) {
+        body += '<ul class="bfree-list">' + sec.free.map((t) => {
+          if (t && typeof t === 'object' && t.q) {
+            return '<li class="bfree-item"><div class="bfree-q">' + rich(t.q) + '</div>' +
+              (t.open || !t.a ? '' : '<details class="acc"><summary>الإجابة النموذجية</summary><div class="bfree-ans">' + rich(t.a) + '</div></details>') + '</li>';
+          }
+          return '<li>' + rich(t) + '</li>';
+        }).join('') + '</ul>';
+      }
+      /* تدريبات القسم: أسئلة اختيار من متعدد كما في الكتاب (التدريب التفاعلي على الصفحة نفسها) */
+      if (sec.exercises && sec.exercises.length) {
+        body += sec.exercises.map((it, n) => '<div class="sq"><p><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p>' +
+          ((it.o && it.o.length) ? '<ul>' + it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul>' : '') + '</div>').join('');
+      }
+      body += isScript ? '</div></details></section>' : '</div></section>';
+    });
+    const items = Q[g.id + ':' + i] || [];
+    if (items.length) {
+      body += '<section class="section"><div class="section-head"><h2>تدريب على الدرس (' + arCount(items.length,'question') + ')</h2></div><div class="card lsec">' +
+        items.map((it, k) => '<div class="sq"><p><strong>' + ar(k + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +
+          it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul></div>').join('') +
+        '</div></section>' +
+        /* حاوية التدريب التفاعلي — app.js بيركّب فيها الأسئلة من البنك */
+        '<section class="section" id="quiz"><div class="section-head"><h2>تدريب تفاعلي</h2><span class="hint">' + arCount(items.length, 'question') + '</span></div>' +
+        '<div class="card quiz" data-total="' + items.length + '"></div></section>';
+    }
+    const prev = i > 0 ? all[i - 1] : null, next = i < all.length - 1 ? all[i + 1] : null;
+    body += '<div class="lessonnav">' +
+      (prev && prev.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i - 1) + '/">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
+      (next && next.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i + 1) + '/">' + esc(next.l.title) + ' ›</a>' : '<span></span>') + '</div>';
+
+    const dir = g.id + '/lesson/' + i;
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + '/index.html', page({
+      title: l.title + ' — ' + g.short + ' | ' + BRAND,
+      desc: l.title + ' (' + l.type + ') من ' + cur.unit.title + ' — ' + g.label + (l.pages ? '، ' + l.pages : '') + ' — شرح الدرس وتدريبه التفاعلي مع الأستاذ تميم عبدالتواب.',
+      urlPath: '/' + dir + '/', body,
+      jsonld: { '@context': 'https://schema.org', '@type': 'LearningResource', name: l.title, inLanguage: 'ar', educationalLevel: g.label, learningResourceType: l.type, url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: g.label + ' — اللغة العربية', url: SITE + '/' + g.id + '/' } }
+    }));
+    urls.push(['/' + dir + '/', '0.7']);
+  });
+}
+
+/* ---------- صفحات التطبيق (خارج الفهرسة) ---------- */
+[['me', 'حسابي وتقدّمي', 'تقدّمك في الدروس والتدريبات محفوظ على جهازك، وتقدر تكمل من حيث وقفت.'],
+ ['book', 'احجز حصتك', 'احجز حصتك على واتساب مع الأستاذ تميم عبدالتواب.'],
+ ['games', 'الألعاب التعليمية', 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.']].forEach(function (x) {
+  const slug = x[0], label = x[1], sub = x[2];
+  fs.mkdirSync(slug, { recursive: true });
+  fs.writeFileSync(slug + '/index.html', page({
+    title: label + ' | ' + BRAND, desc: sub, urlPath: '/' + slug + '/', noindex: true,
+    body: '<p class="crumbs"><a href="/">الرئيسية</a> / ' + esc(label) + '</p><h1 class="page-title">' + esc(label) + '</h1><p class="page-sub">' + esc(sub) + '</p>'
+  }));
+  urls.push(['/' + slug + '/', '0.4']);
+});
+
+/* ---------- صفحات المراجعة: وحدة وحدة + المراجعة النهائية ---------- */
+D.grades.forEach(function (g) {
+  const rv = RV[g.id];
+  if (!rv) return;
+  Object.keys(rv).forEach(function (k) {
+    const r = rv[k];
+    if (!r) return;
+    const slug = /^u(\d+)$/.test(k) ? String(parseInt(k.slice(1), 10) - 1) : (k === 'final' ? 'all' : k);
+    const label = r.title || ('مراجعة ' + g.short);
+    const dir = g.id + '/review/' + slug;
+    let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / ' + esc(label) + '</p>' +
+      '<h1 class="page-title">' + esc(label) + '</h1>';
+    if (r.summary) body += '<p class="page-sub">' + rich(r.summary) + '</p>';
+    if (r.vocab && r.vocab.length) {
+      body += '<section class="section"><div class="section-head"><h2>المفردات</h2></div><div class="card lsec"><div class="ltbl" style="--cols:2">' +
+        r.vocab.map(function (p) {
+          return '<div class="trow"><span class="tcell">' + esc(p[0]) + '</span><span class="tcell">' + esc(p[1]) + '</span></div>';
+        }).join('') + '</div></div></section>';
+    }
+    if (r.rules && r.rules.length) {
+      let inner = '';
+      r.rules.forEach(function (ru) {
+        (ru.paras || []).forEach(function (t) { inner += '<p>' + rich(t) + '</p>'; });
+        if (ru.list) inner += '<ul>' + ru.list.flatMap(liParts).map(function (t) { return '<li>' + rich(t) + '</li>'; }).join('') + '</ul>';
+      });
+      body += '<section class="section"><div class="section-head"><h2>القواعد</h2></div><div class="card lsec">' + inner + '</div></section>';
+    }
+    if (r.mcq && r.mcq.length) {
+      body += '<section class="section"><div class="section-head"><h2>أسئلة الاختيار من متعدد</h2></div><div class="card lsec">' +
+        r.mcq.map(function (it, n) {
+          return '<div class="sq"><p><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +
+            (it.o || []).map(function (o) { return '<li>' + qmd(o) + '</li>'; }).join('') + '</ul></div>';
+        }).join('') + '</div></section>';
+    }
+    if (r.fill && r.fill.length) {
+      body += '<section class="section"><div class="section-head"><h2>أكمل</h2></div><div class="card lsec">' +
+        r.fill.map(function (it, n) { return '<div class="sq"><p><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p></div>'; }).join('') +
+        '</div></section>';
+    }
+    if (r.match && r.match.length) {
+      body += '<section class="section"><div class="section-head"><h2>صِلْ كل كلمة بمعناها</h2></div><div class="card lsec">' +
+        r.match.map(function (it) {
+          return '<div class="sq"><p>' + qmd(it.q) + '</p><div class="ltbl" style="--cols:2">' +
+            (it.pairs || []).map(function (p) {
+              return '<div class="trow"><span class="tcell">' + esc(p[0]) + '</span><span class="tcell">' + esc(p[1]) + '</span></div>';
+            }).join('') + '</div></div>';
+        }).join('') + '</div></section>';
+    }
+    if (r.essay && r.essay.length) {
+      body += '<section class="section"><div class="section-head"><h2>أسئلة مقالية</h2></div><div class="card lsec">' +
+        r.essay.map(function (it, n) {
+          return '<div class="sq"><p><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p>' +
+            (it.model ? '<p class="sqw">' + rich(it.model) + '</p>' : '') + '</div>';
+        }).join('') + '</div></section>';
+    }
+    body += '<p class="bookcta"><a class="btn" href="/' + g.id + '/review/">كل مراجعات ' + esc(g.short) + '</a></p>';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + '/index.html', page({
+      title: label + ' — ' + g.short + ' | ' + BRAND,
+      desc: (function () {
+        const cs = String(r.summary || '').replace(/[|#*_]/g, ' ').replace(/\s+/g, ' ').trim();
+        const sent = (cs.split(/\.\s/)[0] || cs).replace(/\s+\S*$/, '').slice(0, 120);
+        const base = (label.indexOf(g.short) >= 0 || label.indexOf(g.label) >= 0) ? label : label + ' — ' + g.label;
+        return base + (sent ? ' — ' + sent : '') + ' — مع الأستاذ تميم عبدالتواب.';
+      })(),
+      urlPath: '/' + dir + '/', body,
+      jsonld: { '@context': 'https://schema.org', '@type': 'Quiz', name: label, inLanguage: 'ar', educationalLevel: g.label, url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: g.label + ' — اللغة العربية', url: SITE + '/' + g.id + '/' } }
+    }));
+    urls.push(['/' + dir + '/', '0.6']);
+  });
+});
+
+
+/* ---------- صفحات حقيقية للاختبارات والألعاب ---------- */
+/* أسماء أنواع الألعاب من games.js نفسه */
+const gctx = { window: { NABD: D, NABD_QUIZ: Q }, document: { querySelector: () => null, addEventListener: () => {}, createElement: () => ({ style: {}, appendChild: () => {} }), head: { appendChild: () => {} } }, navigator: {}, location: {}, localStorage: { getItem: () => null, setItem: () => {} }, console };
+gctx.window.document = gctx.document;
+vm.runInContext(fs.readFileSync('assets/games.js', 'utf8'), vm.createContext(gctx));
+const GTYPES = {};
+((gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.types) || []).forEach((t) => { if (t && t.id) GTYPES[t.id] = t; });
+const GINST = (gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.instances) || (() => []);
+/* أسئلة كل لعبة من نفس دوال التشغيل — الصفحة بتتعمل بس لو فيه ٤ عناصر أو أكتر */
+const GAMEQ = {};
+try {
+  Object.keys(GTYPES).forEach((tid) => {
+    (gctx.window.NABD_GAMES.instances(tid) || []).forEach((x) => {
+      const Q = gctx.window.NABD_gamesQuestions ? gctx.window.NABD_gamesQuestions(tid, x.gid, x.idx) : [];
+      if (Q && Q.length >= 4) GAMEQ[tid + '|' + x.gid + '|' + x.idx] = Q;
+    });
+  });
+} catch (e) { console.log('GAMEQ: ' + e.message); }
+
+const qList = (items) => items.map((it, k) => '<div class="sq"><p><strong>' + ar(k + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +
+  (it.o || []).map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul></div>').join('');
+
+const passageBlock = (pass, key) => {
+  if (!pass) return '';
+  const paras = (Array.isArray(pass) ? pass : [pass]).filter((t) => t && String(t).trim());
+  if (!paras.length) return '';
+  /* قراءة متحرّرة: الكارت مفتوح من الأول، وعنوانه «القراءة المتحررة» */
+  return '<section class="section"><div class="section-head"><h2>القراءة المتحررة</h2></div>' +
+    '<div class="card lsec">' + paras.map((t, i) => '<p>' + qmd(String(t).replace(i === 0 ? /^القراءة المتحررة\s*[:：]\s*/ : /^$/, '')) + '</p>').join('') + '</div></section>';
+};
+
+
+/* ---------- هل اللعبة قابلة للتوليد للدرس ده؟ (نفس منطق games.js) ---------- */
+const _bare = (t) => String(t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\s+/g, '');
+const _vocab = (l) => {
+  const secs = (l && l.content && l.content.sections) || [];
+  for (const s of secs) {
+    const tb = s.table || [];
+    if (tb.length < 4) continue;
+    if (!/كلمات|قاموس|مفردات/.test(s.h || '')) continue;
+    const rows = tb.filter((r) => r && r[0] && r[1] && String(r[0]).length <= 26);
+    if (rows.length >= 4) return rows.map((r) => [String(r[0]), String(r[1])]);
+  }
+  return [];
+};
+const _paras = (l) => {
+  const out = [];
+  ((l && l.content && l.content.sections) || []).forEach((s) => (s.paras || []).forEach((t) => { if (String(t).length > 40) out.push(String(t)); }));
+  return out;
+};
+const gameReady = (tid, l) => {
+  if (!l) return true;
+  if (tid === 'blank') {
+    const v = _vocab(l), ps = _paras(l);
+    let n = 0;
+    ps.forEach((p) => v.forEach((row) => { const b = _bare(row[0]); if (b.length >= 3 && _bare(p).indexOf(b) >= 0) n++; }));
+    return n >= 3;
+  }
+  if (tid === 'wordsearch') {
+    const ws = _vocab(l).filter((r) => !/[\s\u00A0—–-]/.test(String(r[0]).trim()))
+      .map((r) => _bare(r[0]).replace(/[^\u0621-\u064A]/g, '')).filter((w) => w.length >= 3 && w.length <= 9);
+    return ws.length >= 4;
+  }
+  return true;
+};
+
+const gamePages = [];
+
+D.grades.forEach((g) => {
+  const all = flat(g);
+  const crumbs = (tail) => '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / ' + tail + '</p>';
+
+  /* اختبار كل درس */
+  all.forEach((cur, i) => {
+    const items = (g.id === 'p6' && Array.isArray(Q['p6:test:' + i]) && Q['p6:test:' + i].length) ? Q['p6:test:' + i] : Q[g.id + ':' + i];
+    if (!Array.isArray(items) || !items.length) return;
+    const dir = g.id + '/tests/' + i;
+    const body = crumbs('<a href="/' + g.id + '/tests/">الاختبارات</a> / ' + esc(cur.l.title)) +
+      '<h1 class="page-title">اختبار: ' + esc(cur.l.title) + '</h1>' +
+      '<p class="page-sub">' + esc(cur.l.type) + ' · ' + esc(cur.unit.title) + ' · ' + arCount(items.length, 'question') + ' · شهادة تقدير من ٨٠٪</p>' +
+      passageBlock(Q[g.id + ':lesson:' + i + ':passage'] || Q[g.id + ':unit:' + g.units.indexOf(cur.unit) + ':passage'], 'u:' + g.id + ':' + g.units.indexOf(cur.unit)) +
+      '<section class="section"><div class="section-head"><h2>الأسئلة</h2></div><div class="card lsec">' + qList(items) +
+      '<p><a class="btn btn-sm" href="/' + g.id + '/lesson/' + i + '/">ذاكر الدرس الأول</a></p></div></section>';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + '/index.html', page({
+      title: 'اختبار ' + cur.l.title + ' — ' + g.short + ' | ' + BRAND,
+      desc: 'اختبار تفاعلي على درس «' + cur.l.title + '» (' + cur.l.type + ') من ' + cur.unit.title + ' — ' + g.label + ': ' + arCount(items.length, 'question') + ' بتصحيح فوري وسبب لكل إجابة وشهادة تقدير.',
+      urlPath: '/' + dir + '/', body,
+      jsonld: { '@context': 'https://schema.org', '@type': 'Quiz', name: 'اختبار ' + cur.l.title, inLanguage: 'ar', educationalLevel: g.label, url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: g.label + ' — اللغة العربية', url: SITE + '/' + g.id + '/' } }
+    }));
+    urls.push(['/' + dir + '/', '0.5']);
+  });
+
+  /* اختبار كل وحدة */
+  g.units.forEach((u, ui) => {
+    const items = Q[g.id + ':unit:' + ui];
+    if (!Array.isArray(items) || !items.length) return;
+    const dir = g.id + '/tests/unit/' + ui;
+    const body = crumbs('<a href="/' + g.id + '/tests/">الاختبارات</a> / ' + esc(u.title)) +
+      '<h1 class="page-title">اختبار ' + esc(u.title) + '</h1>' +
+      '<p class="page-sub">' + esc(g.label) + ' · ' + arCount(items.length, 'question') + ' · شهادة إتمام الوحدة من ٨٠٪</p>' +
+      passageBlock(Q[g.id + ':unit:' + ui + ':passage'], 'u:' + g.id + ':' + ui) +
+      '<section class="section"><div class="section-head"><h2>الأسئلة</h2></div><div class="card lsec">' + qList(items) + '</div></section>';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + '/index.html', page({
+      title: 'اختبار ' + u.title + ' — ' + g.short + ' | ' + BRAND,
+      desc: 'اختبار شامل على ' + u.title + ' — ' + g.label + ': ' + arCount(items.length, 'question') + ' بتصحيح فوري وسبب لكل إجابة، وشهادة إتمام الوحدة من ٨٠٪.',
+      urlPath: '/' + dir + '/', body,
+      jsonld: { '@context': 'https://schema.org', '@type': 'Quiz', name: 'اختبار ' + u.title, inLanguage: 'ar', educationalLevel: g.label, url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: g.label + ' — اللغة العربية', url: SITE + '/' + g.id + '/' } }
+    }));
+    urls.push(['/' + dir + '/', '0.5']);
+  });
+
+  /* الاختبار الشامل على المنهج */
+  const finalItems = Q[g.id + ':final'];
+  if (Array.isArray(finalItems) && finalItems.length >= 4) {
+    const dir = g.id + '/tests/final';
+    const body = crumbs('<a href="/' + g.id + '/tests/">الاختبارات</a> / الاختبار الشامل') +
+      '<h1 class="page-title">الاختبار الشامل على المنهج كله</h1>' +
+      '<p class="page-sub">' + esc(g.label) + ' · ' + arCount(finalItems.length, 'question') + ' · شهادة إتمام المنهج من ٨٠٪</p>' +
+      '<section class="section"><div class="section-head"><h2>الأسئلة</h2></div><div class="card lsec">' + qList(finalItems) + '</div></section>';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + '/index.html', page({
+      title: 'الاختبار الشامل على المنهج كله — ' + g.short + ' | ' + BRAND,
+      desc: 'الاختبار الشامل على منهج ' + g.label + ' كله: ' + arCount(finalItems.length, 'question') + ' على وحدات الترم الثلاثة، بتصحيح فوري وسبب لكل إجابة، وشهادة إتمام المنهج من ٨٠٪.',
+      urlPath: '/' + dir + '/', body,
+      jsonld: { '@context': 'https://schema.org', '@type': 'Quiz', name: 'الاختبار الشامل على المنهج كله', inLanguage: 'ar', educationalLevel: g.label, url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: g.label + ' — اللغة العربية', url: SITE + '/' + g.id + '/' } }
+    }));
+    urls.push(['/' + dir + '/', '0.5']);
+  }
+
+  /* صفحة لكل لعبة */
+  all.forEach((cur, i) => {
+    const games = (cur.l.content && cur.l.content.games) || [];
+    const seen = new Set();
+    games.forEach((gm) => {
+      const tid = gm && gm.type;
+      if (!tid || seen.has(tid)) return;
+      const payload = (gm.items || gm.pairs || gm.rows || gm.words || []);
+      if (payload.length < 4) return;   /* اللعبة مش قابلة للتوليد — متعملش صفحة */
+      /* لعبة الترتيب محتاجة قسم أبيات/فقرات قابل للترتيب، مش عناصر جاهزة */
+      if (tid === 'order') {
+        const secs = (cur.l.content && cur.l.content.sections) || [];
+        if (!secs.some((s2) => s2.verses && s2.verses.length)) return;
+      }
+      seen.add(tid);
+      const tname = (GTYPES[tid] && GTYPES[tid].name) || gm.title || 'لعبة';
+      const dir = 'games/' + tid + '/' + g.id + '/' + i;
+      const body = crumbs('<a href="/games/">الألعاب</a> / <a href="/games/' + tid + '/">' + esc(tname) + '</a> / ' + esc(cur.l.title)) +
+        '<h1 class="page-title">' + esc(tname) + ' — ' + esc(cur.l.title) + '</h1>' +
+        '<p class="page-sub">' + esc(g.label) + ' · ' + esc(cur.unit.title) + ' · ' + esc(cur.l.type) + '</p>' +
+        '<section class="section"><div class="card lsec"><p>' + esc((gm.title || tname) + ' — لعبة تفاعلية على درس «' + cur.l.title + '» من ' + cur.unit.title + '.') + '</p>' +
+        '<p><a class="btn" href="/games/' + tid + '/' + g.id + '/' + i + '/">ابدأ اللعبة</a></p></div></section>';
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(dir + '/index.html', page({
+        title: tname + ': ' + cur.l.title + ' — ' + g.short + ' | ' + BRAND,
+        desc: tname + ' على درس «' + cur.l.title + '» من ' + cur.unit.title + ' — ' + g.label + '، لعبة تعليمية تفاعلية مع سبب لكل إجابة.',
+        urlPath: '/' + dir + '/', body, noindex: true,
+        jsonld: { '@context': 'https://schema.org', '@type': 'LearningResource', name: tname + ': ' + cur.l.title, inLanguage: 'ar', educationalLevel: g.label, learningResourceType: 'لعبة تعليمية', url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: g.label + ' — اللغة العربية', url: SITE + '/' + g.id + '/' } }
+      }));
+      if (!GAMEQ[tid + '|' + g.id + '|' + i]) return;   /* مفيش صفحة متولّدة → متسجّلش لينك */
+      gamePages.push({ tid, tname, gid: g.id, short: g.short, i, title: cur.l.title });
+      urls.push(['/' + dir + '/', '0.3']);
+    });
+  });
+});
+
+/* صفحة فهرس لكل نوع لعبة */
+Object.keys(GTYPES).forEach((tid) => {
+  const t = GTYPES[tid];
+  const seen = new Set();
+  const rows = gamePages.filter((x) => { if (x.tid !== tid) return false; const k = x.gid + '/' + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
+  if (!rows.length) return;   /* نوع مفيهوش ولا لعبة على المحتوى الحالي — مش بنعمل صفحة فاضية */
+  const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
+    '<h1 class="page-title">' + esc(t.name) + '</h1>' +
+    '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
+    '<section class="section"><div class="card">' + (rows.length ? '<ul>' + rows.map((r) =>
+      '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.title) + '</a> <small>(' + esc(r.short) + ')</small></li>').join('') + '</ul>'
+      : '<p>اللعبة دي بتتولّد من مفردات الدرس، وبتتفتح من صفحة الدرس مباشرة.</p>') + '</div></section>';
+  fs.mkdirSync('games/' + tid, { recursive: true });
+  fs.writeFileSync('games/' + tid + '/index.html', page({
+    title: t.name + ' — ألعاب تعليمية | ' + BRAND,
+    desc: t.name + ': ' + (t.goal || '') + ' — ' + arCount(rows.length, 'game') + ' على دروس اللغة العربية من رابعة ابتدائي لتالتة إعدادي.',
+    urlPath: '/games/' + tid + '/', body, noindex: true,
+    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.name, inLanguage: 'ar', url: SITE + '/games/' + tid + '/' }
+  }));
+
+});
+
+
+/* ---------- صفحات /pN/lessons/ + كل نسخ الألعاب اللي التطبيق بيربط عليها ---------- */
+D.grades.forEach((g) => {
+  const all = flat(g);
+  const dir = g.id + '/lessons';
+  const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / الدروس</p>' +
+    '<h1 class="page-title">دروس ' + esc(g.short) + '</h1>' +
+    '<p class="page-sub">' + esc(g.label) + ' · ' + arCount(all.length, 'lesson') + '</p>' +
+    g.units.map((u) => '<section class="section"><div class="section-head"><h2>' + esc(u.title) + '</h2></div><div class="card"><ul>' +
+      u.lessons.map((l) => {
+        const i = all.findIndex((x) => x.l === l);
+        return '<li>' + (l.content ? '<a href="/' + g.id + '/lesson/' + i + '/">' + esc(l.title) + '</a>' : esc(l.title) + ' <span class="lstat soon">قريب</span>') + '</li>';
+      }).join('') + '</ul></div></section>').join('');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(dir + '/index.html', page({
+    title: 'دروس ' + g.short + ' — اللغة العربية | ' + BRAND,
+    desc: 'كل دروس ' + g.label + ' في اللغة العربية: ' + arCount(all.length, 'lesson') + ' على ' + arCount(g.units.length, 'unit') + ' من كتاب الوزارة، مع شرح وتدريبات تفاعلية.',
+    urlPath: '/' + dir + '/', body,
+    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'دروس ' + g.short, inLanguage: 'ar', url: SITE + '/' + dir + '/' }
+  }));
+  urls.push(['/' + dir + '/', '0.6']);
+});
+
+/* صفحات اللعبة بتتولّد من games الموجودة فعلًا في الدرس فقط.
+   أي نوع مش في الدرس بيطلع للطالب «اللعبة دي مش موجودة في الدرس»، فمش بنعملّه صفحة. */
+Object.keys(GTYPES).forEach((tid) => {
+  const t = GTYPES[tid];
+  const inst = ((gctx.window.NABD_GAMES.instances(tid)) || []).filter((x) => GAMEQ[tid + '|' + x.gid + '|' + x.idx]);
+  inst.forEach((x) => {
+    const Q = GAMEQ[tid + '|' + x.gid + '|' + x.idx];
+    const dir = 'games/' + tid + '/' + x.gid + '/' + x.idx;
+    const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / <a href="/games/' + tid + '/">' + esc(t.name) + '</a> / ' + esc(x.title) + '</p>' +
+      '<h1 class="page-title">' + esc(t.name) + ' — ' + esc(x.title) + '</h1>' +
+      '<p class="page-sub">' + esc(x.gshort) + ' · ' + esc(x.type || '') + ' · ' + esc(t.goal || '') + '</p>' +
+      '<section class="section"><div class="card lsec"><p>' + esc(t.name + ' على درس «' + x.title + '» من ' + x.gshort + '.') + '</p>' +
+      '<p><a class="btn" href="/games/' + tid + '/' + x.gid + '/' + x.idx + '/">ابدأ اللعبة</a></p></div></section>' +
+      '<section class="section"><div class="section-head"><h2>محتوى اللعبة (' + arCount(Q.length, 'عنصر') + ')</h2></div><div class="card lsec"><ul>' +
+      Q.map((it) => '<li>' + qmd(String(it.q || '')) + ' → <strong>' + qmd(String(it.a || '')) + '</strong>' +
+        (it.why ? ' <small>(' + qmd(String(it.why)) + ')</small>' : '') + '</li>').join('') + '</ul></div></section>';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + '/index.html', page({
+      title: t.name + ': ' + x.title + ' — ' + x.gshort + ' | ' + BRAND,
+      desc: t.name + ' على درس «' + x.title + '» — ' + x.gshort + '. لعبة تعليمية تفاعلية مع سبب لكل إجابة.',
+      urlPath: '/' + dir + '/', body, noindex: true,
+      jsonld: { '@context': 'https://schema.org', '@type': 'LearningResource', name: t.name + ': ' + x.title, inLanguage: 'ar', educationalLevel: x.gshort, learningResourceType: 'لعبة تعليمية', url: SITE + '/' + dir + '/', isPartOf: { '@type': 'Course', name: x.gshort + ' — اللغة العربية', url: SITE + '/' + x.gid + '/' } }
+    }));
+    gamePages.push({ tid, tname: t.name, gid: x.gid, short: x.gshort, i: x.idx, title: x.title });
+  });
+});
+
+/* ---------- فهارس أنواع الألعاب (بعد توليد صفحات الألعاب كلها) ---------- */
+{
+  const byType = {};
+  gamePages.forEach((x) => { (byType[x.tid] = byType[x.tid] || []).push(x); });
+  Object.keys(byType).forEach((tid) => {
+    const t = GTYPES[tid] || { name: byType[tid][0].tname, goal: '' };
+    const rows = byType[tid];
+    const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
+      '<h1 class="page-title">' + esc(t.name) + '</h1>' +
+      '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
+      '<section class="section"><div class="card"><ul>' +
+      rows.map((r) => '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.title) + '</a> <small>(' + esc(r.short) + ')</small></li>').join('') +
+      '</ul></div></section>';
+    fs.mkdirSync('games/' + tid, { recursive: true });
+    fs.writeFileSync('games/' + tid + '/index.html', page({
+      title: t.name + ' — ألعاب تعليمية | ' + BRAND,
+      desc: t.name + ': ' + (t.goal || '') + ' — ' + arCount(rows.length, 'game') + ' على دروس اللغة العربية.',
+      urlPath: '/games/' + tid + '/', body, noindex: true,
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.name, inLanguage: 'ar', url: SITE + '/games/' + tid + '/' }
+    }));
+  });
+}
+
+/* ---------- فهارس الصفوف: الاختبارات / المراجعة / الألعاب + فهرس الألعاب ---------- */
+{
+  const crumbG = (g, tail) => '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / ' + tail + '</p>';
+
+  /* أنواع إضافية بتيجي من محتوى الدروس (games[].type) ومش في GTYPES */
+  const EXTRA = {};
+  gamePages.forEach((x) => { if (!GTYPES[x.tid] && !EXTRA[x.tid]) EXTRA[x.tid] = { name: x.tname, goal: '' }; });
+  const ALLTYPES = Object.assign({}, EXTRA, GTYPES);
+
+  /* /games/ */
+  const typeRows = Object.keys(ALLTYPES).map((tid) => {
+    const t = ALLTYPES[tid];
+    const n = gamePages.filter((x) => x.tid === tid).length;
+    if (!n) return '';
+    return '<li><a href="/games/' + tid + '/">' + esc(t.name) + '</a> <small>(' + arCount(n, 'game') + ')</small>' + (t.goal ? ' — ' + esc(t.goal) : '') + '</li>';
+  }).join('');
+
+  /* فهرس لكل نوع إضافي */
+  Object.keys(EXTRA).forEach((tid) => {
+    const t = EXTRA[tid];
+    const rows = gamePages.filter((x) => x.tid === tid);
+    fs.mkdirSync('games/' + tid, { recursive: true });
+    fs.writeFileSync('games/' + tid + '/index.html', page({
+      title: t.name + ' — ألعاب تعليمية | ' + BRAND,
+      desc: t.name + ': ' + arCount(rows.length, 'game') + ' على دروس اللغة العربية، مع سبب لكل إجابة.',
+      urlPath: '/games/' + tid + '/', noindex: true,
+      body: '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
+        '<h1 class="page-title">' + esc(t.name) + '</h1>' +
+        '<p class="page-sub">' + arCount(rows.length, 'game') + '</p>' +
+        '<section class="section"><div class="card"><ul>' +
+        rows.map((r) => '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.title) + '</a> <small>(' + esc(r.short) + ')</small></li>').join('') +
+        '</ul></div></section>',
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.name, inLanguage: 'ar', url: SITE + '/games/' + tid + '/' }
+    }));
+  });
+  fs.writeFileSync('games/index.html', page({
+    title: 'الألعاب التعليمية | ' + BRAND,
+    desc: 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.',
+    urlPath: '/games/', noindex: true,
+    body: '<p class="crumbs"><a href="/">الرئيسية</a> / الألعاب</p>' +
+      '<h1 class="page-title">الألعاب التعليمية</h1>' +
+      '<p class="page-sub">ألعاب على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.</p>' +
+      '<section class="section"><div class="section-head"><h2>أنواع الألعاب</h2></div><div class="card"><ul>' + typeRows + '</ul></div></section>',
+    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'الألعاب التعليمية', inLanguage: 'ar', url: SITE + '/games/' }
+  }));
+
+  D.grades.forEach((g) => {
+    const all = flat(g);
+
+    /* /pN/tests/ */
+    const lessonTests = all.map((cur, i) => {
+      const items = Q[g.id + ':' + i];
+      if (!Array.isArray(items) || !items.length) return '';
+      return '<li><a href="/' + g.id + '/tests/' + i + '/">' + esc(cur.l.title) + '</a> <small>(' + arCount(items.length, 'question') + ' · ' + esc(cur.l.type) + ')</small></li>';
+    }).join('');
+    const unitTests = g.units.map((u, ui) => {
+      const items = Q[g.id + ':unit:' + ui];
+      if (!Array.isArray(items) || !items.length) return '';
+      return '<li><a href="/' + g.id + '/tests/unit/' + ui + '/">اختبار شامل: ' + esc(u.title) + '</a> <small>(' + arCount(items.length, 'question') + ')</small></li>';
+    }).join('');
+    const nLesson = all.filter((cur, i) => Array.isArray(Q[g.id + ':' + i]) && Q[g.id + ':' + i].length).length;
+    const nUnit = g.units.filter((u, ui) => Array.isArray(Q[g.id + ':unit:' + ui]) && Q[g.id + ':unit:' + ui].length).length;
+    const finalItems2 = Q[g.id + ':final'];
+    const finalRow = (Array.isArray(finalItems2) && finalItems2.length >= 4)
+      ? '<li><a href="/' + g.id + '/tests/final/">الاختبار الشامل على المنهج كله</a> <small>(' + arCount(finalItems2.length, 'question') + ')</small></li>' : '';
+    fs.writeFileSync(g.id + '/tests/index.html', page({
+      title: 'اختبارات الصف — ' + g.short + ' | ' + BRAND,
+      desc: 'اختبارات ' + g.label + ': ' + ar(nLesson) + ' اختبار درس و' + ar(nUnit) + ' اختبار وحدة، بتصحيح فوري وسبب لكل إجابة وشهادة تقدير.',
+      urlPath: '/' + g.id + '/tests/',
+      body: crumbG(g, 'الاختبارات') +
+        '<h1 class="page-title">اختبارات ' + esc(g.short) + '</h1>' +
+        '<p class="page-sub">' + esc(g.label) + ' · ' + ar(nLesson) + ' اختبار درس · ' + ar(nUnit) + ' اختبار وحدة · تصحيح فوري وسبب لكل إجابة.</p>' +
+        '<section class="section"><div class="section-head"><h2>اختبار كل درس</h2></div><div class="card"><ul>' + (lessonTests || '<li>قيد الإعداد</li>') + '</ul></div></section>' +
+        '<section class="section"><div class="section-head"><h2>اختبار كل وحدة</h2></div><div class="card"><ul>' + (unitTests || '<li>قيد الإعداد</li>') + finalRow + '</ul></div></section>',
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'اختبارات ' + g.short, inLanguage: 'ar', url: SITE + '/' + g.id + '/tests/' }
+    }));
+
+    /* /pN/review/ */
+    const rv = RV[g.id] || {};
+    const rvRows = Object.keys(rv).map((k) => {
+      const r = rv[k];
+      if (!r) return '';
+      const slug = /^u(\d+)$/.test(k) ? String(parseInt(k.slice(1), 10) - 1) : (k === 'final' ? 'all' : k);
+      return '<li><a href="/' + g.id + '/review/' + slug + '/">' + esc(r.title || ('مراجعة ' + g.short)) + '</a></li>';
+    }).join('');
+    fs.writeFileSync(g.id + '/review/index.html', page({
+      title: 'مراجعة الصف — ' + g.short + ' | ' + BRAND,
+      desc: 'مراجعة ' + g.label + ' على وحدات كتاب الوزارة وعلى المنهج كله: خلاصات وقواعد وأسئلة بنماذج إجابتها.',
+      urlPath: '/' + g.id + '/review/',
+      body: crumbG(g, 'المراجعة') +
+        '<h1 class="page-title">مراجعة ' + esc(g.short) + '</h1>' +
+        '<p class="page-sub">' + esc(g.label) + ' · مراجعة كل وحدة والمراجعة النهائية.</p>' +
+        '<section class="section"><div class="card"><ul>' + (rvRows || '<li>قيد الإعداد</li>') + '</ul></div></section>',
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'مراجعة ' + g.short, inLanguage: 'ar', url: SITE + '/' + g.id + '/review/' }
+    }));
+
+    /* /pN/games/<رقم الدرس>/ — المسار اللي التطبيق نفسه بيربط عليه (#/grade/pN/games/i) */
+    all.forEach((cur, i) => {
+      const rows = gamePages.filter((x) => x.gid === g.id && x.i === i);
+      if (!rows.length) return;
+      const dir = g.id + '/games/' + i;
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(dir + '/index.html', page({
+        title: 'ألعاب درس ' + cur.l.title + ' — ' + g.short + ' | ' + BRAND,
+        desc: 'ألعاب درس «' + cur.l.title + '» (' + cur.l.type + ') من ' + cur.unit.title + ' — ' + g.label + ': ' + arCount(rows.length, 'game') + ' على محتوى الدرس نفسه.',
+        urlPath: '/' + dir + '/',
+        body: crumbG(g, '<a href="/' + g.id + '/games/">الألعاب</a> / ' + esc(cur.l.title)) +
+          '<h1 class="page-title">ألعاب: ' + esc(cur.l.title) + '</h1>' +
+          '<p class="page-sub">' + esc(cur.l.type) + ' · ' + esc(cur.unit.title) + ' · ' + arCount(rows.length, 'game') + '</p>' +
+          '<section class="section"><div class="card"><ul>' +
+          rows.map((r) => '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.tname) + '</a></li>').join('') +
+          '</ul><p><a class="btn btn-sm" href="/' + g.id + '/lesson/' + i + '/">ذاكر الدرس الأول</a></p></div></section>',
+        jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ألعاب درس ' + cur.l.title, inLanguage: 'ar', url: SITE + '/' + dir + '/' }
+      }));
+      urls.push(['/' + dir + '/', '0.5']);
+    });
+
+    /* /pN/games/ */
+    const mine = gamePages.filter((x) => x.gid === g.id);
+    const byType = Object.keys(ALLTYPES).map((tid) => {
+      const rows = mine.filter((x) => x.tid === tid);
+      if (!rows.length) return '';
+      return '<section class="section"><div class="section-head"><h2>' + esc(ALLTYPES[tid].name) + '</h2></div><div class="card"><ul>' +
+        rows.map((r) => '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.title) + '</a></li>').join('') +
+        '</ul></div></section>';
+    }).join('');
+    fs.writeFileSync(g.id + '/games/index.html', page({
+      title: 'ألعاب الصف — ' + g.short + ' | ' + BRAND,
+      desc: 'ألعاب ' + g.label + ' على دروس اللغة العربية: ' + arCount(mine.length, 'game') + ' حسب مادة كل درس، مع سبب لكل إجابة.',
+      urlPath: '/' + g.id + '/games/',
+      body: crumbG(g, 'الألعاب') +
+        '<h1 class="page-title">ألعاب ' + esc(g.short) + '</h1>' +
+        '<p class="page-sub">' + esc(g.label) + ' · ' + arCount(mine.length, 'game') + ' على دروس الصف.</p>' +
+        (byType || '<section class="section"><div class="card"><p>الألعاب بتتولّد من مفردات الدروس، وبتتفتح من صفحة الدرس مباشرة.</p></div></section>'),
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ألعاب ' + g.short, inLanguage: 'ar', url: SITE + '/' + g.id + '/games/' }
+    }));
+  });
+}
+
+/* أي صفحة موجودة على القرص ومش متسجلة في الـsitemap تتضاف تلقائيًا */
+{
+  const walk = (dir, acc) => {
+    for (const name of fs.readdirSync(dir)) {
+      const full = path.join(dir, name);
+      const st = fs.statSync(full);
+      if (st.isDirectory()) walk(full, acc);
+      else if (name === 'index.html') acc.push('/' + path.relative('.', dir).split(path.sep).join('/') + (dir === '.' ? '' : '/'));
+    }
+    return acc;
+  };
+  const known = new Set(urls.map((u) => u[0]));
+  let added = 0;
+  for (const u of walk('.', [])) {
+    const norm = u.replace(/^\./, '');
+    if (!norm || known.has(norm) || norm === '/' || norm === '/200/' || norm.indexOf('/_') === 0) continue;
+    urls.push([norm, '0.4']);
+    known.add(norm);
+    added++;
+  }
+  console.log('sitemap: اتضاف', added, 'صفحة من القرص');
+}
+
+/* ---------- sitemap + robots ---------- */
+/* إزالة تكرار الروابط (نفس الصفحة ممكن تتضاف من أكتر من مكان) — الأولوية الأعلى تفوز */
+const uniqUrls = [];
+{
+  const seen = new Map();
+  urls.forEach(([u, p]) => {
+    if (!seen.has(u)) { seen.set(u, p); uniqUrls.push([u, p]); }
+    else if (parseFloat(p) > parseFloat(seen.get(u))) { seen.set(u, p); uniqUrls[uniqUrls.findIndex((x) => x[0] === u)][1] = p; }
+  });
+}
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  uniqUrls.map(([u, p]) => '  <url><loc>' + SITE + u + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>weekly</changefreq><priority>' + p + '</priority></url>').join('\n') +
+  '\n</urlset>\n';
+fs.writeFileSync('sitemap.xml', sitemap);
+fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n');
+/* 200.html = شل التطبيق، مش صفحة محتوى → noindex */
+{
+  const shell = fs.readFileSync('index.html', 'utf8');
+  fs.writeFileSync('200.html', shell.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>'));
+}
+console.log('200.html مكتوب بـnoindex');
+console.log('pages:', uniqUrls.length, '| lessons with content:', uniqUrls.filter((u) => u[0].includes('/lesson/')).length);

@@ -355,12 +355,124 @@ window.NABD_CERT = (function () {
     });
   }
 
+  /* ---------- شهادات الوحدات والاختبار الشامل (خلفيات التصاميم) ---------- */
+  /* كل تصميم له إحداثياته المقاسة من الصورة نفسها (نسب من العرض/الارتفاع) */
+  var DS = {
+    unit1: {
+      src: '/assets/cert/unit1.png', ink: '#14203c', gold: '#8a6a28',
+      name:  { x: .500, y: .418, size: .044, max: .52 },
+      test:  { x: .500, y: .470, size: .018, max: .46, color: '#1f2e5a' },
+      score: { x: .800, y: .722, size: .022, color: '#8a6a28' },
+      date:  { x: .715, y: .790, size: .023, color: '#14203c' },
+      num:   { x: .715, y: .833, size: .016, color: '#6b7a99' }
+    },
+    unit2: {
+      src: '/assets/cert/unit2.png', ink: '#1b2e5a', gold: '#8a6a28',
+      name:  { x: .505, y: .437, size: .042, max: .48 },
+      test:  { x: .500, y: .462, size: .016, max: .40, color: '#1b2e5a' },
+      score: { x: .500, y: .518, size: .019, color: '#8a6a28' },
+      date:  { x: .730, y: .815, size: .023, color: '#1b2e5a' },
+      num:   { x: .730, y: .845, size: .015, color: '#5a4a22' }
+    },
+    unit3: {
+      src: '/assets/cert/unit3.png', ink: '#1b2e5a', gold: '#8a6a28',
+      name:  { x: .352, y: .447, size: .042, max: .33 },
+      test:  { x: .352, y: .297, size: .020, max: .40, color: '#1b2e5a' },
+      score: { x: .352, y: .497, size: .020, color: '#8a6a28' },
+      date:  { x: .368, y: .773, size: .017, color: '#1b2e5a' },
+      num:   { x: .368, y: .815, size: .016, color: '#1b2e5a', bare: true }
+    },
+    final: {
+      src: '/assets/cert/final.png', ink: '#e6c877', gold: '#e6c877',
+      name:  { x: .500, y: .440, size: .046, max: .56 },
+      test:  { x: .500, y: .478, size: .020, max: .50, color: '#d9b45a' },
+      score: { x: .500, y: .676, size: .026, color: '#e6c877' },
+      date:  { x: .455, y: .755, size: .023, color: '#d9b45a' },
+      num:   { x: .455, y: .790, size: .019, color: '#c8a24e' }
+    }
+  };
+  var dsPromises = {};
+
+  function loadDs(k) {
+    if (dsPromises[k]) return dsPromises[k];
+    dsPromises[k] = new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('cert-' + k)); };
+      img.src = DS[k].src;
+    });
+    return dsPromises[k];
+  }
+
+  function fitFont(ctx, text, maxW, size, weight, family) {
+    var s = size;
+    do {
+      ctx.font = weight + ' ' + s + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW || s <= 10) break;
+      s -= 2;
+    } while (true);
+    return s;
+  }
+
+  function renderDesignBg(canvas, data) {
+    var k = data.design;
+    var D0 = DS[k];
+    if (!D0) return Promise.reject(new Error('no-design'));
+    return fonts().then(function () { return loadDs(k); }).then(function (img) {
+      var W = 2000, H = Math.round(W * img.height / img.width);
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, W, H);
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      // اسم الطالب
+      var nm = String(data.name || '');
+      var ns = fitFont(ctx, nm, W * D0.name.max, Math.round(H * D0.name.size), 700, 'NabdKufi, Tahoma, Arial');
+      ctx.fillStyle = D0.name.color || D0.ink;
+      ctx.font = '700 ' + ns + 'px NabdKufi, Tahoma, Arial';
+      ctx.fillText(nm, W * D0.name.x, H * D0.name.y);
+
+      // اسم الاختبار
+      if (D0.test && data.testName) {
+        var ts = fitFont(ctx, data.testName, W * D0.test.max, Math.round(H * D0.test.size), 700, 'NabdKufi, Tahoma, Arial');
+        ctx.fillStyle = D0.test.color || D0.ink;
+        ctx.font = '700 ' + ts + 'px NabdKufi, Tahoma, Arial';
+        ctx.fillText(data.testName, W * D0.test.x, H * D0.test.y);
+      }
+
+      // الدرجة بالنسبة المئوية
+      if (D0.score && data.pct != null) {
+        ctx.fillStyle = D0.score.color || D0.gold;
+        ctx.font = '700 ' + Math.round(H * D0.score.size) + 'px NabdKufi, Tahoma, Arial';
+        ctx.fillText('النتيجة: ' + num(data.pct) + '٪', W * D0.score.x, H * D0.score.y);
+      }
+
+      // التاريخ
+      if (D0.date) {
+        ctx.fillStyle = D0.date.color || D0.ink;
+        ctx.font = '700 ' + Math.round(H * D0.date.size) + 'px NabdKufi, Tahoma, Arial';
+        ctx.fillText(data.date || today(), W * D0.date.x, H * D0.date.y);
+      }
+
+      // رقم الشهادة
+      if (D0.num && data.certNo) {
+        ctx.fillStyle = D0.num.color || D0.ink;
+        ctx.font = '400 ' + Math.round(H * D0.num.size) + 'px NabdKufi, Tahoma, Arial';
+        ctx.fillText((D0.num.bare ? '' : 'رقم الشهادة: ') + data.certNo, W * D0.num.x, H * D0.num.y);
+      }
+      return canvas;
+    });
+  }
+
   /* الواجهة: تصميم الأستاذ أولًا، ولو الصورة مش متاحة نرجع للتصميم القديم */
   function render(canvas, data) {
+    if (data && DS[data.design]) return renderDesignBg(canvas, data).catch(function () { return renderDesign(canvas, data); });
     if (data && data.design === 'classic') return renderClassic(canvas, data);
     return renderDesign(canvas, data).catch(function () { return renderClassic(canvas, data); });
   }
 
-  return { render: render, renderClassic: renderClassic, renderUnit: renderUnit, theme: theme, num: num, today: today };
+  return { render: render, renderClassic: renderClassic, renderUnit: renderUnit, renderDesignBg: renderDesignBg, designs: DS, theme: theme, num: num, today: today };
 
 })();

@@ -8,6 +8,7 @@ done
 node split-data.mjs
 for f in assets/data-core.js assets/d/p1.js assets/d/p2.js assets/d/p3.js assets/d/p4.js assets/d/p5.js assets/d/p6.js; do [ -f "$f" ] && npx --yes esbuild "$f" --minify --charset=utf8 --outfile="${f%.js}.min.js" >/dev/null 2>&1; done
 node check-dupes.mjs
+rm -rf games listen   # صفحات الألعاب/الاستماع بتتولّد من جديد — من غير مسح بتفضل نسخ قديمة
 node build-seo.mjs
 cp index.html 200.html
 echo "✅ البناء تم (الفحص + الصفحات + 200.html + الملفات المضغوطة)"

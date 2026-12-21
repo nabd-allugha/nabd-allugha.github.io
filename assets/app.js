@@ -1394,6 +1394,13 @@
 
   function QZ() { return window.NABD_QUIZ || {}; }
 
+  /* رقم الشهادة: ثابت لكل (نوع، صف، وحدة، اسم) — نفس الشهادة بتطلع بنفس الرقم */
+  function certNo(kind, gid, idx, name) {
+    var s2 = kind + '|' + gid + '|' + idx + '|' + (name || ''), h = 0;
+    for (var i2 = 0; i2 < s2.length; i2++) { h = (h * 31 + s2.charCodeAt(i2)) % 1000000; }
+    return 'NB-' + new Date().getFullYear() + '-' + ('000000' + h).slice(-6);
+  }
+
   function quizItems(gid, i) {
     /* سادسة: صفحة الاختبار /p6/tests/<i> بتقرا البنك الكامل p6:test:<i> */
     if (gid === 'p6') {
@@ -1411,6 +1418,12 @@
   /* اختبار الوحدة: بنك أسئلة مستقل مفتاحه «الصف:unit:رقم الوحدة» */
   function unitQuizItems(gid, ui) {
     var it = QZ()[gid + ':unit:' + ui];
+    return (it && it.length) ? it : null;
+  }
+
+  /* الاختبار الشامل على المنهج: بنك مستقل مفتاحه «الصف:final» */
+  function finalQuizItems(gid) {
+    var it = QZ()[gid + ':final'];
     return (it && it.length) ? it : null;
   }
 
@@ -1496,6 +1509,12 @@
       var its = store[parseInt(boxes[k].getAttribute('data-bq'), 10)];
       if (its && its.length) mountQuiz(boxes[k], its, { cert: false });
     }
+  }
+
+  function wireFinalQuiz(gid) {
+    var box = document.querySelector('[data-ftest]');
+    var items = finalQuizItems(gid);
+    if (box && items) mountQuiz(box, items, { cert: 'final', grade: byId(D.grades, gid), listenKey: 'f:' + gid });
   }
 
   function wireUnitQuiz(gid, ui) {
@@ -1793,14 +1812,23 @@
       if (window.NABD_PROGRESS && cfg.cert) {
         try {
           var pgid = g.id || '';
-          var need = cfg.cert === 'unit' ? 75 : 50;
+          var need = 80;
           if (cfg.cert === 'unit') {
             var uu0 = (g.units && g.units[cfg.unitIndex]) || {};
             window.NABD_PROGRESS.quiz({ key: 'U:' + pgid + ':' + cfg.unitIndex, kind: 'unit', grade: pgid,
               gradeLabel: g.label || '', unit: uu0.title || '', pct: pct, right: right, total: items.length, date: Date.now() });
             if (pct >= need) window.NABD_PROGRESS.cert({ kind: 'unit', title: 'شهادة إتمام الوحدة',
               grade: pgid, gradeLabel: g.label || '', unit: uu0.title || '',
-              level: pct >= 80 ? 'بدرجة تفوق' : 'إتمام اختبار الوحدة',
+              testName: 'اختبار ' + (uu0.title || 'الوحدة'), design: 'unit' + (cfg.unitIndex + 1),
+              certNo: certNo('U', pgid, cfg.unitIndex, getName()),
+              score: ar(right) + ' من ' + ar(items.length), pct: pct, date: Date.now() });
+          } else if (cfg.cert === 'final') {
+            window.NABD_PROGRESS.quiz({ key: 'F:' + pgid, kind: 'final', grade: pgid, gradeLabel: g.label || '',
+              pct: pct, right: right, total: items.length, date: Date.now() });
+            if (pct >= need) window.NABD_PROGRESS.cert({ kind: 'final', title: 'شهادة إتمام المنهج',
+              grade: pgid, gradeLabel: g.label || '',
+              testName: 'الاختبار الشامل على المنهج كله', design: 'final',
+              certNo: certNo('F', pgid, 0, getName()),
               score: ar(right) + ' من ' + ar(items.length), pct: pct, date: Date.now() });
           } else {
             var c0 = flatLessons(g)[cfg.index] || { l: {}, unit: {} };
@@ -1857,8 +1885,7 @@
           '<div class="btnrow"><button type="button" class="btn btn-line btn-sm" data-qagain>إعادة المحاولة</button></div>';
         var cv = endEl.querySelector('[data-qcert]');
         if (window.NABD_CERT && cv) {
-          var fn = (data.variant === 'unit' && window.NABD_CERT.renderUnit) ? window.NABD_CERT.renderUnit : window.NABD_CERT.render;
-          fn(cv, data);
+          window.NABD_CERT.render(cv, data);
           if (data.variant === 'unit') cv.classList.add('qcert-unit');
           wireCert(cv, fname);
         }
@@ -1867,29 +1894,28 @@
       if (!cfg.cert) {
         endEl.innerHTML = head +
           '<div class="btnrow"><button type="button" class="btn btn-sm" data-qagain>إعادة المحاولة</button></div>';
-      } else if (pct < (cfg.cert === 'unit' ? 75 : 50)) {
-        var need = cfg.cert === 'unit' ? 75 : 50;
+      } else if (pct < 80) {
+        var need = 80;
+        var cname = cfg.cert === 'final' ? 'شهادة إتمام المنهج' : (cfg.cert === 'unit' ? 'شهادة إتمام الوحدة' : 'الشهادة');
+        var cwhat = cfg.cert === 'final' ? 'المنهج كله وأعد الاختبار' : (cfg.cert === 'unit' ? 'دروس الوحدة وأعد الاختبار' : 'الدرس وأعد التدريب');
         endEl.innerHTML = head +
           '<div class="qtry"><strong>فاضل شوية على الشهادة، حاول تاني</strong>' +
-          '<span>' + (cfg.cert === 'unit'
-            ? 'شهادة إتمام الوحدة بتطلع من ' + ar(need) + '٪ وطالع، ونتيجتك ' + ar(pct) + '٪. راجع دروس الوحدة وأعد الاختبار، وأنت قريب.'
-            : 'الشهادة بتطلع من ' + ar(need) + '٪ وطالع، ونتيجتك ' + ar(pct) + '٪. راجع الدرس وأعد التدريب، وأنت قريب.') +
+          '<span>' + cname + ' بتطلع من ' + ar(need) + '٪ وطالع، ونتيجتك ' + ar(pct) + '٪. راجع ' + cwhat + '، وأنت قريب.' +
           '</span></div>' +
           '<div class="btnrow"><button type="button" class="btn btn-sm" data-qagain>إعادة المحاولة</button></div>';
-      } else if (cfg.cert === 'unit') {
-        var uu = g.units[cfg.unitIndex] || { title: '' };
+      } else if (cfg.cert === 'unit' || cfg.cert === 'final') {
+        var isU = cfg.cert === 'unit';
+        var uu = isU ? (g.units[cfg.unitIndex] || { title: '' }) : null;
         showCert({
-          variant: 'unit',
-          title: 'شهادة إتمام الوحدة',
-          level: pct >= 80 ? 'بدرجة تفوق' : 'إتمام اختبار الوحدة',
-          subtitle: uu.title,
+          variant: isU ? 'unit' : 'final',
+          title: isU ? 'شهادة إتمام الوحدة' : 'شهادة إتمام المنهج',
           name: getName(),
-          line1: 'لإتمامه اختبار الوحدة بنجاح',
-          line2: (g.label || '') + ' — اللغة العربية، ' + (D.meta.term || ''),
-          score: ar(right) + ' من ' + ar(items.length) + ' (' + ar(pct) + '٪)',
-          date: window.NABD_CERT.today(),
-          theme: window.NABD_CERT.theme(g.id)
-        }, 'شهادة-إتمام-وحدة');
+          testName: isU ? ('اختبار ' + (uu.title || 'الوحدة')) : 'الاختبار الشامل على المنهج كله',
+          design: isU ? ('unit' + (cfg.unitIndex + 1)) : 'final',
+          certNo: certNo(isU ? 'U' : 'F', g.id, isU ? cfg.unitIndex : 0, getName()),
+          pct: pct,
+          date: window.NABD_CERT.today()
+        }, isU ? 'شهادة-إتمام-وحدة' : 'شهادة-إتمام-المنهج');
       } else {
         var all = flatLessons(g), cur = all[cfg.index];
         showCert({
@@ -1982,11 +2008,18 @@
       ub += '<a class="card rcard rlink" href="#/grade/' + g.id + '/tests/unit/' + ui + '">' +
         '<h3 class="cardh">اختبار ' + esc(u.title) + '</h3>' +
         '<p class="cardsub">' + (uq
-          ? 'أسئلة شاملة على الوحدة كلها، وبعد ما تخلصها بنسبة ٧٥٪ أو أكتر تطلع لك شهادة إتمام الوحدة.'
+          ? 'أسئلة شاملة على الوحدة كلها، وبعد ما تخلصها بنسبة ٨٠٪ أو أكتر تطلع لك شهادة إتمام الوحدة.'
           : 'اختبار شامل على الوحدة، وبعده شهادة إتمام الوحدة.') + '</p>' +
         (uq ? '<span class="soon ready">' + ar(uq.length) + ' سؤال</span>' : '<span class="soon">قريب</span>') +
         '</a>';
     });
+    var fq = finalQuizItems(g.id);
+    if (fq && fq.length >= 4) {
+      ub += '<a class="card rcard rlink" href="#/grade/' + g.id + '/tests/final">' +
+        '<h3 class="cardh">الاختبار الشامل على المنهج كله</h3>' +
+        '<p class="cardsub">أسئلة على وحدات الترم الثلاثة، وبعده شهادة إتمام المنهج.</p>' +
+        '<span class="soon ready">' + ar(fq.length) + ' سؤال</span></a>';
+    }
     var unitSec = '<section class="section"><div class="section-head"><h2>اختبارات الوحدات</h2>' +
       '<span class="hint">اختبار شامل لكل وحدة، وبعده شهادة إتمام</span></div>' +
       '<div class="grid grid-2">' + ub + '</div></section>';
@@ -2038,16 +2071,28 @@
       '<p class="crumbs"><a href="#/grade/' + g.id + '/tests">الاختبارات</a> / ' + esc(u.title) + '</p>' +
       '<h1 class="page-title">اختبار ' + esc(u.title) + '</h1>' +
       '<p class="page-sub">' + esc(g.label) + (items
-        ? ' · ' + ar(items.length) + ' سؤال · شهادة إتمام الوحدة من ٧٥٪'
+        ? ' · ' + ar(items.length) + ' سؤال · شهادة إتمام الوحدة من ٨٠٪'
         : ' · اختبار شامل على الوحدة') + '</p>' +
       (unitPassage(g.id, ui) ? passageHTML(unitPassage(g.id, ui), 'u:' + g.id + ':' + ui) : '') +
       (items
         ? '<div class="card quiz" data-total="' + items.length + '" data-utest="' + ui + '">' + quizShell() + '</div>'
-        : '<div class="note">' + ICONS.info + '<span>أسئلة اختبار الوحدة قيد الإعداد. وشهادة إتمام الوحدة بتطلع بعد ما تخلص الاختبار بنسبة ٧٥٪ أو أكتر.</span></div>') +
+        : '<div class="note">' + ICONS.info + '<span>أسئلة اختبار الوحدة قيد الإعداد. وشهادة إتمام الوحدة بتطلع بعد ما تخلص الاختبار بنسبة ٨٠٪ أو أكتر.</span></div>') +
+      '</div>';
+  }
+
+  function finalTestOne(g) {
+    var items = finalQuizItems(g.id);
+    if (!items || items.length < 4) return notFound();
+    return '<div class="view">' + backToTab(g, 'tests') +
+      '<p class="crumbs"><a href="#/grade/' + g.id + '/tests">الاختبارات</a> / الاختبار الشامل</p>' +
+      '<h1 class="page-title">الاختبار الشامل على المنهج كله</h1>' +
+      '<p class="page-sub">' + esc(g.label) + ' · ' + ar(items.length) + ' سؤال · شهادة إتمام المنهج من ٨٠٪</p>' +
+      '<div class="card quiz" data-total="' + items.length + '" data-ftest>' + quizShell() + '</div>' +
       '</div>';
   }
 
   function testOne(g, sub) {
+    if (sub === 'final') return finalTestOne(g);
     var mu = /^unit\/(\d+)$/.exec(sub || '');
     if (mu) return unitTestOne(g, parseInt(mu[1], 10));
     var flat = gradeFlat(g);
@@ -2591,18 +2636,19 @@
         '</div><div class="card me-empty">' +
         '<p>لسه مفيش شهادات عندك. الشهادة ورق رسمي باسمك من الأستاذ تميم عبدالتواب، بتتفتح من هنا وتتحفظ على جهازك وتتطبع.</p>' +
         '<ul class="me-empty-list">' +
-        '<li><strong>شهادة تقدير للدرس</strong>: تاخدها لما تخلص تدريب الدرس بنتيجة <strong>٥٠٪</strong> أو أكتر.</li>' +
-        '<li><strong>شهادة إتمام الوحدة</strong>: تاخدها لما تخلص دروس الوحدة بنتيجة <strong>٧٥٪</strong> أو أكتر.</li>' +
-        '<li>وبدرجة <strong>تفوق</strong> لو عدّيت <strong>٨٠٪</strong>.</li>' +
+        '<li><strong>شهادة تقدير للدرس</strong>: تاخدها لما تخلص تدريب الدرس بنتيجة <strong>٨٠٪</strong> أو أكتر.</li>' +
+        '<li><strong>شهادة إتمام الوحدة</strong>: تاخدها لما تخلص اختبار الوحدة بنتيجة <strong>٨٠٪</strong> أو أكتر.</li>' +
+        '<li><strong>شهادة إتمام المنهج</strong>: تاخدها لما تخلص الاختبار الشامل على المنهج كله بنتيجة <strong>٨٠٪</strong> أو أكتر.</li>' +
         '</ul>' +
         '<p>ابدأ من صفحة <a href="#/grades">الصفوف</a>، اختار صفك، وادخل على أول درس، وخلّص تدريبه — الشهادة هتظهر هنا على طول.</p>' +
         '</div></section>';
     }
     if (certs.length) {
       var crows = certs.map(function (c, ci) {
-        var nm = c.kind === 'unit' ? ('شهادة إتمام الوحدة: ' + (c.unit || '')) : ('شهادة تقدير: ' + (c.lesson || ''));
+        var nm = c.kind === 'final' ? 'شهادة إتمام المنهج'
+          : (c.kind === 'unit' ? ('شهادة إتمام الوحدة: ' + (c.unit || '')) : ('شهادة تقدير: ' + (c.lesson || '')));
         return '<li class="merow"><div class="merl"><strong>' + esc(nm) + '</strong>' +
-          '<span class="merl-m">' + esc(c.level || '') + ' · ' + esc(c.gradeLabel || '') + (c.date ? ' · ' + meDate(c.date) : '') + '</span></div>' +
+          '<span class="merl-m">' + (c.level ? esc(c.level) + ' · ' : '') + esc(c.gradeLabel || '') + (c.date ? ' · ' + meDate(c.date) : '') + '</span></div>' +
           '<span class="mebadge mebadge-gold">' + esc(c.score || '') + '</span>' +
           '<button type="button" class="btn btn-line btn-sm" data-cert="' + ci + '">افتح</button></li>';
       }).join('');
@@ -2635,20 +2681,31 @@
     });
   }
 
+  /* تاريخ الشهادة المخزّن بصيغة «٢٧ ديسمبر ٢٠٢٦» */
+  function certDateStr(ts) {
+    var M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var d = ts ? new Date(ts) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    return ar(d.getDate()) + ' ' + M[d.getMonth()] + ' ' + ar(d.getFullYear());
+  }
+
   function certData(c) {
-    var isUnit = c.kind === 'unit';
+    var isUnit = c.kind === 'unit', isFinal = c.kind === 'final';
     var what = isUnit ? (c.unit || '') : (c.lesson || '');
     return {
-      variant: isUnit ? 'unit' : 'lesson',
-      title: c.title || (isUnit ? 'شهادة إتمام الوحدة' : 'شهادة تقدير'),
-      subtitle: c.level || (isUnit ? 'إتمام اختبار الوحدة' : 'إتمام التدريب'),
+      variant: isFinal ? 'final' : (isUnit ? 'unit' : 'lesson'),
+      title: c.title || (isFinal ? 'شهادة إتمام المنهج' : (isUnit ? 'شهادة إتمام الوحدة' : 'شهادة تقدير')),
+      subtitle: c.level || (isFinal ? 'إتمام المنهج' : (isUnit ? 'إتمام اختبار الوحدة' : 'إتمام التدريب')),
       name: getName() || 'الطالب',
+      testName: c.testName || '',
+      certNo: c.certNo || '',
+      pct: c.pct || 0,
       line1: what,
-      line2: (c.gradeLabel || '') + ' — ' + what + ' — اللغة العربية',
+      line2: (c.gradeLabel || '') + (what ? ' — ' + what : '') + ' — اللغة العربية',
       score: c.score || '',
-      date: c.date ? (function (ts) { var d = new Date(ts); return window.NABD_CERT ? window.NABD_CERT.today() : ''; })(c.date) : (window.NABD_CERT ? window.NABD_CERT.today() : ''),
+      date: certDateStr(c.date),
       dateMs: c.date || Date.now(),
-      design: (c.pct || 0) >= 80 ? 'teacher' : 'classic'
+      design: c.design || ((c.pct || 0) >= 80 ? 'teacher' : 'classic')
     };
   }
 
@@ -2665,8 +2722,7 @@
       modal.removeAttribute('hidden');
       if (window.NABD_CERT && cv) {
         try {
-          var fn = (data.variant === 'unit' && window.NABD_CERT.renderUnit) ? window.NABD_CERT.renderUnit : window.NABD_CERT.render;
-          fn(cv, data);
+          window.NABD_CERT.render(cv, data);
           if (data.variant === 'unit') cv.classList.add('qcert-unit');
           else cv.classList.remove('qcert-unit');
         } catch (e) {}
@@ -3112,7 +3168,8 @@
     wireListen();
     wireDict();
     if (parts[0] === 'lesson') wireQuiz(parts[1], parseInt(parts[2], 10));
-    if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && !/^unit\//.test(parts[3])) wireQuiz(parts[1], parseInt(parts[3], 10));
+    if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] === 'final') wireFinalQuiz(parts[1]);
+    if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && !/^unit\//.test(parts[3]) && parts[3] !== 'final') wireQuiz(parts[1], parseInt(parts[3], 10));
     if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && /^unit\//.test(parts[3])) wireUnitQuiz(parts[1], parseInt(parts[3].split('/')[1], 10));
     if (parts[0] === 'grade' && parts[2] === 'review' && parts[3]) ensureScript('NABD_REVIEWS', '/assets/reviews.min.js', function () { try { wireReviews(byId(D.grades, parts[1]), parts[3]); } catch (e) {} });
     wireGame();
