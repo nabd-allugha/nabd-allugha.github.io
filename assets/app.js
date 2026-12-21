@@ -1182,7 +1182,7 @@
       '<p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/grades">الصفوف</a> / ' +
       '<a href="#/grade/' + g.id + '">' + esc(g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
-      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + esc(l.pages) : '') + '</p>' +
+      '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + ((l.pages || (c && c.pages)) ? ' · <bdi dir="ltr">' + esc(l.pages || c.pages) + '</bdi>' : '') + '</p>' +
       (introLines ? '<p class="page-intro">' + introLines.map(function (x) { return rich(x); }).join(' ') + '</p>' : '') +
       (l.author ? '<p class="page-author">' + esc(l.author) + '</p>' : '') +
       nameBlock() +
@@ -1323,6 +1323,8 @@
         }
         inner += '</div>';
         var secH = /^ملخص النص$/.test((sec.h || '').trim()) ? 'ملخص النصّ' : sec.h;
+        var secPageMatch = String(sec.source || '').match(/ص\s*([٠-٩0-9]+(?:\s*[–-]\s*[٠-٩0-9]+)?)/);
+        var secPage = secPageMatch && !/ص\s*[٠-٩0-9]/.test(secH || '') ? secPageMatch[1].replace(/\s+/g, '') : '';
         if (/نصّ الاستماع|نص الاستماع|تفريغ التسجيل/.test(secH)) {
         var lparas = (sec.paras || []).slice();
         if (!lparas.length && sec.list) lparas = sec.list.slice();
@@ -1331,7 +1333,7 @@
         secs.push({ id: 's' + k, h: 'نصّ الاستماع', open: true, body: listenCard('l:' + g.id + ':' + i, lparas) });
         return;
       }
-      secs.push({ id: 's' + k, h: secH, open: sec.open === false ? false : true, body: inner });
+      secs.push({ id: 's' + k, h: secH, page: secPage, open: sec.open === false ? false : true, body: inner });
       });
 
       var unassigned = allQ.filter(function (x) { return x.si === undefined || droppedSec[x.si]; });
@@ -1344,7 +1346,9 @@
       secs.forEach(function (x) {
         out += '<section class="section" id="' + x.id + '">' +
           '<details class="acc"' + (x.open ? ' open' : '') + '>' +
-          '<summary class="section-head"><h2>' + esc(x.h) + '</h2><span class="acc-ic" aria-hidden="true"></span></summary>' +
+          '<summary class="section-head"><h2>' + esc(x.h) + '</h2>' +
+          (x.page ? '<span class="section-page" dir="rtl">ص' + esc(x.page) + '</span>' : '') +
+          '<span class="acc-ic" aria-hidden="true"></span></summary>' +
           x.body + '</details></section>';
       });
       window.__nabdBQ = bqStore;
@@ -3014,7 +3018,7 @@
       if (lg && all[li]) {
         var cur = all[li];
         title = cur.l.title + ' — ' + lg.short + ' | ' + BRAND;
-        desc = cur.l.title + ' (' + cur.l.type + ') من ' + cur.unit.title + ' — ' + lg.label + '، ' + (cur.l.pages || '') +
+        desc = cur.l.title + ' (' + cur.l.type + ') من ' + cur.unit.title + ' — ' + lg.label + '، ' + (cur.l.pages || (cur.l.content && cur.l.content.pages) || '') +
           ' — شرح الدرس وتدريبه التفاعلي مع الأستاذ تميم عبدالتواب.';
       }
     }
