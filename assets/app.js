@@ -59,6 +59,12 @@
     if (n <= 10) return ar(n) + ' ' + f[2];
     return ar(n) + ' ' + f[3];
   }
+  function stripOpenTag(t) {
+    return String(t == null ? '' : t)
+      .replace(/^\s*\*\*\s*إجابة\s+مفتوحة\s*\.?\s*\*\*\s*/,'')
+      .replace(/^\s*إجابة\s+مفتوحة\s*[\.:،]?\s*/,'');
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1338,7 +1344,7 @@
                 '<div class="bfree-acts">' +
                 (hasA ? '<button type="button" class="btn btn-sm" data-free-show="1">قارن إجابتك</button>' : '') +
                 '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
-                (hasA ? '<div class="bfree-ans"' + (fstate ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(t.a) +
+                (hasA ? '<div class="bfree-ans"' + (fstate ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(stripOpenTag(t.a)) +
                 '<div class="bfree-grade"><span class="bfree-grade-t">قيّم إجابتك:</span>' +
                 '<button type="button" class="btn btn-sm btn-line bfg' + (fstate === 'right' ? ' on-right' : '') + '" data-free-grade="right">أجبت صح</button>' +
                 '<button type="button" class="btn btn-sm btn-line bfg' + (fstate === 'review' ? ' on-review' : '') + '" data-free-grade="review">محتاج مراجعة</button></div></div>' : '') + '</li>';
@@ -2252,7 +2258,7 @@
             '<textarea class="bfree-in" rows="3" placeholder="اكتب إجابتك هنا…" style="display:block;width:100%;max-width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.8;padding:9px 11px;border:1px solid rgba(32,56,100,.28);border-radius:10px;background:#fff;color:#2b2a26;resize:vertical"></textarea>' +
             '<div class="bfree-acts"><button type="button" class="btn btn-sm" data-free-show="1">قارن إجابتك</button>' +
             '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
-            '<div class="bfree-ans"' + (es ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(it.model) +
+            '<div class="bfree-ans"' + (es ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(stripOpenTag(it.model)) +
             '<div class="bfree-grade"><span class="bfree-grade-t">قيّم إجابتك:</span>' +
             '<button type="button" class="btn btn-sm btn-line bfg' + (es === 'right' ? ' on-right' : '') + '" data-free-grade="right">أجبت صح</button>' +
             '<button type="button" class="btn btn-sm btn-line bfg' + (es === 'review' ? ' on-review' : '') + '" data-free-grade="review">محتاج مراجعة</button></div></div></div>';
