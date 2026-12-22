@@ -280,6 +280,10 @@
     return list;
   }
   function countGames(tid) {
+    /* الأعداد المتجمّعة وقت البناء هي المصدر الأساسي: ملف ثابت بيتحمّل مع الصفحة،
+       فالكارت مستحيل يطلع «قريب» مهما كانت حالة الصفحة (رجوع من لعبة، كاش، bfcache) */
+    var pre = window.NABD_GAME_COUNTS;
+    if (pre && typeof pre[tid] === 'number' && pre[tid] > 0) return pre[tid];
     var stored = 0;
     grades().forEach(function (g) {
       flatLessons(g).forEach(function (l) {
@@ -287,11 +291,7 @@
       });
     });
     var playable = instances(tid).length;
-    var n = playable > stored ? playable : stored;
-    /* صفحة الألعاب بتحمّل data-core اللي مفيهاش content، فالأعداد بتتجمّع وقت البناء */
-    var pre = window.NABD_GAME_COUNTS;
-    if ((!n || n === 0) && pre && typeof pre[tid] === 'number') n = pre[tid];
-    return n;
+    return playable > stored ? playable : stored;
   }
   function cardHtml(t, withFam) {
     var nGames = countGames(t.id);
