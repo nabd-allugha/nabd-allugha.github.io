@@ -1240,23 +1240,29 @@
       var _ex = _am.sharh || c.audio || (_secA && _secA.audio);
       var _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter(function (x) { return /-summary\.mp3$/.test(String(x.audio || '')); })[0] || {}).audio;
       var _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter(function (x) { return /-nahw/.test(String(x.audio || '')); })[0] || {}).audio;
-      var _hasNahw = !!_nh || (c.sections || []).some(function (x) { return /نحو/.test(String(x.h || '')); });
+      var _shSec = (c.sections || []).filter(function (x) { return /شرح/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
+      var _mlSec = (c.sections || []).filter(function (x) { return /ملخص/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
+      var _nhSec = (c.sections || []).filter(function (x) { return /نحو/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
+      var _shLbl = _shSec ? String(_shSec.h) : 'شرح النصّ';
+      var _mlLbl = _mlSec ? String(_mlSec.h) : 'ملخص النصّ';
+      var _nhLbl = _nhSec ? String(_nhSec.h) : 'القواعد النحوية';
+      var _hasNahw = !!_nhSec;
       if (_ex || _sm || _hasNahw) {
         secs.push({ id: 'audio', h: 'الاستماع إلى النصّ', open: true,
           body: '<div class="card lsec">' +
             (_ex
-              ? '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">الشرح الكامل للدرس</span></div>' +
+              ? '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">' + esc(_shLbl) + '</span></div>' +
                 audioPlayer('l:' + g.id + ':' + i, _ex)
               : '') +
             (_sm
-              ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span></div>' +
+              ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span></div>' +
                 audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
-              : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span><span class="ausoon">لسه مش متسجل</span></div>') +
+              : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>') +
             (_hasNahw
               ? (_nh
-                  ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">شرح القواعد النحوية</span></div>' +
+                  ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
                     audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
-                  : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">شرح القواعد النحوية</span><span class="ausoon">لسه مش متسجل</span></div>')
+                  : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>')
               : '') +
             (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div>' });
       }
