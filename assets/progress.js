@@ -2,7 +2,7 @@
 (function () {
   var KEY = 'nabd:progress';
 
-  function blank() { return { v: 1, lessons: {}, quizzes: {}, games: {}, certs: [] }; }
+  function blank() { return { v: 1, lessons: {}, quizzes: {}, games: {}, certs: [], assess: {} }; }
 
   function read() {
     try {
@@ -13,6 +13,7 @@
       o.quizzes = o.quizzes || {};
       o.games = o.games || {};
       o.certs = o.certs || [];
+      o.assess = o.assess || {};
       return o;
     } catch (e) { return blank(); }
   }
@@ -82,6 +83,16 @@
       if (!found) { r.k = k; kept.unshift(r); }
       o.certs = kept.slice(0, 60);
       write(o);
+    },
+    assess: function (r) {
+      if (!r || !r.key) return;
+      var o = read();
+      o.assess[r.key] = { state: r.state || '', date: r.date || Date.now() };
+      write(o);
+    },
+    assessed: function (key) {
+      var o = read();
+      return (o.assess && o.assess[key]) ? o.assess[key].state : '';
     },
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} }
   };

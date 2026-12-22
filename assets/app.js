@@ -1101,13 +1101,13 @@
             if (ta0 && ta0.focus) ta0.focus();
             sh.textContent = 'اكتب محاولتك الأول (١٥ حرفًا على الأقل)';
             sh.classList.add('bfree-need');
-            setTimeout(function () { sh.textContent = 'تحقّق'; sh.classList.remove('bfree-need'); }, 2200);
+            setTimeout(function () { sh.textContent = 'قارن إجابتك'; sh.classList.remove('bfree-need'); }, 2200);
             return;
           }
         }
         var opening = ans.hidden;
         ans.hidden = !opening;
-        sh.textContent = opening ? 'إخفاء الإجابة' : 'تحقّق';
+        sh.textContent = opening ? 'إخفاء الإجابة' : 'قارن إجابتك';
         return;
       }
       var cl = e.target && e.target.closest ? e.target.closest('[data-free-clear]') : null;
@@ -1116,6 +1116,20 @@
         var ta = li2 ? li2.querySelector('.bfree-in') : null;
         if (ta) ta.value = '';
       }
+    }, false);
+    document.addEventListener('click', function (e) {
+      var gb = e.target && e.target.closest ? e.target.closest('[data-free-grade]') : null;
+      if (!gb) return;
+      var li = gb.closest('.bfree-item');
+      if (!li) return;
+      var st = gb.getAttribute('data-free-grade') || '';
+      var key = li.getAttribute('data-fk') || '';
+      li.setAttribute('data-fstate', st);
+      var rs = li.querySelector('[data-free-grade="right"]');
+      var rv = li.querySelector('[data-free-grade="review"]');
+      if (rs) rs.classList.toggle('on-right', st === 'right');
+      if (rv) rv.classList.toggle('on-review', st === 'review');
+      if (window.NABD_PROGRESS && window.NABD_PROGRESS.assess) window.NABD_PROGRESS.assess({ key: key, state: st });
     }, false);
     document.addEventListener('play', function (e) {
       var a = e.target;
@@ -1314,21 +1328,26 @@
         }
         if (sec.free && sec.free.length) {
           var freeHtml = '';
-          sec.free.forEach(function (t) {
+          sec.free.forEach(function (t, fi) {
             if (t && typeof t === 'object' && t.q) {
-              var _openOnly = !!t.open;
-              freeHtml += '<li class="bfree-item"><div class="bfree-q">' + rich(t.q) + '</div>' +
+              var fk = g.id + ':' + i + ':' + k + ':' + fi;
+              var fstate = (window.NABD_PROGRESS && window.NABD_PROGRESS.assessed) ? window.NABD_PROGRESS.assessed(fk) : '';
+              var hasA = !!(t.a && String(t.a).trim());
+              freeHtml += '<li class="bfree-item" data-fk="' + esc(fk) + '"' + (fstate ? ' data-fstate="' + esc(fstate) + '"' : '') + '><div class="bfree-q">' + rich(t.q) + '</div>' +
                 '<textarea class="bfree-in" rows="3" placeholder="اكتب إجابتك هنا…" style="display:block;width:100%;max-width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.8;padding:9px 11px;border:1px solid rgba(32,56,100,.28);border-radius:10px;background:#fff;color:#2b2a26;resize:vertical"></textarea>' +
                 '<div class="bfree-acts">' +
-                (_openOnly ? '' : '<button type="button" class="btn btn-sm" data-free-show="1">تحقّق</button>') +
+                (hasA ? '<button type="button" class="btn btn-sm" data-free-show="1">قارن إجابتك</button>' : '') +
                 '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
-                (_openOnly ? '' : '<div class="bfree-ans" hidden><span class="bfree-ans-t">إجابة مقترحة:</span>' + rich(t.a || '') + '</div>') + '</li>';
+                (hasA ? '<div class="bfree-ans"' + (fstate ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(t.a) +
+                '<div class="bfree-grade"><span class="bfree-grade-t">قيّم إجابتك:</span>' +
+                '<button type="button" class="btn btn-sm btn-line bfg' + (fstate === 'right' ? ' on-right' : '') + '" data-free-grade="right">أجبت صح</button>' +
+                '<button type="button" class="btn btn-sm btn-line bfg' + (fstate === 'review' ? ' on-review' : '') + '" data-free-grade="review">محتاج مراجعة</button></div></div>' : '') + '</li>';
             } else {
               freeHtml += '<li>' + rich(t) + '</li>';
             }
           });
-          var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && !t.open; });
-          inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'مهام مفتوحة — اكتب محاولتك ثم اضغط «تحقّق» لتظهر إجابة مقترحة' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
+          var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && t.a; });
+          inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
         }
         if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
           inner += dictTable(sec, g.id, i);
@@ -2226,8 +2245,18 @@
     }
     if (e.essay && e.essay.length) {
       out += '<section class="section"><div class="section-head"><h2>أسئلة امتحانية بنموذج الإجابة</h2><span class="hint">' + qWords(e.essay.length) + '</span></div><div class="card lsec">' +
-        e.essay.map(function (it, k) { return '<div class="rvitem"><p class="rvq"><strong class="rvn">' + ar(k + 1) + '.</strong> ' + rich(it.q) + '</p>' +
-          '<details class="acc mini"><summary>الإجابة النموذجية</summary><p>' + rich(it.model) + '</p></details></div>'; }).join('') + '</div></section>';
+        e.essay.map(function (it, k) {
+          var ek = 'rv:' + g.id + ':' + sub + ':e' + k;
+          var es = (window.NABD_PROGRESS && window.NABD_PROGRESS.assessed) ? window.NABD_PROGRESS.assessed(ek) : '';
+          return '<div class="rvitem bfree-item" data-fk="' + esc(ek) + '"' + (es ? ' data-fstate="' + esc(es) + '"' : '') + '><p class="rvq"><strong class="rvn">' + ar(k + 1) + '.</strong> ' + rich(it.q) + '</p>' +
+            '<textarea class="bfree-in" rows="3" placeholder="اكتب إجابتك هنا…" style="display:block;width:100%;max-width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.8;padding:9px 11px;border:1px solid rgba(32,56,100,.28);border-radius:10px;background:#fff;color:#2b2a26;resize:vertical"></textarea>' +
+            '<div class="bfree-acts"><button type="button" class="btn btn-sm" data-free-show="1">قارن إجابتك</button>' +
+            '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
+            '<div class="bfree-ans"' + (es ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(it.model) +
+            '<div class="bfree-grade"><span class="bfree-grade-t">قيّم إجابتك:</span>' +
+            '<button type="button" class="btn btn-sm btn-line bfg' + (es === 'right' ? ' on-right' : '') + '" data-free-grade="right">أجبت صح</button>' +
+            '<button type="button" class="btn btn-sm btn-line bfg' + (es === 'review' ? ' on-review' : '') + '" data-free-grade="review">محتاج مراجعة</button></div></div></div>';
+        }).join('') + '</div></section>';
     }
     return out + '</div>';
   }
