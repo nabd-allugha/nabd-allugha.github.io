@@ -1236,7 +1236,7 @@
     } else {
       var secs = [];
       var _am = ((window.NABD && window.NABD.audioMap) || {})[g.id + ':' + i] || {};
-      var _secA = (c.sections || []).filter(function (x) { return x.audio && !/-summary\.mp3$/.test(String(x.audio)); })[0];
+      var _secA = (c.sections || []).filter(function (x) { return x.audio && !/-summary\.mp3$/.test(String(x.audio)) && !/بلاغة|التعبير الحقيقي/.test(String(x.h || '')); })[0];
       var _ex = _am.sharh || c.audio || (_secA && _secA.audio);
       var _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter(function (x) { return /-summary\.mp3$/.test(String(x.audio || '')); })[0] || {}).audio;
       var _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter(function (x) { return /-nahw/.test(String(x.audio || '')); })[0] || {}).audio;
@@ -1247,7 +1247,9 @@
       var _mlLbl = _mlSec ? String(_mlSec.h) : 'ملخص النصّ';
       var _nhLbl = _nhSec ? String(_nhSec.h) : 'القواعد النحوية';
       var _hasNahw = !!_nhSec;
-      if (_ex || _sm || _hasNahw) {
+      var _blSec = (c.sections || []).filter(function (x) { return /بلاغة|التعبير الحقيقي/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
+      var _bl = _blSec && _blSec.audio;
+      if (_ex || _sm || _hasNahw || _bl) {
         secs.push({ id: 'audio', h: 'الاستماع إلى النصّ', open: true,
           body: '<div class="card lsec">' +
             (_ex
@@ -1263,6 +1265,10 @@
                   ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
                     audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
                   : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>')
+              : '') +
+            (_bl
+              ? '<div class="auhead"><span class="aubadge full">بلاغة</span><span class="aulbl">شرح البلاغة</span></div>' +
+                audioPlayer('l:' + g.id + ':' + i + ':b', _bl, 'la-navy')
               : '') +
             (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div>' });
       }

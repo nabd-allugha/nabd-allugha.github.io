@@ -420,7 +420,7 @@ for (const g of D.grades) {
         c.goals.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></div></section>';
     }
     const _am = (D.audioMap || {})[g.id + ':' + i] || {};
-    const _secA = (c.sections || []).filter((x) => x.audio && !/-summary\.mp3$/.test(String(x.audio)))[0];
+    const _secA = (c.sections || []).filter((x) => x.audio && !/-summary\.mp3$/.test(String(x.audio)) && !/بلاغة|التعبير الحقيقي/.test(String(x.h || '')))[0];
     const _ex = _am.sharh || c.audio || (_secA && _secA.audio);
     const _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter((x) => /-summary\.mp3$/.test(String(x.audio || '')))[0] || {}).audio;
     const _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter((x) => /-nahw/.test(String(x.audio || '')))[0] || {}).audio;
@@ -431,7 +431,9 @@ for (const g of D.grades) {
     const _mlLbl = _mlSec ? String(_mlSec.h) : 'ملخص النصّ';
     const _nhLbl = _nhSec ? String(_nhSec.h) : 'القواعد النحوية';
     const _hasNahw = !!_nhSec;
-    if (_ex || _sm || _hasNahw) {
+    const _blSec = (c.sections || []).filter((x) => /بلاغة|التعبير الحقيقي/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')))[0];
+    const _bl = _blSec && _blSec.audio;
+    if (_ex || _sm || _hasNahw || _bl) {
       body += '<section class="section"><div class="card lsec">' +
         (_ex
 
@@ -449,6 +451,10 @@ for (const g of D.grades) {
               ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
                 audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
               : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>')
+          : '') +
+        (_bl
+          ? '<div class="auhead"><span class="aubadge full">بلاغة</span><span class="aulbl">شرح البلاغة</span></div>' +
+            audioPlayer('l:' + g.id + ':' + i + ':b', _bl, 'la-navy')
           : '') +
         (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div></section>';
     }
