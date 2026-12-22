@@ -94,6 +94,7 @@
     { id: 'blgpick', name: 'البلاغة: اختر نوع الصورة', fam: 'balagha', icon: 'target', goal: 'سؤال واحد لكل عبارة: تشبيه أم مجاز؟ مع تعليل الإجابة', stages: 'إعدادي' },
     { id: 'blgsort', name: 'البلاغة: صنّف العبارة', fam: 'balagha', icon: 'grid', goal: 'تسحب كل عبارة إلى بابها: تشبيه أو مجاز', stages: 'إعدادي' },
     { id: 'blgmatch', name: 'البلاغة: اربط الصورة بمعناها', fam: 'balagha', icon: 'link', goal: 'تصل كل عبارة من النصّ بما توحي به', stages: 'إعدادي' },
+    { id: 'wordrel', name: 'العلاقات بين الكلمات', fam: 'balagha', icon: 'link', goal: 'ترادف · تضاد · تجانس', stages: 'كل الصفوف' },
     { id: 'rel', name: 'علاقات الجمل', fam: 'balagha', icon: 'link', goal: 'يميّز علاقة الجملة بما قبلها: تعليل، نتيجة، تفصيل، إجمال', stages: 'إعدادي' }
   ];
 
@@ -179,7 +180,7 @@
     try {
       var gd = gameData(l, tid); if (!gd) return 0;
       var Q = [];
-      if (tid === 'match' || tid === 'memory' || tid === 'speed') Q = gd.pairs || [];
+      if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'wordrel') Q = gd.pairs || [];
       else if (tid === 'sort' || tid === 'blgsort') Q = gd.items || [];
       else if (tid === 'cause' || tid === 'blgmatch') Q = gd.pairs || [];
       else if (tid === 'blgpick' || tid === 'rel') Q = gd.items || [];
@@ -375,7 +376,7 @@
     else {
       var gd = gameData(l, tid);
       if (!gd) { box.innerHTML = '<p class="page-sub">اللعبة دي مش موجودة في الدرس.</p>'; return; }
-      if (tid === 'match' || tid === 'memory' || tid === 'speed') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1] }; });
+      if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'wordrel') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1] }; });
       if (tid === 'speed' && !Q.length && (gd.items || []).length) Q = gd.items.filter(function (it) { return it && it.q && it.o && it.o.length >= 2; }).map(function (it) { return { q: it.q, a: it.o[it.a], opts: it.o, why: it.w || '' }; });
       if (tid === 'sort') Q = (gd.items || []).map(function (it) { return { q: it[0], a: gd.buckets[it[1]], why: it[2] }; });
       if (tid === 'cause' || tid === 'blgmatch') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1], why: p[2] || '' }; });
@@ -659,7 +660,7 @@
     else if (tid === 'wordsearch') drawWordsearch();
     else if (tid === 'order') drawOrder();
     else if (tid === 'whoami' || tid === 'blank') drawChoose();
-    else if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'sort') {
+    else if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'wordrel' || tid === 'sort') {
       if (tid === 'speed' && Q[0] && Q[0].opts) { drawMcq(); startTimer(); } else { drawChoose(); if (tid === 'speed') startTimer(); }
     }
     else if (tid === 'cause' || tid === 'blgmatch' || tid === 'blgsort') drawChoose();
