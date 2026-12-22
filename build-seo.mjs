@@ -914,7 +914,8 @@ Object.keys(GTYPES).forEach((tid) => {
   gamePages.forEach((x) => { (byType[x.tid] = byType[x.tid] || []).push(x); });
   Object.keys(byType).forEach((tid) => {
     const t = GTYPES[tid] || { name: byType[tid][0].tname, goal: '' };
-    const rows = byType[tid];
+    const seenK = new Set();
+    const rows = byType[tid].filter((x) => { const k = x.gid + '/' + x.i; if (seenK.has(k)) return false; seenK.add(k); return true; });
     const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
