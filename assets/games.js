@@ -388,8 +388,27 @@
   }
   window.NABD_gamesQuestions = buildQ;
 
+  /* ألعاب محتاجة بنك الأسئلة (quiz.min.js) — بيتحمّل أول ما تُفتح اللعبة، مش مع الصفحة */
+  var QUIZ_NEEDED = { pick: 1, wheel: 1, ladder: 1 };
+  function ensureQuiz(cb) {
+    if (window.NABD_QUIZ) { cb(); return; }
+    if (window.__nabdQuizLoading) { window.__nabdQuizLoading.push(cb); return; }
+    window.__nabdQuizLoading = [cb];
+    var s = document.createElement('script');
+    s.src = '/assets/quiz.min.js';
+    s.onload = s.onerror = function () {
+      var q = window.__nabdQuizLoading || []; window.__nabdQuizLoading = null;
+      q.forEach(function (f) { try { f(); } catch (e) {} });
+    };
+    document.head.appendChild(s);
+  }
   window.NABD_gamesRun = function (box) {
     var tid = box.getAttribute('data-tid'), gid = box.getAttribute('data-gid'), idx = +box.getAttribute('data-idx');
+    if (QUIZ_NEEDED[tid] && !window.NABD_QUIZ) {
+      box.innerHTML = '<p class="page-sub">بنجهّز اللعبة…</p>';
+      ensureQuiz(function () { window.NABD_gamesRun(box); });
+      return;
+    }
     var t = typeById(tid);
     var g = null;
     grades().forEach(function (gr) { if (gr.id === gid) g = gr; });

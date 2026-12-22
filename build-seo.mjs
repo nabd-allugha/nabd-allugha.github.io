@@ -244,6 +244,10 @@ function page({ title, desc, urlPath, body, jsonld, noindex }) {
   html = html.replace('</head>', blocks.map(function (b) {
     return '<script type="application/ld+json">' + JSON.stringify(b) + '</script>';
   }).join('\n') + '\n' + (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') + '</head>');
+  /* صفحة الألعاب: quiz.min.js (٥٩٧ كيلو خام) بيتحمّل عند فتح لعبة محتاجاه، مش مع كل صفحة */
+  if (String(urlPath || '').indexOf('/games/') === 0 || urlPath === '/games/') {
+    html = html.replace(/[ \t]*<script[^>]*src="\/assets\/quiz\.min\.js[^"]*"[^>]*><\/script>\s*/g, '');
+  }
   html = html.replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/,
     '<main id="app" tabindex="-1"><div class="view">' + body + '</div></main>');
   return withExercises(html, urlPath);
