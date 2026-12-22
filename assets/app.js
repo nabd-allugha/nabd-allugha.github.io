@@ -274,10 +274,10 @@
         '<button type="button" class="nchange" data-namechange>تغيير</button></div>';
     }
     return '<div class="nbar nbar-ask">' +
-      '<label class="nlabel" for="topName">اكتب اسمك الأول، عشان يتحفظ ويتكتب في الشهادة</label>' +
-      '<div class="nrow"><input id="topName" class="ninput" type="text" maxlength="40" placeholder="اسم الطالب" autocomplete="name">' +
+      '<label class="nlabel" for="topName">اكتب اسم الطالب ثلاثي أو ثنائي</label>' +
+      '<div class="nrow"><input id="topName" class="ninput" type="text" maxlength="40" placeholder="الاسم الثلاثي أو الثنائي" autocomplete="name">' +
       '<button type="button" class="btn btn-sm" data-namesave>حفظ</button></div>' +
-      '<p class="nerr" data-nameerr hidden>اكتب اسمك الأول على الأقل.</p></div>';
+      '<p class="nerr" data-nameerr hidden>اكتب الاسم ثنائي على الأقل.</p></div>';
   }
 
   function wireName() {
@@ -1542,10 +1542,10 @@
 
   function quizShell() {
     return '<div class="qgate" data-qgate>' +
-        '<p class="qgtitle">قبل ما تبدأ، اكتب اسمك</p>' +
-        '<label class="qglabel" for="qname">اسم الطالب</label>' +
-        '<input id="qname" class="qginput" type="text" name="student" autocomplete="name" maxlength="40" placeholder="اكتب اسمك هنا">' +
-        '<p class="qgerr" data-qgerr hidden>اكتب اسمك الأول على الأقل.</p>' +
+        '<p class="qgtitle">قبل ما تبدأ</p>' +
+        '<label class="qglabel" for="qname">اكتب اسم الطالب ثلاثي أو ثنائي</label>' +
+        '<input id="qname" class="qginput" type="text" name="student" autocomplete="name" maxlength="40" placeholder="الاسم الثلاثي أو الثنائي">' +
+        '<p class="qgerr" data-qgerr hidden>اكتب الاسم ثنائي على الأقل.</p>' +
         '<button type="button" class="btn btn-sm" data-qstart>ابدأ التدريب</button>' +
         '<p class="qghint">الاسم بيتحفظ على جهازك، ومش هتكتبه تاني في الدروس اللي بعدها.</p>' +
       '</div>' +
