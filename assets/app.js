@@ -2784,7 +2784,7 @@
       variant: isFinal ? 'final' : (isUnit ? 'unit' : 'lesson'),
       title: c.title || (isFinal ? 'شهادة إتمام المنهج' : (isUnit ? 'شهادة إتمام الوحدة' : 'شهادة تقدير')),
       subtitle: c.level || (isFinal ? 'إتمام المنهج' : (isUnit ? 'إتمام اختبار الوحدة' : 'إتمام التدريب')),
-      name: getName() || 'الطالب',
+      name: studentName() || 'الطالب',
       testName: c.testName || '',
       certNo: c.certNo || '',
       pct: c.pct || 0,

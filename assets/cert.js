@@ -281,7 +281,7 @@ window.NABD_CERT = (function () {
 
 
   /* ---------- تصميم شهادة الأستاذ (خلفية صورة) ---------- */
-  var BG_SRC = 'assets/cert-bg.jpg';
+  var BG_SRC = '/assets/cert-bg.jpg';
   var bgPromise = null;
   /* إحداثيات النص كنسبة من أبعاد الصورة — مقاسة من التصميم نفسه */
   var BG = {
