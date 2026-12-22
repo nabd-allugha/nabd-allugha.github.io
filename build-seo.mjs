@@ -566,10 +566,12 @@ for (const g of D.grades) {
  ['games', 'الألعاب التعليمية', 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.']].forEach(function (x) {
   const slug = x[0], label = x[1], sub = x[2];
   fs.mkdirSync(slug, { recursive: true });
-  fs.writeFileSync(slug + '/index.html', page({
+  let htmlOut = page({
     title: label + ' | ' + BRAND, desc: sub, urlPath: '/' + slug + '/', noindex: true,
     body: '<p class="crumbs"><a href="/">الرئيسية</a> / ' + esc(label) + '</p><h1 class="page-title">' + esc(label) + '</h1><p class="page-sub">' + esc(sub) + '</p>'
-  }));
+  });
+  if (slug === 'games') htmlOut = htmlOut.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>');
+  fs.writeFileSync(slug + '/index.html', htmlOut);
   urls.push(['/' + slug + '/', '0.4']);
 });
 
@@ -664,6 +666,27 @@ try {
     });
   });
 } catch (e) { console.log('GAMEQ: ' + e.message); }
+
+/* ---------- أعداد الألعاب لكل نوع (وقت البناء) — صفحة /games/ بتحمّل data-core بدون content ---------- */
+try {
+  const GCOUNT = {};
+  const storedCount = {};
+  D.grades.forEach((g) => g.units.forEach((u) => u.lessons.forEach((l) => {
+    ((l.content && l.content.games) || []).forEach((gm) => {
+      if (gm && gm.type) storedCount[gm.type] = (storedCount[gm.type] || 0) + 1;
+    });
+  })));
+  const pageCount = {};
+  Object.keys(GAMEQ).forEach((k) => { const tid = k.split('|')[0]; pageCount[tid] = (pageCount[tid] || 0) + 1; });
+  Object.keys(GTYPES).forEach((tid) => {
+    let inst = 0;
+    try { inst = (gctx.window.NABD_GAMES.instances(tid) || []).length; } catch (e) { inst = 0; }
+    GCOUNT[tid] = Math.max(storedCount[tid] || 0, pageCount[tid] || 0, inst);
+  });
+  fs.writeFileSync('assets/gcounts.js', 'window.NABD_GAME_COUNTS=' + JSON.stringify(GCOUNT) + ';\n');
+  global.__GCOUNT = { stored: storedCount, pages: pageCount, total: GCOUNT };
+  console.log('GAME COUNTS: ' + JSON.stringify(GCOUNT));
+} catch (e) { console.log('GCOUNT: ' + e.message); }
 
 const qList = (items) => items.map((it, k) => '<div class="sq"><p><strong>' + ar(k + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +
   (it.o || []).map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul></div>').join('');
@@ -943,7 +966,7 @@ Object.keys(GTYPES).forEach((tid) => {
       jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.name, inLanguage: 'ar', url: SITE + '/games/' + tid + '/' }
     }));
   });
-  fs.writeFileSync('games/index.html', page({
+  const gamesIndexHtml = page({
     title: 'الألعاب التعليمية | ' + BRAND,
     desc: 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.',
     urlPath: '/games/', noindex: true,
@@ -952,7 +975,8 @@ Object.keys(GTYPES).forEach((tid) => {
       '<p class="page-sub">ألعاب على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.</p>' +
       '<section class="section"><div class="section-head"><h2>أنواع الألعاب</h2></div><div class="card"><ul>' + typeRows + '</ul></div></section>',
     jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'الألعاب التعليمية', inLanguage: 'ar', url: SITE + '/games/' }
-  }));
+    });
+  fs.writeFileSync('games/index.html', gamesIndexHtml.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>'));
 
   D.grades.forEach((g) => {
     const all = flat(g);

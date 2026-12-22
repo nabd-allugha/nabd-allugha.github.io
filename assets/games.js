@@ -286,7 +286,11 @@
       });
     });
     var playable = instances(tid).length;
-    return playable > stored ? playable : stored;
+    var n = playable > stored ? playable : stored;
+    /* صفحة الألعاب بتحمّل data-core اللي مفيهاش content، فالأعداد بتتجمّع وقت البناء */
+    var pre = window.NABD_GAME_COUNTS;
+    if ((!n || n === 0) && pre && typeof pre[tid] === 'number') n = pre[tid];
+    return n;
   }
   function cardHtml(t, withFam) {
     var nGames = countGames(t.id);
