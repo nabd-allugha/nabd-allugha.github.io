@@ -914,18 +914,29 @@ Object.keys(GTYPES).forEach((tid) => {
 
 /* ---------- فهارس أنواع الألعاب (بعد توليد صفحات الألعاب كلها) ---------- */
 {
+  const GICONS = (gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.icons) || {};
+  const UNIT_OF = {};
+  D.grades.forEach((g) => { let gi = 0; g.units.forEach((u) => { u.lessons.forEach(() => { UNIT_OF[g.id + '/' + (gi++)] = u.title || ''; }); }); });
+  const GORDER = {};
+  D.grades.forEach((g, gi) => { GORDER[g.id] = gi; });
   const byType = {};
   gamePages.forEach((x) => { (byType[x.tid] = byType[x.tid] || []).push(x); });
   Object.keys(GTYPES).forEach((tid) => {
     const t = GTYPES[tid];
     const seenK = new Set();
     const rows = (byType[tid] || []).filter((x) => { const k = x.gid + '/' + x.i; if (seenK.has(k)) return false; seenK.add(k); return true; });
+    const icon = GICONS[t.icon] || GICONS.target || '';
+    rows.sort((a, b) => ((GORDER[a.gid] || 0) - (GORDER[b.gid] || 0)) || (a.i - b.i));
     const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
-      '<section class="section"><div class="card">' + (rows.length ? '<ul>' +
-      rows.map((r) => '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.title) + '</a> <small>(' + esc(r.short) + ')</small></li>').join('') +
-      '</ul>' : '<p>اللعبة دي بتتولّد من محتوى الدرس وبتتفتح من صفحة الدرس نفسها.</p><p><a class="btn" href="/grades/">اختار الصف</a></p>') + '</div></section>';
+      '<section class="section"><div class="card">' + (rows.length ? '<div class="gtgrid">' +
+      rows.map((r) => '<a class="gtcard tap" href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/" data-fam="' + esc(t.fam || '') + '">' +
+        '<span class="gtic">' + icon + '</span>' +
+        '<b class="gtname">' + esc(r.title) + '</b>' +
+        '<span class="gtgoal">' + esc(r.short + (UNIT_OF[r.gid + '/' + r.i] ? ' · ' + UNIT_OF[r.gid + '/' + r.i] : '')) + '</span>' +
+        '<span class="gtmeta">لعبة</span></a>').join('') +
+      '</div>' : '<p>اللعبة دي بتتولّد من محتوى الدرس وبتتفتح من صفحة الدرس نفسها.</p><p><a class="btn" href="/grades/">اختار الصف</a></p>') + '</div></section>';
     fs.mkdirSync('games/' + tid, { recursive: true });
     fs.writeFileSync('games/' + tid + '/index.html', page({
       title: t.name + ' — ألعاب تعليمية | ' + BRAND,
