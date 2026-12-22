@@ -912,6 +912,16 @@ Object.keys(GTYPES).forEach((tid) => {
   });
 });
 
+/* مرحلة النوع: من توزيع الألعاب الفعلي على الصفوف (نفس اللي بيظهر في كارت صفحة الألعاب) */
+function gstage(tid) {
+  let prim = 0, prep = 0;
+  gamePages.forEach((x) => { if (x.tid !== tid) return; if (/^p[456]$/.test(x.gid)) prim++; else prep++; });
+  if (prim && prep) return 'كل الصفوف';
+  if (prep) return 'إعدادي';
+  if (prim) return 'ابتدائي';
+  const t = GTYPES[tid];
+  return (t && t.stages) || 'كل الصفوف';
+}
 /* ---------- فهارس أنواع الألعاب (بعد توليد صفحات الألعاب كلها) ---------- */
 {
   const GICONS = (gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.icons) || {};
@@ -924,7 +934,7 @@ Object.keys(GTYPES).forEach((tid) => {
   Object.keys(GTYPES).forEach((tid) => {
     const t = GTYPES[tid];
     const seenK = new Set();
-    const rows = (byType[tid] || []).filter((x) => { const k = x.gid + '/' + x.i; if (seenK.has(k)) return false; seenK.add(k); return true; });
+    const rows = (byType[tid] || []).filter((x) => { const k = x.gid + '/' + x.i + '/' + (x.title || ''); if (seenK.has(k)) return false; seenK.add(k); return true; });
     rows.sort((a, b) => ((GORDER[a.gid] || 0) - (GORDER[b.gid] || 0)) || (a.i - b.i));
     const byGrade = {};
     rows.forEach((r) => { (byGrade[r.gid] = byGrade[r.gid] || []).push(r); });
@@ -938,7 +948,7 @@ Object.keys(GTYPES).forEach((tid) => {
     }).join('');
     const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<h1 class="page-title">' + esc(t.name) + '</h1>' +
-      '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
+      '<p class="page-sub">' + esc(t.goal || '') + ' — ' + esc(gstage(tid)) + ' · ' + arCount(rows.length, 'game') + '</p>' +
       (secs || '<section class="section"><div class="card"><p>اللعبة دي بتتولّد من محتوى الدرس وبتتفتح من صفحة الدرس نفسها.</p><p><a class="btn" href="/grades/">اختار الصف</a></p></div></section>');
     fs.mkdirSync('games/' + tid, { recursive: true });
     fs.writeFileSync('games/' + tid + '/index.html', page({
