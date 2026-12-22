@@ -413,11 +413,12 @@ window.NABD_CERT = (function () {
     return dsPromises[k];
   }
 
-  function fitFont(ctx, text, maxW, size, weight, family) {
-    var s = size;
+  var OVERFLOW = [];
+  function fitFont(ctx, text, maxW, size, weight, family, minSize) {
+    var s = size, floor = minSize || 10;
     do {
       ctx.font = weight + ' ' + s + 'px ' + family;
-      if (ctx.measureText(text).width <= maxW || s <= 10) break;
+      if (ctx.measureText(text).width <= maxW || s <= floor) break;
       s -= 2;
     } while (true);
     return s;
@@ -475,10 +476,27 @@ window.NABD_CERT = (function () {
         if (!f) return;
         fields.push({ key: key, label: f.label, bare: f.bare, x: f.x, y: f.y, size: f.size, max: f.max, align: f.align || 'center',
           color: f.color || s.ink, weight: f.weight || 700,
-          family: f.family || 'Cairo, Tahoma, Arial', prefix: f.prefix, bare: f.bare });
+          family: f.family || 'Cairo, Tahoma, Arial', prefix: f.prefix, bare: f.bare,
+          floor: key === 'lesson' ? 0.85 : 0, wrap: f.wrap || null });
       });
       DS[k] = { src: s.src, ink: s.ink || '#14203c', gold: s.gold || '#8a6a28', cover: s.cover || null, fields: fields };
     });
+  }
+
+  /* تقسيم نص لسطرين بحيث كل سطر يدخل في العرض المتاح — يختار أقرب نقطة للمنتصف */
+  function splitTwo(ctx, text, maxW, weight, family, size) {
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    var words = String(text).split(/\s+/), best = null;
+    for (var i = 1; i < words.length; i++) {
+      var a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      var wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
+      if (wa <= maxW && wb <= maxW) {
+        var score = Math.max(wa, wb);
+        if (!best || score < best.score) best = { a: a, b: b, score: score };
+      }
+    }
+    return best;
   }
 
   function renderDesignBg(canvas, data) {
@@ -521,8 +539,33 @@ window.NABD_CERT = (function () {
         if (!txt) return;
         var fam = f.family || 'NabdKufi, Tahoma, Arial';
         var wt = f.weight || 700;
-        var size = Math.round(H * f.size);
-        if (f.max) size = fitFont(ctx, txt, W * f.max, size, wt, fam);
+        var base = Math.round(H * f.size);
+        var minS = f.floor ? Math.round(base * f.floor) : 0;
+        var size = base;
+        if (f.max) size = fitFont(ctx, txt, W * f.max, base, wt, fam, minS || 10);
+        /* سطرين لو العنوان طويل وعنده بلوك wrap */
+        if (f.wrap && f.wrap.size && f.wrap.y && f.max) {
+          var wSize = Math.round(H * f.wrap.size), wMax = W * (f.wrap.max || f.max);
+          ctx.font = wt + ' ' + base + 'px ' + fam;
+          var oneW = ctx.measureText(txt).width;
+          var singleFits = (oneW <= W * f.max);
+          if (!singleFits || size < wSize) {
+            var two = splitTwo(ctx, txt, wMax, wt, fam, wSize);
+            if (two) {
+              ctx.fillStyle = f.color || D0.ink;
+              ctx.textAlign = f.align || 'center';
+              ctx.font = wt + ' ' + wSize + 'px ' + fam;
+              ctx.fillText(two.a, W * f.x, H * f.wrap.y[0]);
+              ctx.fillText(two.b, W * f.x, H * f.wrap.y[1]);
+              ctx.textAlign = 'center';
+              return;
+            }
+          }
+        }
+        if (f.max) {
+          ctx.font = wt + ' ' + size + 'px ' + fam;
+          if (minS && size <= minS && ctx.measureText(txt).width > W * f.max) OVERFLOW.push({ design: k, field: f.key, text: txt });
+        }
         ctx.font = wt + ' ' + size + 'px ' + fam;
         ctx.fillStyle = f.color || D0.ink;
         ctx.textAlign = f.align || 'center';
@@ -556,7 +599,17 @@ window.NABD_CERT = (function () {
     "max": 0.1913,
     "align": "center",
     "color": "#422c12",
-    "weight": 800
+    "weight": 800,
+    "wrap": {
+     "lines": 2,
+     "size": 0.0142,
+     "y": [
+      0.3907,
+      0.4128
+     ],
+     "max": 0.1913,
+     "use_when": "single-line size < wrap.size"
+    }
    },
    "unit": {
     "x": 0.5,
@@ -629,7 +682,17 @@ window.NABD_CERT = (function () {
     "max": 0.1348,
     "align": "center",
     "color": "#161514",
-    "weight": 800
+    "weight": 800,
+    "wrap": {
+     "lines": 2,
+     "size": 0.0101,
+     "y": [
+      0.3782,
+      0.394
+     ],
+     "max": 0.1348,
+     "use_when": "single-line size < wrap.size"
+    }
    },
    "unit": {
     "x": 0.5,
@@ -848,7 +911,18 @@ window.NABD_CERT = (function () {
     "max": 0.1424,
     "align": "center",
     "color": "#36260e",
-    "weight": 800
+    "weight": 800,
+    "wrap": {
+     "lines": 2,
+     "size": 0.0127,
+     "y": [
+      0.4069,
+      0.4267
+     ],
+     "max": 0.13,
+     "use_when": "single-line size < wrap.size",
+     "note": "smaller than the single-line max (0.1424): the ribbon tapers at two lines"
+    }
    },
    "unit": {
     "x": 0.5,
@@ -921,7 +995,17 @@ window.NABD_CERT = (function () {
     "max": 0.1076,
     "align": "center",
     "color": "#463010",
-    "weight": 600
+    "weight": 600,
+    "wrap": {
+     "lines": 2,
+     "size": 0.0131,
+     "y": [
+      0.4068,
+      0.4267
+     ],
+     "max": 0.1076,
+     "use_when": "single-line size < wrap.size"
+    }
    },
    "unit": {
     "x": 0.5,
@@ -1067,7 +1151,17 @@ window.NABD_CERT = (function () {
     "max": 0.1259,
     "align": "center",
     "color": "#785a28",
-    "weight": 600
+    "weight": 600,
+    "wrap": {
+     "lines": 2,
+     "size": 0.0163,
+     "y": [
+      0.3348,
+      0.3595
+     ],
+     "max": 0.1259,
+     "use_when": "single-line size < wrap.size"
+    }
    },
    "unit": {
     "x": 0.5,
@@ -1082,7 +1176,7 @@ window.NABD_CERT = (function () {
     "x": 0.5,
     "y": 0.6076,
     "size": 0.0394,
-    "max": 0.2118,
+    "max": 0.44,
     "align": "center",
     "color": "#10423c",
     "weight": 600
@@ -1140,7 +1234,18 @@ window.NABD_CERT = (function () {
     "max": 0.1752,
     "align": "center",
     "color": "#5c401a",
-    "weight": 600
+    "weight": 600,
+    "wrap": {
+     "lines": 2,
+     "size": 0.018,
+     "y": [
+      0.3747,
+      0.4021
+     ],
+     "max": 0.16,
+     "use_when": "single-line size < wrap.size",
+     "note": "smaller than the single-line max (0.1752): the plaque narrows at two lines"
+    }
    },
    "unit": {
     "x": 0.5,
@@ -1205,6 +1310,6 @@ window.NABD_CERT = (function () {
   registerDesigns(LESSON_DESIGNS);
 
   return { render: render, renderClassic: renderClassic, renderUnit: renderUnit, renderDesignBg: renderDesignBg,
-    registerDesigns: registerDesigns, designs: DS, theme: theme, num: num, today: today };
+    registerDesigns: registerDesigns, overflow: OVERFLOW, designs: DS, theme: theme, num: num, today: today };
 
 })();
