@@ -267,6 +267,14 @@
     try { return localStorage.getItem('nabd:student') || ''; } catch (e) { return ''; }
   }
 
+  /* اسم الشهادة: زي ما الطالب كتبه بالظبط، ولو أكتر من تلات كلمات يتقصّ لأول تلاتة */
+  function certName() {
+    var n = studentName().replace(/\s+/g, ' ').trim();
+    if (!n) return 'الطالب';
+    var w = n.split(' ');
+    return w.length > 3 ? w.slice(0, 3).join(' ') : n;
+  }
+
   function nameBlock() {
     var n = studentName();
     if (n) {
@@ -1980,7 +1988,7 @@
         showCert({
           variant: isU ? 'unit' : 'final',
           title: isU ? 'شهادة إتمام الوحدة' : 'شهادة إتمام المنهج',
-          name: getName(),
+          name: certName(),
           testName: isU ? ('اختبار ' + (uu.title || 'الوحدة')) : 'الاختبار الشامل على المنهج كله',
           design: isU ? ('unit' + (cfg.unitIndex + 1)) : 'final',
           certNo: certNo(isU ? 'U' : 'F', g.id, isU ? cfg.unitIndex : 0, getName()),
@@ -1993,7 +2001,7 @@
         showCert({
           title: 'شهادة تقدير',
           subtitle: pct >= 80 ? 'بدرجة تفوق' : 'إتمام التدريب',
-          name: getName(),
+          name: certName(),
           lesson: cur ? cur.l.title : '',
           unit: cur ? cur.unit.title : '',
           grant: 'تمنح هذه الشهادة إلى',
@@ -2784,7 +2792,7 @@
       variant: isFinal ? 'final' : (isUnit ? 'unit' : 'lesson'),
       title: c.title || (isFinal ? 'شهادة إتمام المنهج' : (isUnit ? 'شهادة إتمام الوحدة' : 'شهادة تقدير')),
       subtitle: c.level || (isFinal ? 'إتمام المنهج' : (isUnit ? 'إتمام اختبار الوحدة' : 'إتمام التدريب')),
-      name: studentName() || 'الطالب',
+      name: certName(),
       testName: c.testName || '',
       certNo: c.certNo || '',
       pct: c.pct || 0,
