@@ -422,7 +422,8 @@ for (const g of D.grades) {
     const _ex = c.audio || (_secA && _secA.audio);
     const _sm = c.audioSummary || ((c.sections || []).filter((x) => /-summary\.mp3$/.test(String(x.audio || '')))[0] || {}).audio;
     const _nh = c.audioNahw || ((c.sections || []).filter((x) => /-nahw/.test(String(x.audio || '')))[0] || {}).audio;
-    if (_ex) {
+    const _hasNahw = !!_nh || (c.sections || []).some((x) => /نحو/.test(String(x.h || '')));
+    if (_ex || _sm || _hasNahw) {
       body += '<section class="section"><div class="card lsec">' +
         '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">الشرح الكامل للدرس</span></div>' +
         audioPlayer('l:' + g.id + ':' + i, _ex) +
@@ -430,10 +431,12 @@ for (const g of D.grades) {
           ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span></div>' +
             audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
           : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span><span class="ausoon">لسه مش متسجل</span></div>') +
-        (_nh
-          ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">شرح القواعد النحوية</span></div>' +
-            audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
-          : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">شرح القواعد النحوية</span><span class="ausoon">لسه مش متسجل</span></div>') +
+        (_hasNahw
+          ? (_nh
+              ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">شرح القواعد النحوية</span></div>' +
+                audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
+              : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">شرح القواعد النحوية</span><span class="ausoon">لسه مش متسجل</span></div>')
+          : '') +
         (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div></section>';
     }
     (c.sections || []).forEach((sec) => {
