@@ -1214,9 +1214,19 @@
         '<span>شرح هذا الدرس قيد الإعداد. تابع قناة التليجرام حتى ينزل، أو اسأل الأستاذ عنه على واتساب.</span></div>';
     } else {
       var secs = [];
-      if (c.audio) {
+      var _secA = (c.sections || []).filter(function (x) { return x.audio && !/-summary\.mp3$/.test(String(x.audio)); })[0];
+      var _ex = c.audio || (_secA && _secA.audio);
+      var _sm = c.audioSummary || ((c.sections || []).filter(function (x) { return /-summary\.mp3$/.test(String(x.audio || '')); })[0] || {}).audio;
+      if (_ex) {
         secs.push({ id: 'audio', h: 'الاستماع إلى النصّ', open: true,
-          body: '<div class="card lsec">' + audioPlayer('l:' + g.id + ':' + i, c.audio) + (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div>' });
+          body: '<div class="card lsec">' +
+            '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">الشرح الكامل للدرس</span></div>' +
+            audioPlayer('l:' + g.id + ':' + i, _ex) +
+            (_sm
+              ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span></div>' +
+                audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
+              : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span><span class="ausoon">لسه مش متسجل</span></div>') +
+            (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div>' });
       }
       var lt = (window.NABD_LISTEN || {})[g.id + ':' + i];
       if (lt && lt.length) {
@@ -1347,7 +1357,12 @@
         if (!lparas.length && sec.list) lparas = sec.list.slice();
         /* لا نصّ استماع في الكتاب: السكشن بيتشال بالكامل */
         if (!lparas.length || lparas.every(function (t) { return /لا نضيف إلى الكتاب ما ليس فيه/.test(String(t)); })) return;
-        secs.push({ id: 's' + k, h: 'نصّ الاستماع', open: true, body: listenCard('l:' + g.id + ':' + i, lparas) });
+        var _lp = (c.listenAudio || []).map(function (x, xi) {
+          return '<div class="la2"><span class="la2l">' + esc(x.label) + '</span>' +
+            audioPlayer('la:' + g.id + ':' + i + ':' + xi, x.src) + '</div>';
+        }).join('');
+        secs.push({ id: 's' + k, h: 'نصّ الاستماع', open: true,
+          body: listenCard('l:' + g.id + ':' + i, lparas) + (_lp ? '<div class="laudio2">' + _lp + '</div>' : '') });
         return;
       }
       secs.push({ id: 's' + k, h: secH, page: secPage, open: sec.open === false ? false : true, body: inner });
@@ -1568,9 +1583,9 @@
   }
 
   /* ---------- مشغّل الصوت ---------- */
-  function audioPlayer(key, src) {
+  function audioPlayer(key, src, cls) {
     return '<div class="laudio" data-laudio data-lkey="' + esc(key) + '">' +
-      '<button type="button" class="btn btn-sm la-play" data-la-play>شغّل التسجيل</button>' +
+      '<button type="button" class="btn btn-sm la-play' + (cls ? ' ' + cls : '') + '" data-la-play>شغّل التسجيل</button>' +
       '<input type="range" class="la-bar" data-la-bar min="0" max="1000" value="0" step="1" aria-label="موضع التسجيل">' +
       '<span class="la-time" data-la-time dir="ltr">٠:٠٠ / ٠:٠٠</span>' +
       '<span class="la-buf" data-la-buf hidden>بيحمّل…</span>' +

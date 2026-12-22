@@ -339,8 +339,8 @@ fs.mkdirSync('listen', { recursive: true });
 const listenFile = (key) => '/listen/' + String(key).replace(/:/g, '-') + '.json';
 
 /* مشغّل صوت مخصّص: زرار واحد واضح + شريط تقدّم + وقت (أزرار المتصفح الافتراضية بتطلع رمادية على الموبايل) */
-const audioPlayer = (key, src) => '<div class="laudio" data-laudio data-lkey="' + esc(key) + '">' +
-  '<button type="button" class="btn btn-sm la-play" data-la-play>شغّل التسجيل</button>' +
+const audioPlayer = (key, src, cls) => '<div class="laudio" data-laudio data-lkey="' + esc(key) + '">' +
+  '<button type="button" class="btn btn-sm la-play' + (cls ? ' ' + cls : '') + '" data-la-play>شغّل التسجيل</button>' +
   '<input type="range" class="la-bar" data-la-bar min="0" max="1000" value="0" step="1" aria-label="موضع التسجيل">' +
   '<span class="la-time" data-la-time dir="ltr">٠:٠٠ / ٠:٠٠</span>' +
   '<span class="la-buf" data-la-buf hidden>بيحمّل…</span>' +
@@ -418,16 +418,29 @@ for (const g of D.grades) {
       body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +
         c.goals.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></div></section>';
     }
-    if (c.audio) {
-      body += '<section class="section"><div class="card lsec">' + audioPlayer('l:' + g.id + ':' + i, c.audio) + (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div></section>';
+    const _secA = (c.sections || []).filter((x) => x.audio && !/-summary\.mp3$/.test(String(x.audio)))[0];
+    const _ex = c.audio || (_secA && _secA.audio);
+    const _sm = c.audioSummary || ((c.sections || []).filter((x) => /-summary\.mp3$/.test(String(x.audio || '')))[0] || {}).audio;
+    if (_ex) {
+      body += '<section class="section"><div class="card lsec">' +
+        '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">الشرح الكامل للدرس</span></div>' +
+        audioPlayer('l:' + g.id + ':' + i, _ex) +
+        (_sm
+          ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span></div>' +
+            audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
+          : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span><span class="ausoon">لسه مش متسجل</span></div>') +
+        (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div></section>';
     }
     (c.sections || []).forEach((sec) => {
       if (/نصّ الاستماع|نص الاستماع|تفريغ التسجيل/.test(sec.h || '')) {
         const lparas = (sec.paras && sec.paras.length) ? sec.paras.slice() : (sec.list || []).slice();
         /* لا نصّ استماع في الكتاب: السكشن بيتشال بالكامل بدل زر بيكشف «مفيش نصّ» */
         if (!lparas.length || lparas.every((t) => /لا نضيف إلى الكتاب ما ليس فيه/.test(String(t)))) return;
+        const _lp = (c.listenAudio || []).map((x, xi) =>
+          '<div class="la2"><span class="la2l">' + esc(x.label) + '</span>' +
+          audioPlayer('la:' + g.id + ':' + i + ':' + xi, x.src) + '</div>').join('');
         body += '<section class="section"><div class="section-head"><h2>نصّ الاستماع</h2></div>' +
-          listenCard('l:' + g.id + ':' + i, lparas) + '</section>';
+          listenCard('l:' + g.id + ':' + i, lparas) + (_lp ? '<div class="laudio2">' + _lp + '</div>' : '') + '</section>';
         return;
       }
       /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام */
