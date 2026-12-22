@@ -1197,7 +1197,7 @@
 
     var out = '<div class="view">' +
       '<p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/grades">الصفوف</a> / ' +
-      '<a href="#/grade/' + g.id + '">' + esc(g.short) + '</a> / ' + esc(l.title) + '</p>' +
+      '<a href="#/grade/' + g.id + '">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + ((l.pages || (c && c.pages)) ? ' · ' + pageHTML(l.pages || c.pages) : '') + '</p>' +
       (introLines ? '<p class="page-intro">' + introLines.map(function (x) { return rich(x); }).join(' ') + '</p>' : '') +

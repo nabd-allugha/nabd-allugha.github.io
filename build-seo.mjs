@@ -374,7 +374,7 @@ for (const g of D.grades) {
     return '<section class="section"><div class="section-head"><h2>' + esc(u.title) + '</h2></div><div class="card"><ul>' + rows + '</ul></div></section>';
   }).join('');
 
-  const gradeBody = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / ' + esc(g.short) + '</p>' +
+  const gradeBody = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / ' + esc(g.label || g.short) + '</p>' +
     '<h1 class="page-title">' + esc(g.label) + '</h1>' +
     '<p class="page-sub">' + esc(g.stage) + ' · ' + arCount(g.units.length,'unit') + ' · ' + arCount(all.length,'lesson') +
     (readyCount ? ' · شرح ' + ar(readyCount) + ' من ' + ar(all.length) + ' دروس' : ' · الشرح قيد الإعداد') + '</p>' +
@@ -405,7 +405,7 @@ for (const g of D.grades) {
   all.forEach((cur, i) => {
     const l = cur.l, c = l.content;
     if (!c) return;
-    let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.short) + '</a> / ' + esc(l.title) + '</p>' +
+    let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
     /* شريط الاسم ستاتيك من أول رسمة عشان ظهوره ميزقش زرار التشغيل */

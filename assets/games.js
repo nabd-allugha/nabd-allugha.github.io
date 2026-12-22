@@ -305,7 +305,7 @@
   function pageHtml() {
     var h = '<div class="wrap gpage">' +
       '<p class="crumbs"><a href="#/">الرئيسية</a> / الألعاب</p>' +
-      '<h1 class="page-h">الألعاب</h1>' +
+      '<h1 class="page-title">الألعاب</h1>' +
       '<p class="page-sub">ألعاب على محتوى الدروس نفسها — كل لعبة ليها هدف تعليمي مكتوب تحتها. اختار الباب اللي عايز تتدرّب عليه.</p>';
     var famChips = '<button type="button" class="gpchip on" data-fam="all">الكل</button>' +
       FAMILIES.map(function (f) { return '<button type="button" class="gpchip" data-fam="' + f.id + '">' + esc(f.name) + '</button>'; }).join('');
@@ -327,7 +327,7 @@
     var byGrade = {};
     ins.forEach(function (x) { (byGrade[x.gid] = byGrade[x.gid] || []).push(x); });
     var h = '<div class="wrap gpage"><p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/games">الألعاب</a> / ' + esc(t.name) + '</p>' +
-      '<div class="gthero"><span class="gtic big">' + (ICONS[t.icon] || ICONS.target) + '</span><div><h1 class="page-h">' + esc(t.name) + '</h1>' +
+      '<div class="gthero"><span class="gtic big">' + (ICONS[t.icon] || ICONS.target) + '</span><div><h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal) + ' — ' + esc(t.stages) + '</p></div></div>';
     grades().forEach(function (g) {
       var rows = byGrade[g.id] || [];
