@@ -662,7 +662,7 @@ try {
   Object.keys(GTYPES).forEach((tid) => {
     (gctx.window.NABD_GAMES.instances(tid) || []).forEach((x) => {
       const Q = gctx.window.NABD_gamesQuestions ? gctx.window.NABD_gamesQuestions(tid, x.gid, x.idx) : [];
-      if (Q && Q.length >= 4) GAMEQ[tid + '|' + x.gid + '|' + x.idx] = Q;
+      if (Q && Q.length >= 2) GAMEQ[tid + "|" + x.gid + "|" + x.idx] = Q;
     });
   });
 } catch (e) { console.log('GAMEQ: ' + e.message); }
@@ -808,7 +808,7 @@ D.grades.forEach((g) => {
       const tid = gm && gm.type;
       if (!tid || seen.has(tid)) return;
       const payload = (gm.items || gm.pairs || gm.rows || gm.words || []);
-      if (payload.length < 4) return;   /* اللعبة مش قابلة للتوليد — متعملش صفحة */
+      if (payload.length < 2) return;   /* اللعبة مش قابلة للتوليد — متعملش صفحة */
       /* لعبة الترتيب محتاجة قسم أبيات/فقرات قابل للترتيب، مش عناصر جاهزة */
       if (tid === 'order') {
         const secs = (cur.l.content && cur.l.content.sections) || [];
@@ -912,16 +912,16 @@ Object.keys(GTYPES).forEach((tid) => {
 {
   const byType = {};
   gamePages.forEach((x) => { (byType[x.tid] = byType[x.tid] || []).push(x); });
-  Object.keys(byType).forEach((tid) => {
-    const t = GTYPES[tid] || { name: byType[tid][0].tname, goal: '' };
+  Object.keys(GTYPES).forEach((tid) => {
+    const t = GTYPES[tid];
     const seenK = new Set();
-    const rows = byType[tid].filter((x) => { const k = x.gid + '/' + x.i; if (seenK.has(k)) return false; seenK.add(k); return true; });
+    const rows = (byType[tid] || []).filter((x) => { const k = x.gid + '/' + x.i; if (seenK.has(k)) return false; seenK.add(k); return true; });
     const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
-      '<section class="section"><div class="card"><ul>' +
+      '<section class="section"><div class="card">' + (rows.length ? '<ul>' +
       rows.map((r) => '<li><a href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/">' + esc(r.title) + '</a> <small>(' + esc(r.short) + ')</small></li>').join('') +
-      '</ul></div></section>';
+      '</ul>' : '<p>اللعبة دي بتتولّد من محتوى الدرس وبتتفتح من صفحة الدرس نفسها.</p><p><a class="btn" href="/grades/">اختار الصف</a></p>') + '</div></section>';
     fs.mkdirSync('games/' + tid, { recursive: true });
     fs.writeFileSync('games/' + tid + '/index.html', page({
       title: t.name + ' — ألعاب تعليمية | ' + BRAND,

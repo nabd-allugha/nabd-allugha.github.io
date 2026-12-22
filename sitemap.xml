@@ -178,6 +178,7 @@
   <url><loc>https://nabd-allugha.github.io/games/speed/p4/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p4/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p4/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/blgmatch/p4/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/memory/p4/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p4/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgmatch/p4/8/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
@@ -365,6 +366,7 @@
   <url><loc>https://nabd-allugha.github.io/games/memory/p1/0/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p1/0/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/sort/p1/0/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/cause/p1/0/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p1/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/memory/p1/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p1/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
@@ -402,6 +404,7 @@
   <url><loc>https://nabd-allugha.github.io/games/sort/p1/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p1/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgsort/p1/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/cause/p1/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p1/8/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgmatch/p1/8/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/memory/p1/8/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
@@ -418,6 +421,7 @@
   <url><loc>https://nabd-allugha.github.io/games/memory/p1/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p1/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p1/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/rel/p1/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p1/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/memory/p1/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p1/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
@@ -451,12 +455,14 @@
   <url><loc>https://nabd-allugha.github.io/games/pick/p2/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/cause/p2/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgsort/p2/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/blgmatch/p2/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/cause/p2/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/rel/p2/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p2/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgmatch/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgsort/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/blgpick/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/rel/p2/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
@@ -536,6 +542,7 @@
   <url><loc>https://nabd-allugha.github.io/games/memory/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/speed/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/sort/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/pick/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgsort/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgmatch/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/match/p3/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
@@ -665,10 +672,12 @@
   <url><loc>https://nabd-allugha.github.io/games/blank/p3/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p3/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p3/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/blank/p3/5/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p3/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p3/9/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p4/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/blank/p4/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p4/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p4/5/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p4/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
@@ -689,6 +698,7 @@
   <url><loc>https://nabd-allugha.github.io/games/blank/p6/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blank/p6/9/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgmatch/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/blgpick/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/blgsort/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/cause/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/ladder/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
@@ -856,7 +866,6 @@
   <url><loc>https://nabd-allugha.github.io/games/pick/p2/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p3/0/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p3/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://nabd-allugha.github.io/games/pick/p3/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p3/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p6/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/pick/p6/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
@@ -901,6 +910,7 @@
   <url><loc>https://nabd-allugha.github.io/games/spell/p3/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p3/9/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p4/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/spell/p4/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p4/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p4/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p4/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
@@ -916,6 +926,7 @@
   <url><loc>https://nabd-allugha.github.io/games/spell/p5/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p5/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p5/8/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/spell/p5/9/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p6/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p6/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/spell/p6/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
@@ -1094,6 +1105,7 @@
   <url><loc>https://nabd-allugha.github.io/games/whoami/p3/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p3/9/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p4/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/whoami/p4/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p4/11/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p4/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p4/3/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
@@ -1109,6 +1121,7 @@
   <url><loc>https://nabd-allugha.github.io/games/whoami/p5/6/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p5/7/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p5/8/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://nabd-allugha.github.io/games/whoami/p5/9/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p6/1/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p6/10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://nabd-allugha.github.io/games/whoami/p6/2/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
