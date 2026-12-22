@@ -980,3 +980,7 @@ body.search-open{overflow:hidden}
 /* زر الملخص: مخطط كحلي بدل الذهبي الممتلئ */
 .la-play.la-navy{background:#fff;border-color:var(--navy);color:var(--navy);box-shadow:none}
 .la-play.la-navy:hover{background:rgba(32,56,100,.06)}
+
+/* الجزء الثالث: النحو */
+.auhead.nahw{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.aubadge.nahw{background:var(--gold-deep);color:#fff}
