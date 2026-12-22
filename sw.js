@@ -1,5 +1,5 @@
 /* ملف بيولّد مع البناء: بيلغي نفسه ويمسح كل الكاش عند أي متصفح لسه محتفظ بالنسخة القديمة. */
-const VERSION = "cd6f2110-e07fef5f-c639698c-25264ff4";
+const VERSION = "52667ca8-6104cf4c-c639698c-4339dcc3";
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {

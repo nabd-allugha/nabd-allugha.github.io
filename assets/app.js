@@ -312,6 +312,7 @@
     h = h.replace(/\*\*([^*]+)\*\*/g, mk('hl-k'));
     h = h.replace(/__([^_]+)__/g, mk('hl-e'));
     h = h.replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>');
+    h = h.replace(/~~([^~]+)~~/g, '<span class="jm-tag">$1</span>');
     return noBreak ? h : numLines(h);
   }
 

@@ -81,7 +81,8 @@ const numLines = (h) => {
 const rich = (t) => numLines(esc(t)
   .replace(/\*\*([^*]+)\*\*/g, '<span class="hl-k">$1</span>')
   .replace(/__([^_]+)__/g, '<span class="hl-e">$1</span>')
-  .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>'));
+  .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>')
+  .replace(/~~([^~]+)~~/g, '<span class="jm-tag">$1</span>'));
 
 /* نصّ سؤال أو خيار: نفس علامات التمييز (hl-k/hl-e) لكن من غير فواصل أسطر */
 const qmd = (t) => esc(t)

@@ -996,3 +996,5 @@ body.search-open{overflow:hidden}
 /* أزرار المقارنة: عرض حسب النصّ ومن غير تراكب */
 .bfree-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .bfree-acts .btn{flex:0 0 auto;width:auto;white-space:nowrap;min-width:0}
+
+.jm-tag{color:var(--navy);font-weight:700;font-size:.86em;letter-spacing:.2px;white-space:nowrap}
