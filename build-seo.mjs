@@ -925,18 +925,21 @@ Object.keys(GTYPES).forEach((tid) => {
     const t = GTYPES[tid];
     const seenK = new Set();
     const rows = (byType[tid] || []).filter((x) => { const k = x.gid + '/' + x.i; if (seenK.has(k)) return false; seenK.add(k); return true; });
-    const icon = GICONS[t.icon] || GICONS.target || '';
     rows.sort((a, b) => ((GORDER[a.gid] || 0) - (GORDER[b.gid] || 0)) || (a.i - b.i));
+    const byGrade = {};
+    rows.forEach((r) => { (byGrade[r.gid] = byGrade[r.gid] || []).push(r); });
+    const secs = D.grades.map((g) => {
+      const rr = byGrade[g.id] || [];
+      if (!rr.length) return '';
+      const fl = flat(g);
+      return '<section class="gfam"><div class="gfam-head"><h2>' + esc(g.label || g.short) + '</h2><span>' + arCount(rr.length, 'lesson') + '</span></div><div class="glist">' +
+        rr.map((r) => '<a class="grow tap" href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/"><b>' + esc(r.title) + '</b><span>' + esc((fl[r.i] && ((fl[r.i].l && fl[r.i].l.type) || fl[r.i].type)) || '') + '</span><i>›</i></a>').join('') +
+        '</div></section>';
+    }).join('');
     const body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/games/">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal || '') + (t.stages ? ' — ' + esc(t.stages) : '') + ' · ' + arCount(rows.length, 'game') + '</p>' +
-      '<section class="section"><div class="card">' + (rows.length ? '<div class="gtgrid">' +
-      rows.map((r) => '<a class="gtcard tap" href="/games/' + r.tid + '/' + r.gid + '/' + r.i + '/" data-fam="' + esc(t.fam || '') + '">' +
-        '<span class="gtic">' + icon + '</span>' +
-        '<b class="gtname">' + esc(r.title) + '</b>' +
-        '<span class="gtgoal">' + esc(r.short + (UNIT_OF[r.gid + '/' + r.i] ? ' · ' + UNIT_OF[r.gid + '/' + r.i] : '')) + '</span>' +
-        '<span class="gtmeta">لعبة</span></a>').join('') +
-      '</div>' : '<p>اللعبة دي بتتولّد من محتوى الدرس وبتتفتح من صفحة الدرس نفسها.</p><p><a class="btn" href="/grades/">اختار الصف</a></p>') + '</div></section>';
+      (secs || '<section class="section"><div class="card"><p>اللعبة دي بتتولّد من محتوى الدرس وبتتفتح من صفحة الدرس نفسها.</p><p><a class="btn" href="/grades/">اختار الصف</a></p></div></section>');
     fs.mkdirSync('games/' + tid, { recursive: true });
     fs.writeFileSync('games/' + tid + '/index.html', page({
       title: t.name + ' — ألعاب تعليمية | ' + BRAND,

@@ -335,22 +335,14 @@
     var h = '<div class="wrap gpage"><p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/games">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<div class="gthero"><span class="gtic big">' + (ICONS[t.icon] || ICONS.target) + '</span><div><h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal) + ' — ' + esc(t.stages) + '</p></div></div>';
-    var cards = [];
     grades().forEach(function (g) {
       var rows = byGrade[g.id] || [];
       if (!rows.length) return;
-      rows.forEach(function (x) {
-        var unitTitle = '';
-        var les = flatLessons(g)[x.idx];
-        g.units.forEach(function (u) { if (u.lessons.indexOf(les) >= 0) unitTitle = u.title || ''; });
-        cards.push('<a class="gtcard tap" href="#/games/' + tid + '/' + x.gid + '/' + x.idx + '" data-fam="' + esc(t.fam || '') + '">' +
-          '<span class="gtic">' + (ICONS[t.icon] || ICONS.target) + '</span>' +
-          '<b class="gtname">' + esc(x.title) + '</b>' +
-          '<span class="gtgoal">' + esc((g.short || g.label) + (unitTitle ? ' · ' + unitTitle : '')) + '</span>' +
-          '<span class="gtmeta">لعبة</span></a>');
-      });
+      h += '<section class="gfam"><div class="gfam-head"><h2>' + esc(g.label || g.short) + '</h2><span>' + ar(rows.length) + ' درس</span></div><div class="glist">' +
+        rows.map(function (x) {
+          return '<a class="grow tap" href="#/games/' + tid + '/' + x.gid + '/' + x.idx + '"><b>' + esc(x.title) + '</b><span>' + esc(x.type || '') + '</span><i>›</i></a>';
+        }).join('') + '</div></section>';
     });
-    if (cards.length) h += '<section class="section"><div class="gtgrid">' + cards.join('') + '</div></section>';
     if (!anyRows) {
       h += '<section class="gfam"><div class="gfam-head"><h2>' + esc(t.name) + '</h2></div>' +
         '<div class="card"><p class="page-sub">اللعبة دي بتتولّد من محتوى الدروس، وقائمة دروسها الكاملة على صفحة النوع.</p>' +
