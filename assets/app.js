@@ -3243,14 +3243,16 @@
       desc = 'الأستاذ تميم عبدالتواب، معلم اللغة العربية: خبرة في تدريس اللغة العربية للطلاب المصريين وغير المصريين، ورسالته في بناء الإنسان قبل نقل المعرفة.';
     }
     else if (parts[0] === 'games') {
-      html = '<div id="gamesHost" class="view"></div>'; nav = 'games';
+      var staticHub = document.querySelector('[data-games-static]');
+      if (staticHub && !parts[1]) { html = null; nav = 'games'; }
+      else { html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
       title = 'الألعاب — تدريب على النحو والصرف والقراءة | ' + BRAND;
       desc = 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط، عجلة الحظ، والسلم والثعبان — لكل لعبة هدف تعليمي مكتوب.';
     }
     else if ((location.pathname || '').indexOf('/games') === 0) { location.replace('#/games'); html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
     else { html = notFound(); }
 
-    if (!keepStatic) app.innerHTML = html;
+    if (!keepStatic && html) app.innerHTML = html;
     if (audioKeep.length) {
       var _bs = app.querySelectorAll('[data-la-audio]');
       for (var _j = 0; _j < _bs.length; _j++) {
@@ -3269,7 +3271,7 @@
     /* قسم فيه تمارين تفاعلية جديدة: يتفتح عشان الطالب يشوفها */
     try { if (window.__nabdOpenEx) window.__nabdOpenEx(); } catch (e) {}
 
-    if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.getElementById('gamesHost'), parts.slice(1));
+    if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.querySelector('[data-games-static]') || document.getElementById('gamesHost'), parts.slice(1));
     setActive(nav);
     wireUnits();
     wireToc();

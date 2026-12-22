@@ -671,7 +671,9 @@
   window.NABD_gamesPage = function (host, sub) {
     if (!host) return;
     if (!sub || sub.length === 0) {
-      host.innerHTML = pageHtml();
+      /* صفحة الألعاب الستاتيكية فيها الكروت مكتوبة في الـHTML وقت البناء —
+         منمسحهاش ومنحسبش حاجة، بنربط فلتر «بالباب» بس */
+      if (!host.hasAttribute('data-games-static')) host.innerHTML = pageHtml();
       var famSel = 'all', typeSel = 'all';
       function applyFilter() {
         host.querySelectorAll('[data-fam-block]').forEach(function (sec) {

@@ -959,13 +959,47 @@ Object.keys(GTYPES).forEach((tid) => {
   gamePages.forEach((x) => { if (!GTYPES[x.tid] && !EXTRA[x.tid]) EXTRA[x.tid] = { name: x.tname, goal: '' }; });
   const ALLTYPES = Object.assign({}, EXTRA, GTYPES);
 
-  /* /games/ */
-  const typeRows = Object.keys(ALLTYPES).map((tid) => {
-    const t = ALLTYPES[tid];
-    const n = gamePages.filter((x) => x.tid === tid).length;
-    if (!n) return '';
-    return '<li><a href="/games/' + tid + '/">' + esc(t.name) + '</a> <small>(' + arCount(n, 'game') + ')</small>' + (t.goal ? ' — ' + esc(t.goal) : '') + '</li>';
+  /* /games/ — الكروت بتتكتب في الـHTML وقت البناء: مفيش أي عدّ أو حالة بالجافاسكريبت */
+  const GFAMILIES = (gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.families) || [];
+  const GTYPESARR = (gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.types) || [];
+  const GICONS2 = (gctx.window.NABD_GAMES && gctx.window.NABD_GAMES.icons) || {};
+  const GCOUNTMAP = (global.__GCOUNT && global.__GCOUNT.total) || {};
+  const stageOf = (tid) => {
+    let prim = 0, prep = 0;
+    gamePages.forEach((x) => { if (x.tid !== tid) return; if (/^p[456]$/.test(x.gid)) prim++; else prep++; });
+    if (prim && prep) return 'كل الصفوف';
+    if (prep) return 'إعدادي';
+    if (prim) return 'ابتدائي';
+    const t = GTYPES[tid];
+    return (t && t.stages) || 'كل الصفوف';
+  };
+  const gnum = (n) => { const w = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩']; return String(n).split('').map((d) => w[+d]).join(''); };
+  const gCountLabel = (n) => n === 0 ? 'قريب' : (n === 1 ? 'لعبة واحدة' : gnum(n) + ' لعبة');
+  const hubChips = '<div class="gpfam"><span class="gpfam-l">بالباب:</span>' +
+    '<button type="button" class="gpchip on" data-fam="all">الكل</button>' +
+    GFAMILIES.map((f) => '<button type="button" class="gpchip" data-fam="' + f.id + '">' + esc(f.name) + '</button>').join('') + '</div>';
+  const hubSections = GFAMILIES.map((f) => {
+    const ts = GTYPESARR.filter((t) => t.fam === f.id);
+    if (!ts.length) return '';
+    const cards = ts.map((t) => {
+      const n = GCOUNTMAP[t.id] || 0;
+      const soon = n === 0;
+      return '<' + (soon ? 'div' : 'a') + ' class="gtcard' + (soon ? ' soon' : ' tap') + '"' +
+        (soon ? '' : ' href="/games/' + t.id + '/" data-nospa="1"') +
+        ' data-type="' + t.id + '" data-fam="' + f.id + '">' +
+        '<span class="gtic">' + (GICONS2[t.icon] || GICONS2.target || '') + '</span>' +
+        '<b class="gtname">' + esc(t.name) + '</b>' +
+        '<span class="gtgoal">' + esc(t.goal) + '</span>' +
+        '<span class="gtmeta">' + esc(stageOf(t.id)) + ' · ' + gCountLabel(n) + '</span>' +
+        '</' + (soon ? 'div' : 'a') + '>';
+    }).join('');
+    return '<section class="gfam" data-fam-block="' + f.id + '"><div class="gfam-head"><h2>' + esc(f.name) + '</h2><span>' + esc(f.hint) + '</span></div><div class="gtgrid">' + cards + '</div></section>';
   }).join('');
+  const hubStatic = '<div class="wrap gpage" data-games-static>' +
+    '<p class="crumbs"><a href="/">الرئيسية</a> / الألعاب</p>' +
+    '<h1 class="page-title">الألعاب</h1>' +
+    '<p class="page-sub">ألعاب على محتوى الدروس نفسها — كل لعبة ليها هدف تعليمي مكتوب تحتها. اختار الباب اللي عايز تتدرّب عليه.</p>' +
+    hubChips + hubSections + '</div>';
 
   /* فهرس لكل نوع إضافي */
   Object.keys(EXTRA).forEach((tid) => {
@@ -989,10 +1023,7 @@ Object.keys(GTYPES).forEach((tid) => {
     title: 'الألعاب التعليمية | ' + BRAND,
     desc: 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.',
     urlPath: '/games/', noindex: true,
-    body: '<p class="crumbs"><a href="/">الرئيسية</a> / الألعاب</p>' +
-      '<h1 class="page-title">الألعاب التعليمية</h1>' +
-      '<p class="page-sub">ألعاب على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط.</p>' +
-      '<section class="section"><div class="section-head"><h2>أنواع الألعاب</h2></div><div class="card"><ul>' + typeRows + '</ul></div></section>',
+    body: hubStatic,
     jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'الألعاب التعليمية', inLanguage: 'ar', url: SITE + '/games/' }
     });
   fs.writeFileSync('games/index.html', gamesIndexHtml.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>'));
