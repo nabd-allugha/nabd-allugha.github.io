@@ -267,12 +267,20 @@
     try { return localStorage.getItem('nabd:student') || ''; } catch (e) { return ''; }
   }
 
-  /* اسم الشهادة: زي ما الطالب كتبه بالظبط، ولو أكتر من تلات كلمات يتقصّ لأول تلاتة */
+  /* اسم الشهادة: زي ما الطالب كتبه بالظبط، ولو أكتر من تلات كلمات يتقصّ لأول تلاتة.
+     الأسماء المركّبة بتتحسب كلمة واحدة: عبدالله · عبد الرحمن · أبو بكر · أم كلثوم.
+     «بن» و«ابن» كلمة مستقلة. */
   function certName() {
     var n = studentName().replace(/\s+/g, ' ').trim();
     if (!n) return 'الطالب';
     var w = n.split(' ');
-    return w.length > 3 ? w.slice(0, 3).join(' ') : n;
+    var comp = { 'عبد': 1, 'أبو': 1, 'ابو': 1, 'أَم': 1, 'أم': 1, 'ام': 1 };
+    var units = [], i = 0;
+    while (i < w.length) {
+      if (comp[w[i]] && i + 1 < w.length) { units.push(w[i] + ' ' + w[i + 1]); i += 2; }
+      else { units.push(w[i]); i += 1; }
+    }
+    return units.length > 3 ? units.slice(0, 3).join(' ') : units.join(' ');
   }
 
   function nameBlock() {
