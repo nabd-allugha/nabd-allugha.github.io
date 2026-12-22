@@ -297,7 +297,7 @@
     var cnt = nGames;
     var soon = cnt === 0;
     return '<' + (soon ? 'div' : 'a') + ' class="gtcard' + (soon ? ' soon' : ' tap') + '"' +
-      (soon ? '' : ' href="/games/' + t.id + '/"') +
+      (soon ? '' : ' href="/games/' + t.id + '/" data-nospa="1"') +
       ' data-type="' + t.id + '"' + (withFam ? ' data-fam="' + t.fam + '"' : '') + '>' +
       '<span class="gtic">' + (ICONS[t.icon] || ICONS.target) + '</span>' +
       '<b class="gtname">' + esc(t.name) + '</b>' +

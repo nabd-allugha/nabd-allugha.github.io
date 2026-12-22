@@ -3382,6 +3382,8 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    /* لينكات المفروض تفتح صفحة ستاتيكية كاملة (صفحات أنواع الألعاب) — من غير تدخّل الراوتر */
+    if (a.hasAttribute('data-nospa')) return;
     var href = a.getAttribute('href') || '';
     if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;
     var url;
