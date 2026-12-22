@@ -324,6 +324,7 @@
 
   function rich(t, noBreak) {
     var h = esc(t);
+    h = h.replace(/\[([^\]]{1,80})\]\((https?:\/\/[^)\s]{1,300})\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     function mk(cls) { return function (m, x) { return '<span class="' + cls + (x.length <= 24 ? ' hl-nw' : '') + '">' + x + '</span>'; }; }
     h = h.replace(/\*\*([^*]+)\*\*/g, mk('hl-k'));
     h = h.replace(/__([^_]+)__/g, mk('hl-e'));

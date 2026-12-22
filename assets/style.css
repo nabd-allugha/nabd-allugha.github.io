@@ -998,3 +998,4 @@ body.search-open{overflow:hidden}
 .bfree-acts .btn{flex:0 0 auto;width:auto;white-space:nowrap;min-width:0}
 
 .jm-tag{color:var(--navy);font-weight:700;font-size:.86em;letter-spacing:.2px;white-space:nowrap}
+.lsec a,.sec a,main p a{overflow-wrap:anywhere;word-break:break-word}
