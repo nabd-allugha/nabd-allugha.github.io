@@ -427,8 +427,13 @@ for (const g of D.grades) {
     const _hasNahw = !!_nh || (c.sections || []).some((x) => /نحو/.test(String(x.h || '')));
     if (_ex || _sm || _hasNahw) {
       body += '<section class="section"><div class="card lsec">' +
-        '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">الشرح الكامل للدرس</span></div>' +
-        audioPlayer('l:' + g.id + ':' + i, _ex) +
+        (_ex
+
+          ? '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">الشرح الكامل للدرس</span></div>' +
+
+            audioPlayer('l:' + g.id + ':' + i, _ex)
+
+          : '') +
         (_sm
           ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">الملخص في دقيقة</span></div>' +
             audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
