@@ -297,7 +297,7 @@
     var cnt = nGames;
     var soon = cnt === 0;
     return '<' + (soon ? 'div' : 'a') + ' class="gtcard' + (soon ? ' soon' : ' tap') + '"' +
-      (soon ? '' : ' href="#/games/' + t.id + '"') +
+      (soon ? '' : ' href="/games/' + t.id + '/"') +
       ' data-type="' + t.id + '"' + (withFam ? ' data-fam="' + t.fam + '"' : '') + '>' +
       '<span class="gtic">' + (ICONS[t.icon] || ICONS.target) + '</span>' +
       '<b class="gtname">' + esc(t.name) + '</b>' +
@@ -330,6 +330,7 @@
     if (!t) return '<div class="wrap"><p class="page-sub">اللعبة مش موجودة. <a href="#/games">ارجع للألعاب</a>.</p></div>';
     var byGrade = {};
     ins.forEach(function (x) { (byGrade[x.gid] = byGrade[x.gid] || []).push(x); });
+    var anyRows = ins.length > 0;
     var h = '<div class="wrap gpage"><p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/games">الألعاب</a> / ' + esc(t.name) + '</p>' +
       '<div class="gthero"><span class="gtic big">' + (ICONS[t.icon] || ICONS.target) + '</span><div><h1 class="page-title">' + esc(t.name) + '</h1>' +
       '<p class="page-sub">' + esc(t.goal) + ' — ' + esc(t.stages) + '</p></div></div>';
@@ -341,6 +342,11 @@
           return '<a class="grow tap" href="#/games/' + tid + '/' + x.gid + '/' + x.idx + '"><b>' + esc(x.title) + '</b><span>' + esc(x.type || '') + '</span><i>›</i></a>';
         }).join('') + '</div></section>';
     });
+    if (!anyRows) {
+      h += '<section class="gfam"><div class="gfam-head"><h2>' + esc(t.name) + '</h2></div>' +
+        '<div class="card"><p class="page-sub">اللعبة دي بتتولّد من محتوى الدروس، وقائمة دروسها الكاملة على صفحة النوع.</p>' +
+        '<p><a class="btn" href="/games/' + tid + '/">افتح صفحة «' + esc(t.name) + '»</a></p></div></section>';
+    }
     h += '</div>';
     return h;
   }
@@ -348,7 +354,7 @@
   /* ---------- تشغيل اللعبة ---------- */
   function runHtml(tid, gid, idx) {
     var t = typeById(tid);
-    return '<div class="wrap gpage"><p class="crumbs"><a href="#/games">الألعاب</a> / <a href="#/games/' + tid + '">' + esc(t ? t.name : '') + '</a></p>' +
+    return '<div class="wrap gpage"><p class="crumbs"><a href="#/games">الألعاب</a> / <a href="/games/' + tid + '/">' + esc(t ? t.name : '') + '</a></p>' +
       '<div class="card game gplay" data-gplay data-tid="' + tid + '" data-gid="' + gid + '" data-idx="' + idx + '"></div></div>';
   }
   /* بناء أسئلة اللعبة — نفس المنطق اللي بيشغّل اللعبة، ومتاح للبناء الستاتيك كمان */
@@ -426,7 +432,7 @@
           if (S) S.timeUp();
           if (tEl) tEl.textContent = 'خلص الوقت';
           stage.innerHTML = '<div class="gdone"><b>خلص الوقت! مجموعك ' + ar(score) + ' من ' + ar(Q.length) + '</b>' +
-            '<a class="btn btn-sm" href="#/games/' + tid + '">العاب تانية من نفس النوع</a></div>';
+            '<a class="btn btn-sm" href="/games/' + tid + '/">العاب تانية من نفس النوع</a></div>';
         }
       }, 1000);
     }
@@ -435,7 +441,7 @@
     function finishLine() {
       stopTimer();
       stage.innerHTML = '<div class="gdone"><b>خلصت! مجموعك ' + ar(score) + ' من ' + ar(Q.length) + '</b>' +
-        '<a class="btn btn-sm" href="#/games/' + tid + '">العاب تانية من نفس النوع</a></div>';
+        '<a class="btn btn-sm" href="/games/' + tid + '/">العاب تانية من نفس النوع</a></div>';
     }
 
     /* اختيار من متعدد */
