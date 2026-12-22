@@ -418,10 +418,11 @@ for (const g of D.grades) {
       body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +
         c.goals.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></div></section>';
     }
+    const _am = (D.audioMap || {})[g.id + ':' + i] || {};
     const _secA = (c.sections || []).filter((x) => x.audio && !/-summary\.mp3$/.test(String(x.audio)))[0];
-    const _ex = c.audio || (_secA && _secA.audio);
-    const _sm = c.audioSummary || ((c.sections || []).filter((x) => /-summary\.mp3$/.test(String(x.audio || '')))[0] || {}).audio;
-    const _nh = c.audioNahw || ((c.sections || []).filter((x) => /-nahw/.test(String(x.audio || '')))[0] || {}).audio;
+    const _ex = _am.sharh || c.audio || (_secA && _secA.audio);
+    const _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter((x) => /-summary\.mp3$/.test(String(x.audio || '')))[0] || {}).audio;
+    const _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter((x) => /-nahw/.test(String(x.audio || '')))[0] || {}).audio;
     const _hasNahw = !!_nh || (c.sections || []).some((x) => /نحو/.test(String(x.h || '')));
     if (_ex || _sm || _hasNahw) {
       body += '<section class="section"><div class="card lsec">' +

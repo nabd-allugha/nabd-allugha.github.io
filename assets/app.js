@@ -1214,10 +1214,11 @@
         '<span>شرح هذا الدرس قيد الإعداد. تابع قناة التليجرام حتى ينزل، أو اسأل الأستاذ عنه على واتساب.</span></div>';
     } else {
       var secs = [];
+      var _am = ((window.NABD && window.NABD.audioMap) || {})[g.id + ':' + i] || {};
       var _secA = (c.sections || []).filter(function (x) { return x.audio && !/-summary\.mp3$/.test(String(x.audio)); })[0];
-      var _ex = c.audio || (_secA && _secA.audio);
-      var _sm = c.audioSummary || ((c.sections || []).filter(function (x) { return /-summary\.mp3$/.test(String(x.audio || '')); })[0] || {}).audio;
-      var _nh = c.audioNahw || ((c.sections || []).filter(function (x) { return /-nahw/.test(String(x.audio || '')); })[0] || {}).audio;
+      var _ex = _am.sharh || c.audio || (_secA && _secA.audio);
+      var _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter(function (x) { return /-summary\.mp3$/.test(String(x.audio || '')); })[0] || {}).audio;
+      var _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter(function (x) { return /-nahw/.test(String(x.audio || '')); })[0] || {}).audio;
       var _hasNahw = !!_nh || (c.sections || []).some(function (x) { return /نحو/.test(String(x.h || '')); });
       if (_ex || _sm || _hasNahw) {
         secs.push({ id: 'audio', h: 'الاستماع إلى النصّ', open: true,
