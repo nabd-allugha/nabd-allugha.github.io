@@ -1401,6 +1401,13 @@
     return 'NB-' + new Date().getFullYear() + '-' + ('000000' + h).slice(-6);
   }
 
+  /* تصميم شهادة الدرس: ثابت لكل درس على طول — (رقم الصف × ١٢ + رقم الدرس) mod ٩ */
+  function lessonDesignKey(gid, idx) {
+    var gi = 0, gs = (D.grades || []);
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === gid) { gi = i; break; }
+    return 'L' + ((((gi * 12) + (idx || 0)) % 9) + 1);
+  }
+
   function quizItems(gid, i) {
     /* سادسة: صفحة الاختبار /p6/tests/<i> بتقرا البنك الكامل p6:test:<i> */
     if (gid === 'p6') {
@@ -1918,16 +1925,23 @@
         }, isU ? 'شهادة-إتمام-وحدة' : 'شهادة-إتمام-المنهج');
       } else {
         var all = flatLessons(g), cur = all[cfg.index];
+        var lk = lessonDesignKey(g.id, cfg.index);
         showCert({
           title: 'شهادة تقدير',
           subtitle: pct >= 80 ? 'بدرجة تفوق' : 'إتمام التدريب',
           name: getName(),
+          lesson: cur ? cur.l.title : '',
+          unit: cur ? cur.unit.title : '',
+          grant: 'تمنح هذه الشهادة إلى',
+          sentence: 'لإتمامه اختبار درس «' + (cur ? cur.l.title : '') + '» بنجاح',
+          gradeLine: (g.label || '') + ' — اللغة العربية: ' + (D.meta.term || ''),
           line1: 'لأدائه تدريب درس «' + (cur ? cur.l.title : '') + '»',
           line2: (g.label || '') + ' — ' + (cur ? cur.unit.title : '') + ' — اللغة العربية، ' + (D.meta.term || ''),
           score: ar(right) + ' من ' + ar(items.length) + ' (' + ar(pct) + '٪)',
+          pct: pct,
           date: window.NABD_CERT.today(),
           dateMs: Date.now(),
-          design: pct >= 80 ? 'teacher' : 'classic',
+          design: (window.NABD_CERT && window.NABD_CERT.designs[lk]) ? lk : (pct >= 80 ? 'teacher' : 'classic'),
           theme: window.NABD_CERT.theme(g.id)
         }, 'شهادة');
       }
@@ -2700,6 +2714,11 @@
       testName: c.testName || '',
       certNo: c.certNo || '',
       pct: c.pct || 0,
+      lesson: c.lesson || '',
+      unit: c.unit || '',
+      grant: 'تمنح هذه الشهادة إلى',
+      sentence: c.lesson ? ('لإتمامه اختبار درس «' + c.lesson + '» بنجاح') : '',
+      gradeLine: c.gradeLabel ? (c.gradeLabel + ' — اللغة العربية: ' + (D.meta.term || '')) : '',
       line1: what,
       line2: (c.gradeLabel || '') + (what ? ' — ' + what : '') + ' — اللغة العربية',
       score: c.score || '',

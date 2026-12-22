@@ -23,7 +23,9 @@ window.NABD_CERT = (function () {
     return Promise.all([
       document.fonts.load('700 40px NabdKufi'),
       document.fonts.load('400 30px NabdNaskh'),
-      document.fonts.load('700 30px NabdNaskh')
+      document.fonts.load('700 30px NabdNaskh'),
+      document.fonts.load('400 30px Cairo'),
+      document.fonts.load('700 30px Cairo')
     ]).catch(function () {});
   }
 
@@ -421,12 +423,70 @@ window.NABD_CERT = (function () {
     return s;
   }
 
+  /* ---------- محرّك الخانات العام: أي تصميم = صورة أساسية + قائمة خانات ---------- */
+  /* الخانة: {key,x,y,size,max,align,color,weight,family,prefix,bare} — كل النسب من العرض/الارتفاع */
+  var FIELD_ORDER = ['title', 'lesson', 'unit', 'grant', 'name', 'sentence', 'grade', 'score', 'date', 'num'];
+
+  function fieldText(f, data) {
+    if (f.text != null) return String(f.text);
+    switch (f.key) {
+      case 'title': return String(data.title || '');
+      case 'name': return String(data.name || '');
+      case 'lesson': return String(data.lesson || data.testName || '');
+      case 'unit': return String(data.unit || '');
+      case 'grant': return String(data.grant || '');
+      case 'sentence': return String(data.sentence || '');
+      case 'grade': return String(data.gradeLine || '');
+      case 'score': return data.pct != null ? ((f.bare ? '' : (f.label || 'الدرجة: ')) + num(data.pct) + '٪') : '';
+      case 'date': return (f.prefix || '') + (data.date || today());
+      case 'num': return (f.bare ? '' : (f.prefix || 'رقم الشهادة: ')) + (data.certNo || '');
+    }
+    return '';
+  }
+
+  /* تحويل التصميمات القديمة (unit1..final) لنفس شكل الخانات — نفس الترتيب والنفس بالحرف */
+  function legacyFields(D0) {
+    var out = [];
+    if (D0.name) out.push({ key: 'name', x: D0.name.x, y: D0.name.y, size: D0.name.size, max: D0.name.max,
+      color: D0.name.color || D0.ink, weight: 700, family: 'NabdKufi, Tahoma, Arial', align: 'center' });
+    if (D0.test) out.push({ key: 'lesson', x: D0.test.x, y: D0.test.y, size: D0.test.size, max: D0.test.max,
+      color: D0.test.color || D0.ink, weight: 700, family: 'NabdKufi, Tahoma, Arial', align: 'center' });
+    if (D0.score) out.push({ key: 'score', label: 'النتيجة: ', x: D0.score.x, y: D0.score.y, size: D0.score.size,
+      color: D0.score.color || D0.gold, weight: 700, family: 'NabdKufi, Tahoma, Arial', align: 'center' });
+    if (D0.date) out.push({ key: 'date', x: D0.date.x, y: D0.date.y, size: D0.date.size, max: D0.date.max,
+      prefix: D0.date.prefix, color: D0.date.color || D0.ink, weight: 700, family: 'Tahoma, Arial, sans-serif',
+      align: D0.date.align || 'center' });
+    if (D0.num) out.push({ key: 'num', x: D0.num.x, y: D0.num.y, size: D0.num.size, max: D0.num.max,
+      prefix: D0.num.prefix, bare: D0.num.bare, color: D0.num.color || D0.ink, weight: 400,
+      family: 'Tahoma, Arial, sans-serif', align: D0.num.align || 'center' });
+    return out;
+  }
+
+  /* مواصفات الريندرر: {id:{src,ink,cover,fields:{name:{x,y,size,max,align,color,weight,prefix}}}} */
+  function registerDesigns(map) {
+    if (!map) return;
+    Object.keys(map).forEach(function (k) {
+      var s = map[k];
+      if (!s || !s.src) return;
+      var fields = [];
+      var src = s.fields || {};
+      FIELD_ORDER.forEach(function (key) {
+        var f = src[key];
+        if (!f) return;
+        fields.push({ key: key, label: f.label, bare: f.bare, x: f.x, y: f.y, size: f.size, max: f.max, align: f.align || 'center',
+          color: f.color || s.ink, weight: f.weight || 700,
+          family: f.family || 'Cairo, Tahoma, Arial', prefix: f.prefix, bare: f.bare });
+      });
+      DS[k] = { src: s.src, ink: s.ink || '#14203c', gold: s.gold || '#8a6a28', cover: s.cover || null, fields: fields };
+    });
+  }
+
   function renderDesignBg(canvas, data) {
     var k = data.design;
     var D0 = DS[k];
     if (!D0) return Promise.reject(new Error('no-design'));
     return fonts().then(function () { return loadDs(k); }).then(function (img) {
-      var W = 2000, H = Math.round(W * img.height / img.width);
+      var W = D0.native ? img.width : 2000, H = Math.round(W * img.height / img.width);
       canvas.width = W; canvas.height = H;
       var ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, W, H);
@@ -453,53 +513,23 @@ window.NABD_CERT = (function () {
         });
       }
 
-      // اسم الطالب
-      var nm = String(data.name || '');
-      var ns = fitFont(ctx, nm, W * D0.name.max, Math.round(H * D0.name.size), 700, 'NabdKufi, Tahoma, Arial');
-      ctx.fillStyle = D0.name.color || D0.ink;
-      ctx.font = '700 ' + ns + 'px NabdKufi, Tahoma, Arial';
-      ctx.fillText(nm, W * D0.name.x, H * D0.name.y);
-
-      // اسم الاختبار
-      if (D0.test && data.testName) {
-        var ts = fitFont(ctx, data.testName, W * D0.test.max, Math.round(H * D0.test.size), 700, 'NabdKufi, Tahoma, Arial');
-        ctx.fillStyle = D0.test.color || D0.ink;
-        ctx.font = '700 ' + ts + 'px NabdKufi, Tahoma, Arial';
-        ctx.fillText(data.testName, W * D0.test.x, H * D0.test.y);
-      }
-
-      // الدرجة بالنسبة المئوية
-      if (D0.score && data.pct != null) {
-        ctx.fillStyle = D0.score.color || D0.gold;
-        ctx.font = '700 ' + Math.round(H * D0.score.size) + 'px NabdKufi, Tahoma, Arial';
-        ctx.fillText('النتيجة: ' + num(data.pct) + '٪', W * D0.score.x, H * D0.score.y);
-      }
-
-      // التاريخ
-      if (D0.date) {
-        var dtxt = (D0.date.prefix || '') + (data.date || today());
-        var dsz = Math.round(H * D0.date.size);
-        ctx.fillStyle = D0.date.color || D0.ink;
-        ctx.font = '700 ' + dsz + 'px Tahoma, Arial, sans-serif';
-        if (D0.date.max) dsz = fitFont(ctx, dtxt, W * D0.date.max, dsz, 700, 'Tahoma, Arial, sans-serif');
-        ctx.font = '700 ' + dsz + 'px Tahoma, Arial, sans-serif';
-        ctx.textAlign = D0.date.align || 'center';
-        ctx.fillText(dtxt, W * D0.date.x, H * D0.date.y);
+      // الخانات بالترتيب
+      var flds = D0.fields || legacyFields(D0);
+      flds.forEach(function (f) {
+        if (f.key === 'num' && !data.certNo) return;
+        var txt = fieldText(f, data);
+        if (!txt) return;
+        var fam = f.family || 'NabdKufi, Tahoma, Arial';
+        var wt = f.weight || 700;
+        var size = Math.round(H * f.size);
+        if (f.max) size = fitFont(ctx, txt, W * f.max, size, wt, fam);
+        ctx.font = wt + ' ' + size + 'px ' + fam;
+        ctx.fillStyle = f.color || D0.ink;
+        ctx.textAlign = f.align || 'center';
+        ctx.fillText(txt, W * f.x, H * f.y);
         ctx.textAlign = 'center';
-      }
+      });
 
-      // رقم الشهادة
-      if (D0.num && data.certNo) {
-        var ntxt = (D0.num.bare ? '' : (D0.num.prefix || 'رقم الشهادة: ')) + data.certNo;
-        var nsz = Math.round(H * D0.num.size);
-        ctx.fillStyle = D0.num.color || D0.ink;
-        ctx.font = '400 ' + nsz + 'px Tahoma, Arial, sans-serif';
-        if (D0.num.max) nsz = fitFont(ctx, ntxt, W * D0.num.max, nsz, 400, 'Tahoma, Arial, sans-serif');
-        ctx.font = '400 ' + nsz + 'px Tahoma, Arial, sans-serif';
-        ctx.textAlign = D0.num.align || 'center';
-        ctx.fillText(ntxt, W * D0.num.x, H * D0.num.y);
-        ctx.textAlign = 'center';
-      }
       return canvas;
     });
   }
@@ -511,6 +541,670 @@ window.NABD_CERT = (function () {
     return renderDesign(canvas, data).catch(function () { return renderClassic(canvas, data); });
   }
 
-  return { render: render, renderClassic: renderClassic, renderUnit: renderUnit, renderDesignBg: renderDesignBg, designs: DS, theme: theme, num: num, today: today };
+  /* تصميمات الدروس التسعة — مولّدة من مواصفات الريندرر (L1..L9) */
+  var LESSON_DESIGNS = {
+ "L1": {
+  "src": "/assets/cert/L1.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.5,
+    "y": 0.4062,
+    "size": 0.0301,
+    "max": 0.1913,
+    "align": "center",
+    "color": "#422c12",
+    "weight": 800
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.3391,
+    "size": 0.0266,
+    "max": 0.2496,
+    "align": "center",
+    "color": "#96743a",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6123,
+    "size": 0.0486,
+    "max": 0.5117,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.7037,
+    "size": 0.0347,
+    "max": 0.5167,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7477,
+    "size": 0.0255,
+    "max": 0.8853,
+    "align": "center",
+    "color": "#3a3630",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5,
+    "y": 0.8507,
+    "size": 0.0324,
+    "max": 0.0467,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800,
+    "bare": true
+   },
+   "date": {
+    "x": 0.2214,
+    "y": 0.8588,
+    "size": 0.0255,
+    "max": 0.323,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L2": {
+  "src": "/assets/cert/L2.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.5,
+    "y": 0.3935,
+    "size": 0.0197,
+    "max": 0.1348,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.3356,
+    "size": 0.0185,
+    "max": 0.2,
+    "align": "center",
+    "color": "#96743a",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.5903,
+    "size": 0.0532,
+    "max": 0.4795,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.6597,
+    "size": 0.0324,
+    "max": 0.486,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7002,
+    "size": 0.022,
+    "max": 0.9101,
+    "align": "center",
+    "color": "#3a3630",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5,
+    "y": 0.7731,
+    "size": 0.0301,
+    "max": 0.2182,
+    "align": "center",
+    "color": "#422c12",
+    "weight": 800,
+    "prefix": "الدرجة: "
+   },
+   "date": {
+    "x": 0.1962,
+    "y": 0.8762,
+    "size": 0.0255,
+    "max": 0.2937,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L3": {
+  "src": "/assets/cert/L3.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "unit": {
+    "x": 0.5,
+    "y": 0.4363,
+    "size": 0.0255,
+    "max": 0.2057,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6343,
+    "size": 0.0463,
+    "max": 0.3093,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.7176,
+    "size": 0.0301,
+    "max": 0.5007,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7465,
+    "size": 0.022,
+    "max": 0.8458,
+    "align": "center",
+    "color": "#3a3630",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5,
+    "y": 0.8113,
+    "size": 0.0255,
+    "max": 0.1779,
+    "align": "center",
+    "color": "#422c12",
+    "weight": 800,
+    "prefix": "الدرجة: "
+   },
+   "lesson": {
+    "x": 0.5,
+    "y": 0.381,
+    "size": 0.02,
+    "max": 0.58,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "date": {
+    "x": 0.7717,
+    "y": 0.8819,
+    "size": 0.0255,
+    "max": 0.2312,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L4": {
+  "src": "/assets/cert/L4.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "unit": {
+    "x": 0.638,
+    "y": 0.3333,
+    "size": 0.0255,
+    "max": 0.2057,
+    "align": "center",
+    "color": "#40280a",
+    "weight": 800
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6042,
+    "size": 0.0394,
+    "max": 0.4323,
+    "align": "center",
+    "color": "#18222e",
+    "weight": 800
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.6921,
+    "size": 0.0301,
+    "max": 0.4089,
+    "align": "center",
+    "color": "#18222e",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7303,
+    "size": 0.022,
+    "max": 0.7118,
+    "align": "center",
+    "color": "#3e3a34",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5026,
+    "y": 0.8414,
+    "size": 0.0301,
+    "max": 0.0499,
+    "align": "center",
+    "color": "#462c0c",
+    "weight": 800,
+    "bare": true
+   },
+   "lesson": {
+    "x": 0.5,
+    "y": 0.44,
+    "size": 0.021,
+    "max": 0.62,
+    "align": "center",
+    "color": "#161514",
+    "weight": 800
+   },
+   "date": {
+    "x": 0.2782,
+    "y": 0.8738,
+    "size": 0.0255,
+    "max": 0.2776,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L5": {
+  "src": "/assets/cert/L5.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.5,
+    "y": 0.4282,
+    "size": 0.0255,
+    "max": 0.1424,
+    "align": "center",
+    "color": "#36260e",
+    "weight": 800
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.3449,
+    "size": 0.022,
+    "max": 0.1615,
+    "align": "center",
+    "color": "#84683a",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6204,
+    "size": 0.0382,
+    "max": 0.3529,
+    "align": "center",
+    "color": "#1c3032",
+    "weight": 800
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.6794,
+    "size": 0.0231,
+    "max": 0.3262,
+    "align": "center",
+    "color": "#2c2922",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.713,
+    "size": 0.0208,
+    "max": 0.3776,
+    "align": "center",
+    "color": "#3e3a34",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5009,
+    "y": 0.8252,
+    "size": 0.0301,
+    "max": 0.0421,
+    "align": "center",
+    "color": "#4a320e",
+    "weight": 800,
+    "bare": true
+   },
+   "date": {
+    "x": 0.3073,
+    "y": 0.8495,
+    "size": 0.0255,
+    "max": 0.2601,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L6": {
+  "src": "/assets/cert/L6.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.5,
+    "y": 0.4132,
+    "size": 0.0208,
+    "max": 0.1076,
+    "align": "center",
+    "color": "#463010",
+    "weight": 600
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.4907,
+    "size": 0.0208,
+    "max": 0.262,
+    "align": "center",
+    "color": "#96743a",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6308,
+    "size": 0.0394,
+    "max": 0.3432,
+    "align": "center",
+    "color": "#182c26",
+    "weight": 600
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.7176,
+    "size": 0.0266,
+    "max": 0.4671,
+    "align": "center",
+    "color": "#282824",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7454,
+    "size": 0.0197,
+    "max": 0.7352,
+    "align": "center",
+    "color": "#464642",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5078,
+    "y": 0.8519,
+    "size": 0.0301,
+    "max": 0.0391,
+    "align": "center",
+    "color": "#462c0c",
+    "weight": 600,
+    "bare": true
+   },
+   "date": {
+    "x": 0.2491,
+    "y": 0.853,
+    "size": 0.0255,
+    "max": 0.1684,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L7": {
+  "src": "/assets/cert/L7.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.5,
+    "y": 0.3819,
+    "size": 0.022,
+    "max": 0.1876,
+    "align": "center",
+    "color": "#5c401a",
+    "weight": 600
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.4514,
+    "size": 0.0208,
+    "max": 0.2455,
+    "align": "center",
+    "color": "#96743a",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6134,
+    "size": 0.0394,
+    "max": 0.3634,
+    "align": "center",
+    "color": "#3e2812",
+    "weight": 600
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.6817,
+    "size": 0.0231,
+    "max": 0.3799,
+    "align": "center",
+    "color": "#3c3228",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7234,
+    "size": 0.0185,
+    "max": 0.4029,
+    "align": "center",
+    "color": "#50463a",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.5061,
+    "y": 0.8565,
+    "size": 0.0301,
+    "max": 0.0513,
+    "align": "center",
+    "color": "#50320e",
+    "weight": 600,
+    "bare": true
+   },
+   "date": {
+    "x": 0.2426,
+    "y": 0.853,
+    "size": 0.0255,
+    "max": 0.2551,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L8": {
+  "src": "/assets/cert/L8.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.4991,
+    "y": 0.3623,
+    "size": 0.0243,
+    "max": 0.1259,
+    "align": "center",
+    "color": "#785a28",
+    "weight": 600
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.4259,
+    "size": 0.0208,
+    "max": 0.3074,
+    "align": "center",
+    "color": "#1e5a50",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6076,
+    "size": 0.0394,
+    "max": 0.2118,
+    "align": "center",
+    "color": "#10423c",
+    "weight": 600
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.6829,
+    "size": 0.0255,
+    "max": 0.4662,
+    "align": "center",
+    "color": "#283230",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7199,
+    "size": 0.022,
+    "max": 0.8068,
+    "align": "center",
+    "color": "#46504c",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.4991,
+    "y": 0.8275,
+    "size": 0.0301,
+    "max": 0.0391,
+    "align": "center",
+    "color": "#5a3c14",
+    "weight": 600,
+    "bare": true
+   },
+   "date": {
+    "x": 0.224,
+    "y": 0.8819,
+    "size": 0.0255,
+    "max": 0.2601,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ },
+ "L9": {
+  "src": "/assets/cert/L9.webp",
+  "ink": "#161514",
+  "gold": "#96743a",
+  "native": true,
+  "fields": {
+   "lesson": {
+    "x": 0.4948,
+    "y": 0.3877,
+    "size": 0.0301,
+    "max": 0.1752,
+    "align": "center",
+    "color": "#5c401a",
+    "weight": 600
+   },
+   "unit": {
+    "x": 0.5,
+    "y": 0.4664,
+    "size": 0.0208,
+    "max": 0.3033,
+    "align": "center",
+    "color": "#96743a",
+    "weight": 600
+   },
+   "name": {
+    "x": 0.5,
+    "y": 0.6076,
+    "size": 0.0394,
+    "max": 0.2836,
+    "align": "center",
+    "color": "#501a24",
+    "weight": 600
+   },
+   "sentence": {
+    "x": 0.5,
+    "y": 0.6771,
+    "size": 0.0255,
+    "max": 0.4011,
+    "align": "center",
+    "color": "#3c322c",
+    "weight": 600
+   },
+   "grade": {
+    "x": 0.5,
+    "y": 0.7118,
+    "size": 0.0185,
+    "max": 0.7843,
+    "align": "center",
+    "color": "#5a4e44",
+    "weight": 600
+   },
+   "score": {
+    "x": 0.4991,
+    "y": 0.7905,
+    "size": 0.0278,
+    "max": 0.1939,
+    "align": "center",
+    "color": "#f8eed6",
+    "weight": 600,
+    "prefix": "الدرجة: "
+   },
+   "date": {
+    "x": 0.2222,
+    "y": 0.8738,
+    "size": 0.0255,
+    "max": 0.2165,
+    "align": "center",
+    "color": "#161514",
+    "weight": 600,
+    "prefix": "التاريخ: "
+   }
+  }
+ }
+};
+
+  registerDesigns(LESSON_DESIGNS);
+
+  return { render: render, renderClassic: renderClassic, renderUnit: renderUnit, renderDesignBg: renderDesignBg,
+    registerDesigns: registerDesigns, designs: DS, theme: theme, num: num, today: today };
 
 })();
