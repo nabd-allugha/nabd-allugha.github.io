@@ -1000,7 +1000,7 @@ body.search-open{overflow:hidden}
 
 .jm-tag{color:var(--navy);font-weight:700;font-size:.86em;letter-spacing:.2px;white-space:nowrap}
 .lsec a,.sec a,main p a{overflow-wrap:anywhere;word-break:break-word}
-.foot-credit{font-size:11.5px;line-height:1.95;color:rgba(223,227,239,.62);text-align:right;margin:14px auto 4px;max-width:100%;padding:0 8px;overflow-wrap:anywhere;border-top:1px solid rgba(255,255,255,.10);padding-top:10px}
+.foot-credit{font-size:11.5px;line-height:1.95;color:rgba(223,227,239,.62);text-align:center;margin:14px auto 4px;max-width:100%;padding:0 8px;overflow-wrap:anywhere;border-top:1px solid rgba(255,255,255,.10);padding-top:10px}
 .site-foot .foot-credit,.foot .foot-credit{margin-left:auto;margin-right:auto}
 .certcard{display:flex;align-items:center;gap:12px;max-width:520px;margin:18px auto 6px;padding:14px 16px;border:1px solid rgba(201,162,39,.45);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e1);text-decoration:none;color:var(--navy);box-shadow:0 6px 18px -14px rgba(0,0,0,.45)}
 .certcard .cc-medal{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--navy);border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.16)}
@@ -1045,6 +1045,5 @@ body.search-open{overflow:hidden}
 
 
 .foot-credit b{color:var(--gold-2);font-weight:700}
-.foot-credit .fl{display:block;text-align:right;line-height:1.85;white-space:nowrap;font-size:10.5px}
+.foot-credit .fl{display:block;text-align:center;line-height:1.85;font-size:12px}
 .foot-credit .fl+.fl{margin-top:3px}
-@media(max-width:360px){.foot-credit .fl{font-size:9.5px}}
