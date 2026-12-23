@@ -963,15 +963,38 @@
       var built = [];
       stage.innerHTML = '<p class="ghintline">كوّن الكلمة — معناها: ' + esc(pairs[k][1]) + '</p>' +
         '<div class="gcard gbuilt" data-built></div>' +
+        '<div class="gacts"><button type="button" class="gclear" data-clear hidden>امسح</button></div>' +
         '<div class="gletters">' + order.map(function (n) {
           return '<button type="button" class="gletter" data-n="' + n + '">' + esc(letters[n]) + '</button>';
         }).join('') + '</div>';
       var builtEl = stage.querySelector('[data-built]');
+      var clearEl = stage.querySelector('[data-clear]');
       function refresh() {
-        builtEl.textContent = built.map(function (n) { return letters[n]; }).join('');
+        /* كل حرف في الإجابة زرار: الدوس عليه يرجّعه لخانته في البنك */
+        builtEl.innerHTML = built.map(function (n, bi2) {
+          return '<button type="button" class="gchip" data-p="' + bi2 + '">' + esc(letters[n]) + '</button>';
+        }).join('');
         builtEl.classList.toggle('gfull', built.length === letters.length);
+        if (clearEl) clearEl.hidden = !built.length;
+        var chips = builtEl.querySelectorAll('.gchip');
+        for (var ci = 0; ci < chips.length; ci++) chips[ci].addEventListener('click', function () {
+          if (busy) return;
+          var idx = parseInt(this.getAttribute('data-p'), 10);
+          if (isNaN(idx) || idx < 0 || idx >= built.length) return;
+          var n = built.splice(idx, 1)[0];
+          var bb = stage.querySelector('.gletter[data-n="' + n + '"]');
+          if (bb) { bb.disabled = false; bb.classList.remove('gused'); }
+          refresh();
+        });
       }
       refresh();
+      if (clearEl) clearEl.addEventListener('click', function () {
+        if (busy) return;
+        built = [];
+        var gs0 = stage.querySelectorAll('.gletter');
+        for (var gi = 0; gi < gs0.length; gi++) { gs0[gi].disabled = false; gs0[gi].classList.remove('gused'); }
+        refresh();
+      });
       var bs = stage.querySelectorAll('.gletter');
       for (var i = 0; i < bs.length; i++) bs[i].addEventListener('click', function () {
         if (busy || this.disabled) return;

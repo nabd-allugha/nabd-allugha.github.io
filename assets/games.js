@@ -538,32 +538,52 @@
     }
 
 
-    /* كوّن الكلمة: رتّب الحروف */
+    /* كوّن الكلمة: رتّب الحروف — والدوس على حرف في الإجابة يرجّعه لخانته */
     function drawSpell() {
       var q = Q[i], word = bare(q.a).replace(/\s+/g, '');
       var letters = shuffle(word.split(''));
-      var picked = [];
+      var used = letters.map(function () { return false; });
+      var picked = [];   /* فهارس الحروف المختارة من البنك، بالترتيب */
+      var lock = false, fbMsg = null;
       function paint() {
         stage.innerHTML = '<p class="gq2">كوّن الكلمة اللي معناها: ' + esc(q.q) + '</p>' +
-          '<div class="gspell" data-built>' + (picked.length ? picked.map(function (c) { return '<span class="gsp-l">' + esc(c) + '</span>'; }).join('') : '<span class="gsp-hint">دوس على الحروف بالترتيب</span>') + '</div>' +
-          '<div class="gsp-letters">' + letters.map(function (c, k) { return '<button type="button" class="gsp-b" data-l="' + k + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+          '<div class="gspell" data-built>' + (picked.length ? picked.map(function (k, n) { return '<button type="button" class="gsp-l" data-p="' + n + '">' + esc(letters[k]) + '</button>'; }).join('') : '<span class="gsp-hint">دوس على الحروف بالترتيب</span>') + '</div>' +
+          '<div class="gsp-letters">' + letters.map(function (c, k) { return '<button type="button" class="gsp-b" data-l="' + k + '"' + (used[k] ? ' disabled' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>' +
+          (picked.length ? '<div class="gsp-acts"><button type="button" class="gsp-clear">امسح</button></div>' : '') +
           '<div class="gfb" data-fb></div>';
         stage.querySelectorAll('.gsp-b').forEach(function (b) {
           b.onclick = function () {
+            if (lock) return;
             var k = +b.getAttribute('data-l');
-            if (letters[k] === null) return;
-            picked.push(letters[k]); letters[k] = null; paint();
+            if (used[k]) return;
+            used[k] = true; picked.push(k); paint();
             if (picked.length === word.length) check();
           };
         });
+        stage.querySelectorAll('.gsp-l').forEach(function (b) {
+          b.onclick = function () {
+            if (lock) return;
+            var n = +b.getAttribute('data-p');
+            if (!(n >= 0 && n < picked.length)) return;
+            var k = picked.splice(n, 1)[0];
+            used[k] = false; paint();
+          };
+        });
+        var clr = stage.querySelector('.gsp-clear');
+        if (clr) clr.onclick = function () {
+          if (lock) return;
+          picked = []; used = letters.map(function () { return false; }); paint();
+        };
         var fb = stage.querySelector('[data-fb]');
-        if (fb && fb.dataset.msg) fb.textContent = fb.dataset.msg;
+        if (fb && fbMsg) { fb.className = 'gfb ' + (fbMsg.ok ? 'ok' : 'bad'); fb.textContent = fbMsg.t; }
       }
       function check() {
-        var ok = picked.join('') === word;
+        lock = true;
+        var ok = picked.map(function (k) { return letters[k]; }).join('') === word;
+        fbMsg = { ok: ok, t: (ok ? 'صح ✔ ' : 'مش دي ✘ ') + q.a };
         var fb = stage.querySelector('[data-fb]');
         fb.className = 'gfb ' + (ok ? 'ok' : 'bad');
-        fb.textContent = (ok ? 'صح ✔ ' : 'مش دي ✘ ') + q.a;
+        fb.textContent = fbMsg.t;
         if (ok) setScore(score + 1);
         setTimeout(function () { if (next()) { picked = []; letters = shuffle(word.split('')); drawSpell(); } else finishLine(); }, ok ? 1000 : 1700);
       }
