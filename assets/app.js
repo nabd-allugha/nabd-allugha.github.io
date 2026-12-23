@@ -2138,6 +2138,14 @@
     cards += '<a class="card rcard rlink" href="#/grade/' + g.id + '/review/all"><h3 class="cardh">مراجعة المنهج كله</h3>' +
       '<p class="cardsub">مراجعة نهائية على وحدات الترم الأول كلها: خلاصة القواعد والإملاء والتعبير والنصوص، ثم تدريبات وأسئلة امتحانية.</p>' +
       (reviewEntry(g.id, 'all') ? '<span class="soon ready">مفتوحة</span>' : '<span class="soon">قريب</span>') + '</a>';
+    (function () {
+      var R = window.NABD_REVIEWS || {}, ex = R[g.id] || {};
+      Object.keys(ex).forEach(function (k) {
+        if (/^u\d+$/.test(k) || k === 'final' || !ex[k]) return;
+        cards += '<a class="card rcard rlink" href="#/grade/' + g.id + '/review/' + k + '"><h3 class="cardh">' + esc(ex[k].title || 'مراجعة') + '</h3>' +
+          '<p class="cardsub">' + esc(ex[k].desc || 'صفحة مراجعة إضافية على المنهج.') + '</p><span class="soon ready">مفتوحة</span></a>';
+      });
+    })();
     return '<section class="section"><div class="section-head"><h2>المراجعة</h2><span class="hint">مراجعة عامة لكل وحدة، ومراجعة على المنهج كله</span></div>' +
             cards + '</section>';
   }
@@ -2242,8 +2250,9 @@
   function reviewEntry(gid, sub) {
     var R = window.NABD_REVIEWS || {};
     var g = R[gid] || {};
-    var key = (sub === 'all') ? 'final' : ('u' + (parseInt(sub, 10) + 1));
-    return g[key] || null;
+    if (sub === 'all') return g.final || null;
+    if (/^\d+$/.test(String(sub))) return g['u' + (parseInt(sub, 10) + 1)] || null;
+    return g[sub] || null;
   }
 
   function reviewOne(g, sub) {
@@ -2263,11 +2272,40 @@
         e.vocab.map(function (r) { return '<div class="vrow"><span class="vw">' + esc(r[0]) + '</span><span class="vm">' + rich(r[1]) + '</span></div>'; }).join('') +
         '</div></div></section>';
     }
+    if (e.texts && e.texts.length) {
+      out += '<section class="section"><div class="section-head"><h2>نصوص الدرس</h2><span class="hint">' + ar(e.texts.length) + ' نصّ</span></div><div class="card lsec">' +
+        e.texts.map(function (t) {
+          return '<div class="rvitem"><p class="rvq"><strong class="rvn">' + esc(t.title) + '</strong>' +
+            ((t.type || t.pages) ? ' <span class="hint">' + esc([t.type, t.pages].filter(Boolean).join(' · ')) + '</span>' : '') + '</p>' +
+            (t.main ? '<p>' + rich(t.main) + '</p>' : '') +
+            ((t.beauties && t.beauties.length) ? '<p class="hint">مواضع الجمال</p><ul>' + t.beauties.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        }).join('') + '</div></section>';
+    }
     (e.rules || []).forEach(function (sec) {
       out += '<section class="section"><div class="section-head"><h2>' + esc(sec.h || 'قواعد المراجعة') + '</h2></div><div class="card lsec">' +
         mdBlocks((sec.paras || []).join('\n')) +
         (sec.list && sec.list.length ? '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></section>';
+    });
+    if (e.spelling && e.spelling.length) {
+      var spHtml = '';
+      e.spelling.forEach(function (it) {
+        spHtml += '<p><strong>' + esc(it.h) + '</strong>' + (it.page ? ' <span class="hint">' + esc(it.page) + '</span>' : '') + '</p>';
+        if (it.paras && it.paras.length) spHtml += mdBlocks(it.paras.join('\n'));
+        if (it.list && it.list.length) spHtml += '<ul>' + it.list.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>';
+      });
+      out += '<section class="section"><div class="section-head"><h2>الإملاء</h2></div><div class="card lsec">' + spHtml + '</div></section>';
+    }
+    (e.exam || []).forEach(function (sec) {
+      var exHtml = '';
+      (sec.paras || []).forEach(function (t) { exHtml += '<p>' + rich(t) + '</p>'; });
+      if (sec.note) exHtml += '<p class="hint">' + esc(sec.note) + '</p>';
+      (sec.items || []).forEach(function (it, k) {
+        exHtml += '<div class="rvitem"><p class="rvq"><strong class="rvn">' + ar(k + 1) + '.</strong> ' + rich(it.q) + '</p>' +
+          ((it.o && it.o.length) ? '<ul>' + it.o.map(function (o) { return '<li>' + rich(o) + '</li>'; }).join('') + '</ul>' : '') +
+          ((it.model || it.a) ? '<details class="acc mini"><summary>الإجابة النموذجية</summary><p>' + rich(it.model || it.a) + '</p></details>' : '') + '</div>';
+      });
+      out += '<section class="section"><div class="section-head"><h2>' + esc(sec.h) + '</h2>' + (sec.book_page ? '<span class="hint">' + esc(sec.book_page) + '</span>' : '') + '</div><div class="card lsec">' + exHtml + '</div></section>';
     });
     if (e.mcq && e.mcq.length) {
       out += '<section class="section"><div class="section-head"><h2>تدريبات: اختيار من متعدد</h2><span class="hint">' + qWords(e.mcq.length) + '</span></div>' +
