@@ -176,6 +176,8 @@ const stamp = (f) => {
 };
 const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'), css: stamp('assets/style.min.css'),
   ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
+const BUILD_ID = [VER.js, VER.css, VER.quiz, VER.ex, VER.d].join('-');
+fs.writeFileSync('version.json', JSON.stringify({ v: BUILD_ID, t: Date.now() }));
 const cacheBust = (h) => h
   .replace(/src="\/assets\/app\.min\.js"/g, 'src="/assets/app.min.js?v=' + VER.js + '"')
   .replace(/src="\/assets\/quiz\.min\.js"/g, 'src="/assets/quiz.min.js?v=' + VER.quiz + '"')
@@ -242,6 +244,7 @@ function page({ title, desc, urlPath, body, jsonld, noindex }) {
   if (jsonld) blocks.push(jsonld);
   /* نسخة ملفات الداتا (assets/d/*.js) — عشان تحديث المحتوى يبان فورًا وميتقريش من الكاش */
   html = html.replace('</head>', '<script>window.NABD_DV=' + JSON.stringify(VER.d) + ';</script>\n</head>');
+  html = html.replace('</head>', '<script>window.__NABD_BUILD=' + JSON.stringify(BUILD_ID) + ';</script>\n</head>');
   html = html.replace('</head>', blocks.map(function (b) {
     return '<script type="application/ld+json">' + JSON.stringify(b) + '</script>';
   }).join('\n') + '\n' + (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') + '</head>');

@@ -137,10 +137,6 @@
           '<button class="btn btn-navy btn-sm" id="installBtn2" type="button">تثبيت</button>' +
         '</div>' +
         '<div class="card installhelp" id="installHelp" hidden></div>' +
-        '<details class="howto"><summary>إزاي أثبّته لو زرار التثبيت مش ظاهر؟</summary>' +
-          '<ul><li><b>أندرويد (كروم):</b> من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>' +
-          '<li><b>آيفون (سفاري):</b> زرار المشاركة ⤴️ ثم «إضافة إلى الشاشة الرئيسية».</li></ul>' +
-        '</details>' +
       '</section>' +
 
       '<section class="section">' +
@@ -3417,7 +3413,7 @@
     if (b1) b1.hidden = !canPrompt;
     if (b2) {
       b2.hidden = false;
-      b2.textContent = canPrompt ? 'تثبيت' : 'إزاي أثبّته؟';
+      b2.textContent = canPrompt ? 'ثبّت التطبيق' : 'إزاي أثبّته؟';
       b2.onclick = function () {
         if (deferredPrompt) { doInstall(); return; }
         if (!help) return;
