@@ -1454,7 +1454,7 @@
           inner += dictTable(sec, g.id, i);
         } else if (sec.table && isVocab(sec)) {
           inner += vocabTable(sec);
-        } else if (sec.table && sec.cols) {
+        } else if (sec.table && (sec.cols || 0) >= 3) {
           var _khatt = /أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '';
           var ncols = sec.cols;
           var _hd = sec.head && sec.table[0] ? sec.table[0] : null;
