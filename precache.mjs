@@ -1,0 +1,129 @@
+/* يبني قائمة الـprecache + sw.js — يتشغّل في آخر البناء بعد ما كل الصفحات تتولّد */
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+
+const SKIP_DIRS = new Set(['_work', 'audio', 'node_modules', '.git', '.wrangler', '.netlify', 'icons-old']);
+const isAudio = (p) => /\.(mp3|m4a|ogg|wav|aac|apk)$/i.test(p) || p.startsWith('/audio/');
+const pages = [];
+const assets = [];
+
+function walk(dir, urlBase) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    const url = urlBase + '/' + e.name;
+    if (e.isDirectory()) {
+      if (SKIP_DIRS.has(e.name)) continue;
+      if (e.name === 'assets' || e.name === 'icons') { collect(full, url); continue; }
+      walk(full, url);
+    } else if (e.name === 'index.html') {
+      pages.push(urlBase + '/');
+    }
+  }
+}
+function collect(dir, urlBase) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    const url = urlBase + '/' + e.name;
+    if (e.isDirectory()) { collect(full, url); continue; }
+    if (isAudio(url)) continue;
+    if (/\.(py|mjs|map|orig|md)$/i.test(e.name)) continue;
+    if (/\.js$/i.test(e.name) && !/\.min\.js$/i.test(e.name)) continue; /* المصدر مش لازم — الصفحات بتحمّل المضغوط */
+    if (urlBase === '/assets/cert') continue; /* صور الشهادات للتحميل بس */
+    if (/\.(jpg|jpeg|ttf)$/i.test(e.name)) continue; /* صور الخلفية والخطوط القديمة (فيه woff2) */
+    assets.push(url);
+  }
+}
+walk('.', '');
+collect('assets', '/assets');
+for (const f of fs.readdirSync('icons')) if (!isAudio(f)) assets.push('/icons/' + f);
+assets.push('/manifest.webmanifest');
+assets.push('/athkar.json');
+pages.push('/');
+const uniq = (a) => [...new Set(a)].sort();
+const P = uniq(pages), A = uniq(assets).filter((u) => !isAudio(u));
+const size = (u) => { try { return fs.statSync('.' + u).size; } catch (e) { return 0; } };
+const total = P.reduce((n, u) => n + size(u + 'index.html'), 0) + A.reduce((n, u) => n + size(u), 0);
+const V = crypto.createHash('sha256').update(P.join('|') + A.join('|')).digest('hex').slice(0, 12);
+fs.writeFileSync('assets/precache.js',
+  'self.NABD_PRECACHE=' + JSON.stringify({ v: V, pages: P, assets: A }) + ';\n');
+fs.writeFileSync('precache-stats.json', JSON.stringify({ v: V, pages: P.length, assets: A.length, bytes: total }));
+
+const SW = `/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة ${V} */
+const V = ${JSON.stringify(V)};
+const CACHE = 'nabd-full-' + V;
+importScripts('/assets/precache.js');
+const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
+const A = (self.NABD_PRECACHE && self.NABD_PRECACHE.assets) || [];
+const AUDIO_RE = /\\.(mp3|m4a|ogg|wav|aac|apk)$/i;
+
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    const c = await caches.open(CACHE);
+    const all = P.concat(A);
+    /* دفعات: ٣٥ ملف في المرة عشان install ميفشلش على الشبكات البطيئة */
+    for (let i = 0; i < all.length; i += 35) {
+      const batch = all.slice(i, i + 35);
+      await Promise.all(batch.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    let ks = [];
+    try { ks = await caches.keys(); } catch (err) {}
+    const old = ks.filter(function (k) { return k !== CACHE; });
+    await Promise.all(old.map(function (k) { return caches.delete(k); }));
+    try { await self.clients.claim(); } catch (err) {}
+    if (old.length) {
+      try {
+        const cs = await self.clients.matchAll({ type: 'window' });
+        for (const cl of cs) { try { cl.navigate(cl.url); } catch (err) {} }
+      } catch (err) {}
+    }
+  })());
+});
+
+function norm(u) {
+  let p = u.pathname;
+  if (p.endsWith('/index.html')) p = p.slice(0, -10);
+  if (!p.endsWith('/') && !/\\.[a-z0-9]+$/i.test(p)) p += '/';
+  return p;
+}
+
+self.addEventListener('fetch', function (e) {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const u = new URL(req.url);
+  if (u.origin !== self.location.origin) return;
+  if (AUDIO_RE.test(u.pathname) || u.pathname.indexOf('/audio/') === 0) return; /* الصوت: نت بس */
+  if (u.pathname === '/version.json' || u.pathname === '/sw.js') return;
+
+  e.respondWith((async function () {
+    const key = norm(u);
+    const c = await caches.open(CACHE);
+    let hit = await c.match(key).catch(function () { return null; });
+    if (!hit) hit = await c.match(req, { ignoreSearch: true }).catch(function () { return null; });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.status === 200 && res.type === 'basic') {
+        try { await c.put(key, res.clone()); } catch (err) {}
+      }
+      return res;
+    } catch (err) {
+      if (req.mode === 'navigate') {
+        const fb = (await c.match('/')) || (await c.match('/index.html'));
+        if (fb) return fb;
+      }
+      return new Response('', { status: 504, statusText: 'offline' });
+    }
+  })());
+});
+`;
+fs.writeFileSync('sw.js', SW);
+console.log('precache: ' + P.length + ' صفحة · ' + A.length + ' أصل · ' + (total / 1048576).toFixed(2) + ' ميجا');

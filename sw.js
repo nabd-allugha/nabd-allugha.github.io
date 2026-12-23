@@ -1,59 +1,75 @@
-/* مولّد وقت البناء — نسخة 07fd3b58-0e78da6a-52cd81ca-f70b4ad5-7c4af568 */
-const V = "07fd3b58-0e78da6a-52cd81ca-f70b4ad5-7c4af568";
-const CACHE = 'nabd-' + V;
-self.addEventListener('install', function () { self.skipWaiting(); });
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة f0ff1256b1dc */
+const V = "f0ff1256b1dc";
+const CACHE = 'nabd-full-' + V;
+importScripts('/assets/precache.js');
+const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
+const A = (self.NABD_PRECACHE && self.NABD_PRECACHE.assets) || [];
+const AUDIO_RE = /\.(mp3|m4a|ogg|wav|aac|apk)$/i;
+
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    const c = await caches.open(CACHE);
+    const all = P.concat(A);
+    /* دفعات: ٣٥ ملف في المرة عشان install ميفشلش على الشبكات البطيئة */
+    for (let i = 0; i < all.length; i += 35) {
+      const batch = all.slice(i, i + 35);
+      await Promise.all(batch.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }
+    self.skipWaiting();
+  })());
+});
+
 self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {
-    var ks = [];
+    let ks = [];
     try { ks = await caches.keys(); } catch (err) {}
-    var old = ks.filter(function (k) { return k !== CACHE; });
+    const old = ks.filter(function (k) { return k !== CACHE; });
     await Promise.all(old.map(function (k) { return caches.delete(k); }));
     try { await self.clients.claim(); } catch (err) {}
-    /* ترقية من نسخة قديمة: نعيد تحميل النوافذ المفتوحة مرة واحدة عشان تاخد الجديد */
     if (old.length) {
       try {
-        var cs = await self.clients.matchAll({ type: 'window' });
-        for (var i = 0; i < cs.length; i++) { try { cs[i].navigate(cs[i].url); } catch (err) {} }
+        const cs = await self.clients.matchAll({ type: 'window' });
+        for (const cl of cs) { try { cl.navigate(cl.url); } catch (err) {} }
       } catch (err) {}
     }
   })());
 });
+
+function norm(u) {
+  let p = u.pathname;
+  if (p.endsWith('/index.html')) p = p.slice(0, -10);
+  if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) p += '/';
+  return p;
+}
+
 self.addEventListener('fetch', function (e) {
-  var req = e.request;
+  const req = e.request;
   if (req.method !== 'GET') return;
-  var u = new URL(req.url);
+  const u = new URL(req.url);
   if (u.origin !== self.location.origin) return;
-  if (u.pathname === '/version.json') {
-    e.respondWith(fetch(req, { cache: 'no-store' }).catch(function () { return new Response('{}', { headers: { 'content-type': 'application/json' } }); }));
-    return;
-  }
-  if (req.mode === 'navigate') {
-    e.respondWith((async function () {
-      try {
-        var res = await fetch(req, { cache: 'reload' });
-        try { var c = await caches.open(CACHE); await c.put('/', res.clone()); } catch (err) {}
-        return res;
-      } catch (err) {
-        try {
-          var c2 = await caches.open(CACHE);
-          var hit = (await c2.match(req)) || (await c2.match('/'));
-          if (hit) return hit;
-        } catch (err2) {}
-        return new Response('', { status: 504, statusText: 'offline' });
+  if (AUDIO_RE.test(u.pathname) || u.pathname.indexOf('/audio/') === 0) return; /* الصوت: نت بس */
+  if (u.pathname === '/version.json' || u.pathname === '/sw.js') return;
+
+  e.respondWith((async function () {
+    const key = norm(u);
+    const c = await caches.open(CACHE);
+    let hit = await c.match(key).catch(function () { return null; });
+    if (!hit) hit = await c.match(req, { ignoreSearch: true }).catch(function () { return null; });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.status === 200 && res.type === 'basic') {
+        try { await c.put(key, res.clone()); } catch (err) {}
       }
-    })());
-    return;
-  }
-  if (u.pathname.indexOf('/assets/') === 0) {
-    e.respondWith((async function () {
-      try {
-        var c = await caches.open(CACHE);
-        var hit = await c.match(req);
-        if (hit) return hit;
-        var res = await fetch(req);
-        try { await c.put(req, res.clone()); } catch (err) {}
-        return res;
-      } catch (err) { return fetch(req); }
-    })());
-  }
+      return res;
+    } catch (err) {
+      if (req.mode === 'navigate') {
+        const fb = (await c.match('/')) || (await c.match('/index.html'));
+        if (fb) return fb;
+      }
+      return new Response('', { status: 504, statusText: 'offline' });
+    }
+  })());
 });
