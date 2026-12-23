@@ -8,12 +8,14 @@ const REQUIRED = [
   ['إملاء الوحدة الثالثة', 'حُماة البيئة'],
 ];
 const FORBIDDEN = [['تطويل زيادة في «بلادي»', 'بِـلَادِي']];
+/* المقارنة بتتجاهل التشكيل والتطويل، عشان تشكيل نصّ معتمد ما يوقفش البناء */
+const strip = (s) => s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
 let bad = 0;
 const dataPath = 'assets/data.js';
 if (!fs.existsSync(dataPath)) { console.error('❌ حارس المحتوى: مفيش assets/data.js'); process.exit(1); }
 const dataSrc = fs.readFileSync(dataPath, 'utf8');
 for (const [name, needle] of REQUIRED) {
-  if (!dataSrc.includes(needle)) { console.error(`❌ حارس المحتوى: ناقص في data.js — ${name}`); bad++; }
+  if (!strip(dataSrc).includes(strip(needle))) { console.error(`❌ حارس المحتوى: ناقص في data.js — ${name}`); bad++; }
 }
 for (const [name, needle] of FORBIDDEN) {
   if (dataSrc.includes(needle)) { console.error(`❌ حارس المحتوى: ممنوع في data.js — ${name}`); bad++; }
@@ -40,7 +42,7 @@ for (const f of ['assets/d/p4.js', 'assets/d/p4.min.js']) {
   if (!fs.existsSync(f)) continue;
   const src = fs.readFileSync(f, 'utf8');
   for (const [name, needle] of REQUIRED) {
-    if (!src.includes(needle)) { console.error(`❌ حارس المحتوى: ناقص في ${f} — ${name}`); bad++; }
+    if (!strip(src).includes(strip(needle))) { console.error(`❌ حارس المحتوى: ناقص في ${f} — ${name}`); bad++; }
   }
 }
 if (bad) { console.error('البناء اتوقف: محتوى معتمد اتغيّر أو رجع. راجع data.js قبل النشر.'); process.exit(1); }
