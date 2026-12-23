@@ -461,6 +461,14 @@ const audioPlayer = (key, src, cls) => '<div class="laudio" data-laudio data-lke
   '<input type="range" class="la-bar" data-la-bar min="0" max="1000" value="0" step="1" aria-label="موضع التسجيل">' +
   '<span class="la-time" data-la-time dir="ltr">٠:٠٠ / ٠:٠٠</span>' +
   '<span class="la-buf" data-la-buf hidden>بيحمّل…</span>' +
+  '<span class="la-spd"><button type="button" class="la-spdbtn" data-la-spdbtn aria-label="سرعة التشغيل" aria-haspopup="true">١×</button>' +
+    '<span class="la-spdmenu" data-la-spdmenu hidden>' +
+      '<button type="button" data-la-spd="0.75">٠٫٧٥×</button>' +
+      '<button type="button" data-la-spd="1">١×</button>' +
+      '<button type="button" data-la-spd="1.25">١٫٢٥×</button>' +
+      '<button type="button" data-la-spd="1.5">١٫٥×</button>' +
+      '<button type="button" data-la-spd="2">٢×</button>' +
+    '</span></span>' +
   '<audio preload="metadata" playsinline data-la-audio data-lkey="' + esc(key) + '" src="' + esc(src) + '"></audio>' +
   '<p class="small la-err" data-la-err hidden>التسجيل مش بيتحمّل على الشبكة دي. <a data-la-dl href="' + esc(src) + '" download>نزّل التسجيل</a> وشغّله من مشغّل التليفون، أو استعمل المشغّل تحت.</p>' +
   '</div>';
@@ -536,37 +544,33 @@ for (const g of D.grades) {
         c.goals.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></div></section>';
     }
     const _am = (D.audioMap || {})[g.id + ':' + i] || {};
-    const _secA = (c.sections || []).filter((x) => x.audio && !/-summary\.mp3$/.test(String(x.audio)) && !/بلاغة|التعبير الحقيقي/.test(String(x.h || '')))[0];
+    const _secA = (c.sections || []).filter((x) => x.audio && !/-summary\.mp3$/.test(String(x.audio)) && !/بلاغة|التعبير الحقيقي/.test(normAr(x.h)))[0];
     const _ex = _am.sharh || c.audio || (_secA && _secA.audio);
     const _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter((x) => /-summary\.mp3$/.test(String(x.audio || '')))[0] || {}).audio;
     const _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter((x) => /-nahw/.test(String(x.audio || '')))[0] || {}).audio;
-    const _shSec = (c.sections || []).filter((x) => /شرح/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')))[0];
-    const _mlSec = (c.sections || []).filter((x) => /ملخص/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')))[0];
-    const _nhSec = (c.sections || []).filter((x) => /نحو/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')))[0];
+    const _shSec = (c.sections || []).filter((x) => /شرح/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)))[0];
+    const _mlSec = (c.sections || []).filter((x) => /ملخص/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)))[0];
+    const _nhSec = (c.sections || []).filter((x) => /نحو/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)))[0];
     const _shLbl = _shSec ? String(_shSec.h) : 'شرح النصّ';
     const _mlLbl = _mlSec ? String(_mlSec.h) : 'ملخص النصّ';
     const _nhLbl = _nhSec ? String(_nhSec.h) : 'القواعد النحوية';
     const _hasNahw = !!_nhSec;
-    const _blSec = (c.sections || []).filter((x) => /بلاغة|التعبير الحقيقي/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')))[0];
+    const _blSec = (c.sections || []).filter((x) => /بلاغة|التعبير الحقيقي/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)))[0];
     const _bl = _blSec && _blSec.audio;
-    if (_ex || _sm || _hasNahw || _bl) {
+    const _topEx = _ex && !_shSec, _topSm = _sm && !_mlSec, _topNh = _nh && !_nhSec;
+    if (_topEx || _topSm || _topNh || _bl) {
       body += '<section class="section"><div class="card lsec">' +
-        (_ex
-
+        (_topEx
           ? '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">' + esc(_shLbl) + '</span></div>' +
-
             audioPlayer('l:' + g.id + ':' + i, _ex)
-
           : '') +
-        (_sm
+        (_topSm
           ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span></div>' +
             audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
-          : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>') +
-        (_hasNahw
-          ? (_nh
-              ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
-                audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
-              : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>')
+          : '') +
+        (_topNh
+          ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
+            audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
           : '') +
         (_bl
           ? '<div class="auhead"><span class="aubadge full">بلاغة</span><span class="aulbl">شرح البلاغة</span></div>' +
@@ -602,6 +606,9 @@ for (const g of D.grades) {
       body += isScript
         ? '<section class="section"><details class="acc" open><summary class="section-head"><h2>' + esc(sec.h) + '</h2><span class="acc-ic" aria-hidden="true"></span></summary><div class="card lsec">'
         : '<section class="section"><div class="section-head"><h2>' + esc(sec.h) + '</h2></div><div class="card lsec">';
+      if (_ex && sec === _shSec) body += '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">' + esc(_shLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i, _ex);
+      if (_sm && sec === _mlSec) body += '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy');
+      if (_nh && sec === _nhSec) body += '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy');
       if (sec.verses) body += '<div class="lpoem">' + sec.verses.map((v) =>
         '<div class="vpair"><span class="vhalf">' + esc(v[0]) + '</span>' +
         (v[1] ? '<span class="vhalf">' + esc(v[1]) + '</span>' : '') + '</div>').join('') + '</div>';

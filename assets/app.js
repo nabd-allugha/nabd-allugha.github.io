@@ -1276,35 +1276,34 @@
     } else {
       var secs = [];
       var _am = ((window.NABD && window.NABD.audioMap) || {})[g.id + ':' + i] || {};
-      var _secA = (c.sections || []).filter(function (x) { return x.audio && !/-summary\.mp3$/.test(String(x.audio)) && !/بلاغة|التعبير الحقيقي/.test(String(x.h || '')); })[0];
+      var _secA = (c.sections || []).filter(function (x) { return x.audio && !/-summary\.mp3$/.test(String(x.audio)) && !/بلاغة|التعبير الحقيقي/.test(normAr(x.h)); })[0];
       var _ex = _am.sharh || c.audio || (_secA && _secA.audio);
       var _sm = _am.molakhas || c.audioSummary || ((c.sections || []).filter(function (x) { return /-summary\.mp3$/.test(String(x.audio || '')); })[0] || {}).audio;
       var _nh = _am.nahw || c.audioNahw || ((c.sections || []).filter(function (x) { return /-nahw/.test(String(x.audio || '')); })[0] || {}).audio;
-      var _shSec = (c.sections || []).filter(function (x) { return /شرح/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
-      var _mlSec = (c.sections || []).filter(function (x) { return /ملخص/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
-      var _nhSec = (c.sections || []).filter(function (x) { return /نحو/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
+      var _shSec = (c.sections || []).filter(function (x) { return /شرح/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)); })[0];
+      var _mlSec = (c.sections || []).filter(function (x) { return /ملخص/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)); })[0];
+      var _nhSec = (c.sections || []).filter(function (x) { return /نحو/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)); })[0];
       var _shLbl = _shSec ? String(_shSec.h) : 'شرح النصّ';
       var _mlLbl = _mlSec ? String(_mlSec.h) : 'ملخص النصّ';
       var _nhLbl = _nhSec ? String(_nhSec.h) : 'القواعد النحوية';
       var _hasNahw = !!_nhSec;
-      var _blSec = (c.sections || []).filter(function (x) { return /بلاغة|التعبير الحقيقي/.test(String(x.h || '')) && !/تقييم/.test(String(x.h || '')); })[0];
+      var _blSec = (c.sections || []).filter(function (x) { return /بلاغة|التعبير الحقيقي/.test(normAr(x.h)) && !/تقييم/.test(normAr(x.h)); })[0];
       var _bl = _blSec && _blSec.audio;
-      if (_ex || _sm || _hasNahw || _bl) {
+      var _topEx = _ex && !_shSec, _topSm = _sm && !_mlSec, _topNh = _nh && !_nhSec;
+      if (_topEx || _topSm || _topNh || _bl) {
         secs.push({ id: 'audio', h: 'الاستماع إلى النصّ', open: true,
           body: '<div class="card lsec">' +
-            (_ex
+            (_topEx
               ? '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">' + esc(_shLbl) + '</span></div>' +
                 audioPlayer('l:' + g.id + ':' + i, _ex)
               : '') +
-            (_sm
+            (_topSm
               ? '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span></div>' +
                 audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy')
-              : '<div class="auhead soon"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>') +
-            (_hasNahw
-              ? (_nh
-                  ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
-                    audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
-                  : '<div class="auhead soon"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span><span class="ausoon">لسه مش متسجل</span></div>')
+              : '') +
+            (_topNh
+              ? '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' +
+                audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy')
               : '') +
             (_bl
               ? '<div class="auhead"><span class="aubadge full">بلاغة</span><span class="aulbl">شرح البلاغة</span></div>' +
@@ -1344,6 +1343,9 @@
         }
         var isNahw = g.id === 'p4' && /نحو/.test(sec.h || '');
         var inner = '<div class="card lsec">';
+        if (_ex && sec === _shSec) inner += '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">' + esc(_shLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i, _ex);
+        if (_sm && sec === _mlSec) inner += '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy');
+        if (_nh && sec === _nhSec) inner += '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy');
         if (sec.audio) {
           var _sl = secLbl(sec.h);
           inner += '<div class="sharhaudio">' +
@@ -1729,6 +1731,14 @@
       '<input type="range" class="la-bar" data-la-bar min="0" max="1000" value="0" step="1" aria-label="موضع التسجيل">' +
       '<span class="la-time" data-la-time dir="ltr">٠:٠٠ / ٠:٠٠</span>' +
       '<span class="la-buf" data-la-buf hidden>بيحمّل…</span>' +
+      '<span class="la-spd"><button type="button" class="la-spdbtn" data-la-spdbtn aria-label="سرعة التشغيل" aria-haspopup="true">١×</button>' +
+        '<span class="la-spdmenu" data-la-spdmenu hidden>' +
+          '<button type="button" data-la-spd="0.75">٠٫٧٥×</button>' +
+          '<button type="button" data-la-spd="1">١×</button>' +
+          '<button type="button" data-la-spd="1.25">١٫٢٥×</button>' +
+          '<button type="button" data-la-spd="1.5">١٫٥×</button>' +
+          '<button type="button" data-la-spd="2">٢×</button>' +
+        '</span></span>' +
       '<audio preload="metadata" playsinline data-la-audio data-lkey="' + esc(key) + '" src="' + esc(src) + '"></audio>' +
       '<p class="small la-err" data-la-err hidden>التسجيل مش بيتحمّل على الشبكة دي. <a data-la-dl href="' + esc(src) + '" download>نزّل التسجيل</a> وشغّله من مشغّل التليفون، أو استعمل المشغّل تحت.</p>' +
       '</div>';
@@ -1751,6 +1761,36 @@
         var err = box.querySelector('[data-la-err]');
         var buf = box.querySelector('[data-la-buf]');
         var retried = false, userPaused = false;
+        var spdBtn = box.querySelector('[data-la-spdbtn]');
+        var spdMenu = box.querySelector('[data-la-spdmenu]');
+        var curRate = 1;
+        function rateLabel(v) {
+          var m = { '0.75': '٠٫٧٥×', '1': '١×', '1.25': '١٫٢٥×', '1.5': '١٫٥×', '2': '٢×' };
+          return m[String(v)] || (v + '×');
+        }
+        function applyRate(v, save) {
+          curRate = v;
+          try { a.playbackRate = v; } catch (e) {}
+          if (spdBtn) spdBtn.textContent = rateLabel(v);
+          if (spdMenu) {
+            var bs = spdMenu.querySelectorAll('[data-la-spd]');
+            for (var q = 0; q < bs.length; q++) bs[q].setAttribute('aria-current', String(bs[q].getAttribute('data-la-spd')) === String(v) ? 'true' : 'false');
+          }
+          if (save) { try { localStorage.setItem('nabd:rate', String(v)); } catch (e) {} }
+        }
+        var savedRate = 1;
+        try { savedRate = parseFloat(localStorage.getItem('nabd:rate') || '1') || 1; } catch (e) {}
+        applyRate(savedRate, false);
+        if (spdBtn && spdMenu) {
+          spdBtn.addEventListener('click', function (ev) { ev.stopPropagation(); spdMenu.hidden = !spdMenu.hidden; });
+          spdMenu.addEventListener('click', function (ev) {
+            var t = ev.target.closest ? ev.target.closest('[data-la-spd]') : null;
+            if (!t) return;
+            applyRate(parseFloat(t.getAttribute('data-la-spd')) || 1, true);
+            spdMenu.hidden = true;
+          });
+          document.addEventListener('click', function () { spdMenu.hidden = true; });
+        }
         if (!a || !b) return;
         function paint() {
           if (tm) tm.textContent = fmtTime(a.currentTime) + ' / ' + fmtTime(a.duration);
@@ -1776,7 +1816,7 @@
             a.pause();
           }
         });
-        a.addEventListener('play', function () { b.textContent = 'إيقاف'; if (err) err.hidden = true; b.disabled = false; });
+        a.addEventListener('play', function () { try { a.playbackRate = curRate; } catch (e) {} b.textContent = 'إيقاف'; if (err) err.hidden = true; b.disabled = false; });
         a.addEventListener('playing', function () { buffering(false); clearTimeout(timeout); b.textContent = 'إيقاف'; });
         a.addEventListener('progress', function () {
           if (!buf || buf.hidden) return;
