@@ -1454,6 +1454,9 @@
       out += gameSection(l);
     }
 
+    out += '<a class="certcard" href="/' + g.id + '/tests/' + i + '/">' +
+      '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
+      '<span class="cc-txt"><b>شهادة الدرس</b><small>بعد ما تخلص الدرس</small></span></a>';
     out += '<div class="lessonnav">' +
       (prev ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i - 1) + '">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
       (next ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i + 1) + '">' + esc(next.l.title) + ' ›</a>' : '<span></span>') +
