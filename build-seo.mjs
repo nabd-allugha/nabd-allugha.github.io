@@ -570,7 +570,8 @@ for (const g of D.grades) {
       if ((sec.h || '').trim() === 'تدريبات') {
         const hasContent = !!((sec.exercises && sec.exercises.length) || (sec.list && sec.list.length) ||
           (sec.free && sec.free.length) || (sec.table && sec.table.length) ||
-          (sec.paras && sec.paras.length) || (sec.verses && sec.verses.length));
+          (sec.paras && sec.paras.length) || (sec.verses && sec.verses.length) ||
+          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length));
         if (!hasContent) return;                    /* مفيش محتوى خالص: القسم بيتشال بدل كارت فاضي */
         if (EX_KEYS.has(g.id + ':' + i)) {           /* محرّك التمارين التفاعلية بيركّب في الكارت ده */
           body += '<section class="section"><div class="section-head"><h2>تدريبات</h2></div><div class="card lsec"></div></section>';
@@ -601,6 +602,13 @@ for (const g of D.grades) {
         (sec.paras || []).forEach((t) => { body += '<p>' + rich(t) + '</p>'; });
       }
       if (sec.list && sec.list.length) body += '<ul>' + sec.list.flatMap(liParts).map((t) => '<li>' + rich(t) + '</li>').join('') + '</ul>';
+      if (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) {
+        const _cols = sec.rubric.cols || ['سأحاول مرّة أخرى', 'حقّقت الهدف', 'أظهرت تقدّمًا'];
+        body += '<div class="lrubric" data-rubric="1"><div class="lr-row lr-head"><span class="lr-t">البند</span>' +
+          _cols.map((c) => '<span class="lr-c">' + c + '</span>').join('') + '</div>' +
+          sec.rubric.rows.map((t) => '<div class="lr-row"><span class="lr-t">' + rich(t) + '</span>' +
+            _cols.map(() => '<span class="lr-c"><span class="lr-cell"></span></span>').join('') + '</div>').join('') + '</div>';
+      }
       if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
         body += dictTable(sec, g.id, i);
       } else if (sec.table && isVocab(sec)) {
