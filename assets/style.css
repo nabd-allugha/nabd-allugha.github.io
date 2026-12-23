@@ -1047,3 +1047,6 @@ body.search-open{overflow:hidden}
 .foot-credit b{color:var(--gold-2);font-weight:700}
 .foot-credit .fl{display:block;text-align:center;line-height:1.85;font-size:12px}
 .foot-credit .fl+.fl{margin-top:3px}
+@media(max-width:380px){.foot-credit .fl{font-size:11px}}
+@media(max-width:340px){.foot-credit{padding-left:2px;padding-right:2px}.foot-credit .fl{font-size:10.5px}}
+@media(max-width:330px){.foot-credit .fl{font-size:10px}}
