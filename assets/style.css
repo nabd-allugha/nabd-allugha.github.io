@@ -1032,3 +1032,6 @@ body.search-open{overflow:hidden}
 .atabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
 .atab{font:inherit;font-size:13.5px;padding:9px 14px;border-radius:999px;border:1px solid rgba(32,56,100,.22);background:#fff;color:#203864;white-space:nowrap}
 .atab.on{background:#203864;color:#fff;border-color:#203864;font-weight:700}
+
+/* سطر «شهادتك جاهزة» بلون الهوية الذهبي — السطر بس */
+.certcard.ready .cc-txt small{color:var(--gold);font-weight:700}
