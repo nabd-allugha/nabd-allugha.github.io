@@ -241,6 +241,10 @@ self.addEventListener('fetch', function (e) {
 `;
 fs.writeFileSync('sw.js', SW_SRC);
 const BUILD_LABEL = nowCairo[2] + '.' + nowCairo[1] + '.' + nowCairo[0] + ' · ' + crypto.createHash('sha256').update(BUILD_ID).digest('hex').slice(0, 6);
+const arWords = (n, kind) => {
+  if (kind === 'dua') return n === 1 ? 'دعاء واحد' : (n === 2 ? 'دعاءان' : (n <= 10 ? ar(n) + ' أدعية' : ar(n) + ' دعاءً'));
+  return n === 1 ? 'ذكر واحد' : (n === 2 ? 'ذكران' : (n <= 10 ? ar(n) + ' أذكار' : ar(n) + ' ذكرًا'));
+};
 const cacheBust = (h) => h
   .replace(/src="\/assets\/app\.min\.js"/g, 'src="/assets/app.min.js?v=' + VER.js + '"')
   .replace(/src="\/assets\/quiz\.min\.js"/g, 'src="/assets/quiz.min.js?v=' + VER.quiz + '"')
@@ -391,7 +395,7 @@ const athkarBody =
   ATHG.map(function (gr, gi) {
     var list = ATH.filter(function (x) { return x.g === gr.id; });
     return '<section class="section asection" data-agroup="' + esc(gr.id) + '"' + (gi === 0 ? '' : ' hidden') + '>' +
-      '<p class="ahint">' + arCount(list.length, 'ذكر') + ' · عدّادك بيتحفظ على الجهاز</p>' +
+      '<p class="ahint">' + arWords(list.length, gr.kind) + ' · عدّادك بيتحفظ على الجهاز</p>' +
       list.map(aCard).join('') + '</section>';
   }).join('') +
   '</div>' +
