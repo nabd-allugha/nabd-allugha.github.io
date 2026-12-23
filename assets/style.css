@@ -1059,3 +1059,6 @@ body.search-open{overflow:hidden}
 .la-spdmenu{position:absolute;inset-inline-start:0;top:calc(100% + 4px);display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid rgba(32,56,100,.2);border-radius:10px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:6}
 .la-spdmenu button{font-family:inherit;font-size:12.5px;padding:4px 12px;border:0;background:none;color:#203864;cursor:pointer;border-radius:6px;text-align:center;white-space:nowrap}
 .la-spdmenu button[aria-current="true"]{background:rgba(32,56,100,.1);font-weight:700}
+
+/* نخفي عنصر الصوت الأصلي بتاع المتصفح — التحكم كله من مشغّلنا */
+.laudio [data-la-audio]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;clip-path:inset(50%);border:0;margin:-1px;padding:0}

@@ -1203,42 +1203,6 @@
   }
   function secLbl(h) { h = h || ''; return (/نحو|قواعد|علامات الاسم/.test(h) ? 'قاعدة' : (/ملخص/.test(h) ? 'ملخص' : 'شرح')); }
   function secBtnText(l) { return l === 'قاعدة' ? '▶ اسمع القاعدة' : (l === 'ملخص' ? '▶ اسمع الملخص' : '▶ اسمع الشرح'); }
-  function wireSpeed() {
-    var list = document.querySelectorAll('audio');
-    for (var i = 0; i < list.length; i++) {
-      (function (a) {
-        if (a.getAttribute('data-spd') === '1') { a.playbackRate = spdVal(); return; }
-        a.setAttribute('data-spd', '1');
-        var row = document.createElement('div');
-        row.className = 'spdrow';
-        var lab = document.createElement('span');
-        lab.className = 'spdlab';
-        lab.textContent = 'السرعة';
-        var sel = document.createElement('select');
-        sel.className = 'spdsel';
-        sel.setAttribute('aria-label', 'سرعة التشغيل');
-        [0.75, 1, 1.25, 1.5, 1.75, 2].forEach(function (r) {
-          var o = document.createElement('option');
-          o.value = String(r);
-          o.textContent = ({0.75:'٠٫٧٥×',1:'١× (عادي)',1.25:'١٫٢٥×',1.5:'١٫٥×',1.75:'١٫٧٥×',2:'٢×'})[r] || (r + '×');
-          sel.appendChild(o);
-        });
-        sel.value = String(spdVal());
-        sel.addEventListener('change', function () {
-          var r = parseFloat(sel.value) || 1;
-          try { localStorage.setItem(SPD_KEY, String(r)); } catch (e) {}
-          var all = document.querySelectorAll('audio');
-          for (var k = 0; k < all.length; k++) all[k].playbackRate = r;
-          var sels = document.querySelectorAll('.spdsel');
-          for (var sk = 0; sk < sels.length; sk++) sels[sk].value = String(r);
-        });
-        a.playbackRate = spdVal();
-        row.appendChild(lab); row.appendChild(sel);
-        a.parentNode.insertBefore(row, a.nextSibling);
-      })(list[i]);
-    }
-  }
-
   function lessonView(gid, n) {
     var g = byId(D.grades, gid);
     if (!g) return notFound();
@@ -3510,7 +3474,6 @@
     if (parts[0] === 'grade' && parts[2] === 'review' && parts[3]) ensureScript('NABD_REVIEWS', '/assets/reviews.min.js', function () { try { wireReviews(byId(D.grades, parts[1]), parts[3]); } catch (e) {} });
     wireGame();
     wireMe();
-    wireSpeed();
     wireBook();
     var pb = document.querySelector('[data-play]');
     if (pb) pb.addEventListener('click', function () {
