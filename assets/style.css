@@ -1073,6 +1073,21 @@ body.search-open{overflow:hidden}
 /* نخفي عنصر الصوت الأصلي بتاع المتصفح — التحكم كله من مشغّلنا */
 .laudio [data-la-audio]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;clip-path:inset(50%);border:0;margin:-1px;padding:0}
 
+/* ---------- الموبايل: جداول ٣ أعمدة أو أكتر تتحوّل كروت متراكبة ---------- */
+@media (max-width:480px){
+  .ltbl[style*="--cols:3"] .trow, .ltbl[style*="--cols:4"] .trow, .ltbl[style*="--cols:5"] .trow, .ltbl[style*="--cols:6"] .trow,
+  .rtbl[style*="--cols:3"] .rtrow, .rtbl[style*="--cols:4"] .rtrow, .rtbl[style*="--cols:5"] .rtrow, .rtbl[style*="--cols:6"] .rtrow{
+    display:block;width:100%;min-width:0}
+  .ltbl[style*="--cols:3"] .trow > .tcell, .ltbl[style*="--cols:4"] .trow > .tcell, .ltbl[style*="--cols:5"] .trow > .tcell, .ltbl[style*="--cols:6"] .trow > .tcell,
+  .rtbl[style*="--cols:3"] .rtrow > .tcell, .rtbl[style*="--cols:4"] .rtrow > .tcell, .rtbl[style*="--cols:5"] .rtrow > .tcell, .rtbl[style*="--cols:6"] .rtrow > .tcell{
+    display:block;width:100%;min-width:0;max-width:none;padding:2px 0}
+  .ltbl[style*="--cols:3"] .trow > .tcell + .tcell, .ltbl[style*="--cols:4"] .trow > .tcell + .tcell, .ltbl[style*="--cols:5"] .trow > .tcell + .tcell, .ltbl[style*="--cols:6"] .trow > .tcell + .tcell,
+  .rtbl[style*="--cols:3"] .rtrow > .tcell + .tcell, .rtbl[style*="--cols:4"] .rtrow > .tcell + .tcell, .rtbl[style*="--cols:5"] .rtrow > .tcell + .tcell, .rtbl[style*="--cols:6"] .rtrow > .tcell + .tcell{
+    margin-top:6px;padding-top:6px;border-top:1px dashed rgba(32,56,100,.13)}
+  .ltbl[style*="--cols:3"] .trow > .tcell[data-l]:not([data-l=""]), .rtbl[style*="--cols:3"] .rtrow > .tcell[data-l]:not([data-l=""]){display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 8px;align-items:baseline}
+  .ltbl[style*="--cols:3"] .tcell[data-l]:not([data-l=""])::before, .rtbl[style*="--cols:3"] .tcell[data-l]:not([data-l=""])::before{
+    content:attr(data-l);font-weight:700;color:var(--navy);font-size:12.5px;white-space:nowrap}
+}
 /* ---------- الموبايل: الجداول العريضة تتفتح بعرض الشاشة بدل ما تتقصّ ---------- */
 @media (max-width:480px){
   .ltbl.hashead{overflow-x:visible}
