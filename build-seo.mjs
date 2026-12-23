@@ -178,6 +178,69 @@ const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'),
   ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
 const BUILD_ID = [VER.js, VER.css, VER.quiz, VER.ex, VER.d].join('-');
 fs.writeFileSync('version.json', JSON.stringify({ v: BUILD_ID, t: Date.now() }));
+const nowCairo = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).split(',')[0].split('/');
+const SW_SRC = `/* مولّد وقت البناء — نسخة ${BUILD_ID} */
+const V = ${JSON.stringify(BUILD_ID)};
+const CACHE = 'nabd-' + V;
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    var ks = [];
+    try { ks = await caches.keys(); } catch (err) {}
+    var old = ks.filter(function (k) { return k !== CACHE; });
+    await Promise.all(old.map(function (k) { return caches.delete(k); }));
+    try { await self.clients.claim(); } catch (err) {}
+    /* ترقية من نسخة قديمة: نعيد تحميل النوافذ المفتوحة مرة واحدة عشان تاخد الجديد */
+    if (old.length) {
+      try {
+        var cs = await self.clients.matchAll({ type: 'window' });
+        for (var i = 0; i < cs.length; i++) { try { cs[i].navigate(cs[i].url); } catch (err) {} }
+      } catch (err) {}
+    }
+  })());
+});
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var u = new URL(req.url);
+  if (u.origin !== self.location.origin) return;
+  if (u.pathname === '/version.json') {
+    e.respondWith(fetch(req, { cache: 'no-store' }).catch(function () { return new Response('{}', { headers: { 'content-type': 'application/json' } }); }));
+    return;
+  }
+  if (req.mode === 'navigate') {
+    e.respondWith((async function () {
+      try {
+        var res = await fetch(req, { cache: 'reload' });
+        try { var c = await caches.open(CACHE); await c.put('/', res.clone()); } catch (err) {}
+        return res;
+      } catch (err) {
+        try {
+          var c2 = await caches.open(CACHE);
+          var hit = (await c2.match(req)) || (await c2.match('/'));
+          if (hit) return hit;
+        } catch (err2) {}
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
+    })());
+    return;
+  }
+  if (u.pathname.indexOf('/assets/') === 0) {
+    e.respondWith((async function () {
+      try {
+        var c = await caches.open(CACHE);
+        var hit = await c.match(req);
+        if (hit) return hit;
+        var res = await fetch(req);
+        try { await c.put(req, res.clone()); } catch (err) {}
+        return res;
+      } catch (err) { return fetch(req); }
+    })());
+  }
+});
+`;
+fs.writeFileSync('sw.js', SW_SRC);
+const BUILD_LABEL = nowCairo[2] + '.' + nowCairo[1] + '.' + nowCairo[0] + ' · ' + crypto.createHash('sha256').update(BUILD_ID).digest('hex').slice(0, 6);
 const cacheBust = (h) => h
   .replace(/src="\/assets\/app\.min\.js"/g, 'src="/assets/app.min.js?v=' + VER.js + '"')
   .replace(/src="\/assets\/quiz\.min\.js"/g, 'src="/assets/quiz.min.js?v=' + VER.quiz + '"')
@@ -204,30 +267,11 @@ const withExercises = (html, urlPath) => {
   return out;
 };
 
-/* sw.js: بصمة النسخة بتتولّد مع كل بناء — الـSW بيلغي نفسه ويمسح الكاش ومبيسجّلش نفسه تاني */
-try {
-  const swV = VER.js + '-' + VER.d + '-' + VER.quiz + '-' + VER.css;
-  const sw = `/* ملف بيولّد مع البناء: بيلغي نفسه ويمسح كل الكاش عند أي متصفح لسه محتفظ بالنسخة القديمة. */
-const VERSION = "${swV}";
-self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) {
-  e.waitUntil((async function () {
-    try {
-      const ks = await caches.keys();
-      await Promise.all(ks.map(function (k) { return caches.delete(k); }));
-    } catch (err) {}
-    try { await self.registration.unregister(); } catch (err) {}
-  })());
-});
-self.addEventListener('fetch', function (e) {
-  e.respondWith(fetch(e.request).catch(function () { return new Response('', { status: 504 }); }));
-});
-`;
-  fs.writeFileSync('sw.js', sw);
-} catch (e) { console.log('sw: ' + e.message); }
+/* sw.js: SW حقيقي بيتولّد مع كل بناء — تنقّل من الشبكة، أصول متفيّمة من الكاش، وترقية ذاتية */
+try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.message); }
 
 function page({ title, desc, urlPath, body, jsonld, noindex }) {
-  let html = cacheBust(template);
+  let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL);
   html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/,

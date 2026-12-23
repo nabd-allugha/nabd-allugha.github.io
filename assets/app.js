@@ -3481,15 +3481,21 @@
   if (document.readyState === 'complete') render();
   else window.addEventListener('load', render);
 
-  /* الـservice worker اتوقف: كان بيخلي التنقّل يفشل بـERR_FAILED. بنلغي أي تسجيل قديم ونفضّي الكاش. */
+  /* service worker حقيقي: التنقّل من الشبكة دايمًا، والأصول المتفيّمة من الكاش، والتحديث بيفتح لوحده. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.getRegistrations().then(function (rs) {
-        rs.forEach(function (r) { r.unregister(); });
-      }).catch(function () {});
-      if (window.caches && caches.keys) {
-        caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
-      }
+      var hadController = !!navigator.serviceWorker.controller;
+      var key = 'nabd:swreload:' + (window.__NABD_BUILD || '');
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) return;
+        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+        location.reload();
+      });
+      try {
+        navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+        }).catch(function () {});
+      } catch (e) {}
     });
   }
 })();
