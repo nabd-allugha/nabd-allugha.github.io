@@ -852,7 +852,9 @@ body.search-open{overflow:hidden}
 .vrow .vw,.vhead .vhw{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .qopt .qtext{overflow-wrap:anywhere}
 @media (max-width:420px){
-  .vrow,.vhead{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:2px 8px}
+  .vrow,.vhead{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:2px 10px}
+  /* الكلمة الطويلة تلتف جوّه عمودها بدل ما تعدّي على عمود المعنى */
+  .vrow .vw{white-space:normal;overflow-wrap:anywhere}
   .vw{font-size:clamp(15px,4.1vw,19px);line-height:1.65}
   .vm{font-size:16.5px}
   .vx{font-size:16px}
