@@ -605,8 +605,8 @@ body.search-open{overflow:hidden}
 .gitem.gopt{background:#fff;border-color:rgba(32,56,100,.25)}
 
 /* ---- تابات الصف ---- */
-.gtabs{display:flex;gap:4px;background:#f7ead0;border:1px solid rgba(201,162,39,.35);border-radius:16px;padding:5px;margin:14px 0 18px;overflow-x:auto}
-.gtab{flex:1 0 auto;text-align:center;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:700;color:#5b5347;text-decoration:none;white-space:nowrap}
+.gtabs{display:flex;gap:4px;background:#f7ead0;border:1px solid rgba(201,162,39,.35);border-radius:16px;padding:5px;margin:14px 0 18px;overflow-x:auto;max-width:100%;box-sizing:border-box}
+.gtab{flex:1 1 auto;min-width:0;text-align:center;padding:10px 10px;border-radius:12px;font-size:13.5px;font-weight:700;color:#5b5347;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gtab.on{background:#fff;color:#203864;box-shadow:0 1px 4px rgba(32,56,100,.12)}
 .rowlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .rowlink{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid rgba(32,56,100,.14);text-decoration:none}
@@ -881,15 +881,15 @@ body.search-open{overflow:hidden}
 .mpair .mv{font-size:clamp(15px,3.9vw,16.5px);line-height:1.85;color:var(--ink);overflow-wrap:anywhere}
 
 /* جدول المنهج في ملخص المراجعة: جدول حقيقي زي الكمبيوتر، بيتزحلق بالعرض لو الشاشة ضاقت */
-.rtbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;
+.rtbl{display:block;overflow-x:visible;max-width:100%;
   padding-bottom:2px;margin:10px 0}
-.rtbl .rtrow{display:grid;grid-template-columns:repeat(var(--cols,4),max-content);gap:6px 14px;
+.rtbl .rtrow{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px 10px;
   padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.045);border:1px solid rgba(32,56,100,.08);
-  margin-bottom:6px;width:max-content;min-width:100%}
+  margin-bottom:6px;width:100%;min-width:0}
 .rtbl .rtrow.head{background:rgba(32,56,100,.12);border-color:rgba(32,56,100,.16)}
 .rtbl .rtrow.head .tcell{font-weight:700;color:var(--navy)}
 .rtbl .tcell{font-size:clamp(13.5px,3.6vw,16px);line-height:1.9;color:var(--ink);overflow-wrap:anywhere;
-  min-width:120px;max-width:250px}
+  min-width:0;max-width:none}
 
 /* أرقام بنود المراجعة: أرقام عربية واضحة — خطّ نسخ وأكبر شوية عشان ٢ و٧ يتفرّقوا */
 .rvq .rvn{font-family:'NabdNaskh',serif;unicode-bidi:isolate;display:inline-block;
