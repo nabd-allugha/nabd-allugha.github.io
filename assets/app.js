@@ -383,6 +383,7 @@
     return parts;
   }
 
+  /* عناوين الأقسام مشكولة، فالمطابقة الحرفية بتفشل — بنطبّع قبل المطابقة (normAr تحت) */
   function isVocab(sec) {
     return !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
   }
@@ -1435,7 +1436,7 @@
           var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && t.a; });
           inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
         }
-        if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
+        if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
           inner += dictTable(sec, g.id, i);
         } else if (sec.table && isVocab(sec)) {
           inner += vocabTable(sec);

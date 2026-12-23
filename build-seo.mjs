@@ -119,6 +119,7 @@ const dictTable = (sec, gid, li) => {
   return h;
 };
 
+const normAr = (x) => String(x || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
 const isVocab = (sec) => !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
 const vocabTable = (sec) => {
   const rows = sec.table || [];
@@ -611,7 +612,7 @@ for (const g of D.grades) {
           sec.rubric.rows.map((t) => '<div class="lr-row"><span class="lr-t">' + rich(t) + '</span>' +
             _cols.map(() => '<span class="lr-c"><span class="lr-cell"></span></span>').join('') + '</div>').join('') + '</div>';
       }
-      if (sec.table && /أصنع قاموسي/.test(sec.h || '')) {
+      if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
         body += dictTable(sec, g.id, i);
       } else if (sec.table && isVocab(sec)) {
         body += vocabTable(sec);
