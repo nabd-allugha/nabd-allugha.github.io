@@ -999,3 +999,4 @@ body.search-open{overflow:hidden}
 
 .jm-tag{color:var(--navy);font-weight:700;font-size:.86em;letter-spacing:.2px;white-space:nowrap}
 .lsec a,.sec a,main p a{overflow-wrap:anywhere;word-break:break-word}
+.foot-credit{font-size:11.5px;line-height:1.95;color:rgba(223,227,239,.62);text-align:center;margin:14px auto 4px;max-width:44ch;padding:0 8px;overflow-wrap:anywhere;border-top:1px solid rgba(255,255,255,.10);padding-top:10px}
