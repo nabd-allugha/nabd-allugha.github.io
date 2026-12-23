@@ -316,6 +316,43 @@ fs.writeFileSync('notes/index.html', page({
   urlPath: '/notes/', body: notesBody
 }));
 urls.push(['/notes/', '0.5']);
+/* ---------- الأذكار ---------- */
+const ATH = JSON.parse(fs.readFileSync('athkar.json','utf8')).items;
+fs.mkdirSync('athkar',{recursive:true});
+const aCard = (it) => '<article class="acard" data-aid="' + esc(it.id) + '">' +
+  '<h3 class="atitle">' + esc(it.title) + '</h3>' +
+  '<p class="atext">' + esc(it.text).replace(/\n/g,'<br>') + '</p>' +
+  (it.virtue ? '<p class="avirtue">' + esc(it.virtue) + '</p>' : '') +
+  '<div class="ameta"><span class="acount">' + esc(it.count) + '</span>' +
+  '<button type="button" class="acbtn" data-acount="' + esc(it.id) + '"><span class="acnum" data-acnum="' + esc(it.id) + '">٠</span> عدّاد</button></div>' +
+  '<p class="asrc">' + esc(it.src) + ' — ' + esc(it.ruling) + '</p></article>';
+const athkarBody =
+  '<p class="crumbs"><a href="/">الرئيسية</a> / أذكار</p>' +
+  '<h1 class="page-title">أذكار</h1>' +
+  '<p class="page-sub">أذكار الصباح والمساء الثابتة، بعدّاد بيحفظ تقدّمك على الجهاز.</p>' +
+  '<div class="athkar-bar">' +
+    '<input id="athkarSearch" class="athkar-search" type="search" placeholder="دوّر على ذكر…" aria-label="بحث في الأذكار">' +
+    '<div class="athkar-start">' +
+      '<button type="button" class="btn btn-sm" data-astart="m">ابدأ ورد الصباح</button>' +
+      '<button type="button" class="btn btn-line btn-sm" data-astart="e">ابدأ ورد المساء</button>' +
+    '</div>' +
+  '</div>' +
+  '<section class="section asection" data-agroup="m" data-athkar-static="1">' +
+    '<div class="section-head"><h2>أذكار الصباح</h2><span class="hint">' + ar(ATH.filter(function(x){return x.g==='m'}).length) + '</span></div>' +
+    ATH.filter(function(x){return x.g==='m'}).map(aCard).join('') +
+  '</section>' +
+  '<section class="section asection" data-agroup="e">' +
+    '<div class="section-head"><h2>أذكار المساء</h2><span class="hint">' + ar(ATH.filter(function(x){return x.g==='e'}).length) + '</span></div>' +
+    ATH.filter(function(x){return x.g==='e'}).map(aCard).join('') +
+  '</section>' +
+  '<div class="note" style="margin-top:6px"><span>العدد بيتحفظ على الجهاز ده. لو مسحت بيانات المتصفح، العدّاد يبدأ من الأول.</span></div>' +
+  '<script>(function(){var K="nabd:athkar";function L(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}}function S(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}var st=L();function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}function paint(){var b=document.querySelectorAll("[data-acount]");for(var i=0;i<b.length;i++){var id=b[i].getAttribute("data-acount"),n=st[id]||0,t=b[i].querySelector("[data-acnum]");if(t)t.textContent=ar(n);b[i].className="acbtn"+(n?" done":"")}}document.addEventListener("click",function(e){var el=e.target,b=el.closest?el.closest("[data-acount]"):null;if(b){var id=b.getAttribute("data-acount");st[id]=(st[id]||0)+1;S(st);paint();return}var s=el.closest?el.closest("[data-astart]"):null;if(s){var g=s.getAttribute("data-astart"),sec=document.querySelector("[data-agroup="+g+"]");if(sec){sec.scrollIntoView({behavior:"smooth",block:"start"});if(sec.className.indexOf("aflash")<0)sec.className+=" aflash";setTimeout(function(){sec.className=sec.className.replace(" aflash","")},1600)}}});function N(t){return String(t||"").replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF]/g,"").replace(/[\u0623\u0625\u0622\u0671]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647").replace(/\s+/g," ")}var inp=document.getElementById("athkarSearch");if(inp){inp.addEventListener("input",function(){var q=N(inp.value.trim()),cs=document.querySelectorAll(".acard");for(var i=0;i<cs.length;i++){cs[i].hidden=!!q&&N(cs[i].textContent).indexOf(q)<0}var ss=document.querySelectorAll(".asection");for(var j=0;j<ss.length;j++){var any=false,c2=ss[j].querySelectorAll(".acard");for(var k=0;k<c2.length;k++)if(!c2[k].hidden)any=true;ss[j].hidden=!any}})}paint()})();</script>';
+fs.writeFileSync('athkar/index.html', page({
+  title: 'أذكار الصباح والمساء | ' + BRAND,
+  desc: 'أذكار الصباح والمساء الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.',
+  urlPath: '/athkar/', body: athkarBody
+}));
+urls.push(['/athkar/', '0.7']);
 fs.mkdirSync('about',{recursive:true});
 fs.writeFileSync('about/index.html', page({
   title: 'عن الأستاذ تميم عبدالتواب | نبض اللغة العربية',

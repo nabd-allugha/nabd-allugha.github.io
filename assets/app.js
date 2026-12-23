@@ -2923,7 +2923,7 @@
   function pathToParts(p) {
     var seg = (p || '/').replace(/\/+$/, '').split('/').filter(Boolean);
     if (!seg.length) return [];
-    if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about') return [seg[0]];
+    if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about' || seg[0] === 'athkar') return [seg[0]];
     if (seg[0] === 'games') return ['games'].concat(seg.slice(1, 4));
     if (seg[0] === 'grade' && seg[1]) return ['grade', seg[1]];
     if (/^p[1-6]$/.test(seg[0]) && (seg[1] === 'games' || seg[1] === 'tests' || seg[1] === 'review')) {
@@ -3247,6 +3247,11 @@
       title = 'عن الأستاذ تميم عبدالتواب | ' + BRAND;
       desc = 'الأستاذ تميم عبدالتواب، معلم اللغة العربية: خبرة في تدريس اللغة العربية للطلاب المصريين وغير المصريين، ورسالته في بناء الإنسان قبل نقل المعرفة.';
     }
+    else if (parts[0] === 'athkar' && document.querySelector('[data-athkar-static]')) {
+      html = null; nav = 'athkar';
+      title = 'أذكار الصباح والمساء | ' + BRAND;
+      desc = 'أذكار الصباح والمساء الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.';
+    }
     else if (parts[0] === 'games') {
       var staticHub = document.querySelector('[data-games-static]');
       if (staticHub && !parts[1]) { html = null; nav = 'games'; }
@@ -3302,7 +3307,7 @@
     });
     if (parts[0] !== '__404') {
       var path = partsToPath(parts);
-      setPageMeta(title, desc, path);
+      if (!window.__nabdStaticMeta) setPageMeta(title, desc, path);
       if (location.hash || location.pathname !== path) {
         try { history.replaceState(null, '', path + location.search); } catch (e) {}
       }

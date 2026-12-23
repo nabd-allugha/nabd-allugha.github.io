@@ -1009,3 +1009,20 @@ body.search-open{overflow:hidden}
 .certcard .cc-txt b{font-family:'NabdNaskh',serif;font-size:17px;line-height:1.5}
 .certcard .cc-txt small{font-size:12.5px;color:#6b6558}
 .certcard:active{transform:scale(.995)}
+
+/* ---------- أذكار ---------- */
+.athkar-bar{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.athkar-search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(32,56,100,.20);background:#fff;font:inherit;font-size:14px;color:#1f2430}
+.athkar-start{display:flex;gap:8px;flex-wrap:wrap}
+.acard{background:#fff;border:1px solid rgba(32,56,100,.14);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(16,32,64,.05)}
+.atitle{font-size:15.5px;color:#203864;margin:0 0 8px}
+.atext{font-size:15px;line-height:2.15;color:#1f2430;margin:0 0 10px;overflow-wrap:anywhere}
+.avirtue{font-size:12.5px;line-height:1.9;color:#6b7280;margin:0 0 10px;border-inline-start:3px solid #d9c07a;padding-inline-start:8px}
+.ameta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.acount{font-size:12.5px;color:#203864;background:rgba(32,56,100,.08);border-radius:8px;padding:4px 9px;white-space:nowrap}
+.acbtn{font:inherit;font-size:13px;border:1px solid rgba(32,56,100,.25);background:#fff;color:#203864;border-radius:10px;padding:7px 12px;display:inline-flex;align-items:center;gap:7px}
+.acbtn .acnum{font-weight:700}
+.acbtn.done{background:#203864;color:#fff;border-color:#203864}
+.asrc{font-size:11.5px;color:#7a8296;margin:10px 0 0;line-height:1.8}
+.asection.aflash .acard:first-of-type{outline:2px solid #d9c07a;outline-offset:2px}
+@media (max-width:680px){.bottom-nav a{padding:8px 2px;font-size:11px}}
