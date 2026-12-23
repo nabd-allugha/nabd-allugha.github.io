@@ -550,6 +550,7 @@ body.search-open{overflow:hidden}
 .hl-k{color:var(--gold-deep);font-weight:700}
 .hl-e{color:#b3261e;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .hl-nw{white-space:nowrap}
+.hl-m{color:#0b6e4f;font-weight:700}
 /* النصّ الشعري: كل بيت شطرين، والنصّ زي ما هو في الكتاب */
 .lpoem{display:flex;flex-direction:column;gap:12px;margin:6px 0 10px}
 .vpair{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-family:'NabdNaskh',serif;font-size:clamp(13px,3.5vw,21px);line-height:1.85;color:var(--navy);text-align:center}

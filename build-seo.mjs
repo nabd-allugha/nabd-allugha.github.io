@@ -82,6 +82,7 @@ const rich = (t) => numLines(esc(t)
   .replace(/\[([^\]]{1,80})\]\((https?:\/\/[^)\s]{1,300})\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
   .replace(/\*\*([^*]+)\*\*/g, '<span class="hl-k">$1</span>')
   .replace(/__([^_]+)__/g, '<span class="hl-e">$1</span>')
+  .replace(/##([^#]+)##/g, '<span class="hl-m">$1</span>')
   .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>')
   .replace(/~~([^~]+)~~/g, '<span class="jm-tag">$1</span>'));
 
@@ -89,6 +90,7 @@ const rich = (t) => numLines(esc(t)
 const qmd = (t) => esc(t)
   .replace(/\*\*([^*]+)\*\*/g, '<span class="hl-k">$1</span>')
   .replace(/__([^_]+)__/g, '<span class="hl-e">$1</span>')
+  .replace(/##([^#]+)##/g, '<span class="hl-m">$1</span>')
   .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>')
   .replace(/\*{1,2}/g, '');
 
