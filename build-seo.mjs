@@ -900,7 +900,7 @@ const _vocab = (l) => {
   for (const s of secs) {
     const tb = s.table || [];
     if (tb.length < 4) continue;
-    if (!/كلمات|قاموس|مفردات/.test(s.h || '')) continue;
+    if (!/كلمات|قاموس|مفردات/.test(String(s.h || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647'))) continue;
     const rows = tb.filter((r) => r && r[0] && r[1] && String(r[0]).length <= 26);
     if (rows.length >= 4) return rows.map((r) => [String(r[0]), String(r[1])]);
   }

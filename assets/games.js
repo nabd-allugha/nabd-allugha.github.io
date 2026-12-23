@@ -106,7 +106,8 @@
     for (var i = 0; i < secs.length; i++) {
       var s = secs[i], tb = s.table || [];
       if (tb.length < 4) continue;
-      if (!/كلمات|قاموس|مفردات/.test(s.h || '')) continue;
+      /* العنوان بيتقارن بعد التطبيع: التشكيل والتطويل والألف والياء مش جزء من الكلمة */
+      if (!/كلمات|قاموس|مفردات/.test(String(s.h || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647'))) continue;
       var rows = tb.filter(function (r) { return r && r[0] && r[1] && String(r[0]).length <= 26; });
       if (rows.length >= 4) return rows.map(function (r) { return [String(r[0]), String(r[1])]; });
     }
