@@ -1035,3 +1035,4 @@ body.search-open{overflow:hidden}
 
 /* سطر «شهادتك جاهزة» بلون الهوية الذهبي — السطر بس */
 .certcard.ready .cc-txt small{color:var(--gold);font-weight:700}
+.ahint{font-size:12.5px;color:#7a8296;margin:2px 0 12px}

@@ -334,10 +334,6 @@ const athkarBody =
   '<p class="page-sub">أذكار الصباح والمساء الثابتة، بعدّاد بيحفظ تقدّمك على الجهاز.</p>' +
   '<div class="athkar-bar">' +
     '<input id="athkarSearch" class="athkar-search" type="search" placeholder="دوّر على ذكر…" aria-label="بحث في الأذكار">' +
-    '<div class="athkar-start">' +
-      '<button type="button" class="btn btn-sm" data-astart="m">ابدأ ورد الصباح</button>' +
-      '<button type="button" class="btn btn-line btn-sm" data-astart="e">ابدأ ورد المساء</button>' +
-    '</div>' +
   '</div>' +
   '<div class="atabs" role="tablist">' +
     ATHG.map(function (gr, gi) {
@@ -348,7 +344,7 @@ const athkarBody =
   ATHG.map(function (gr, gi) {
     var list = ATH.filter(function (x) { return x.g === gr.id; });
     return '<section class="section asection" data-agroup="' + esc(gr.id) + '"' + (gi === 0 ? '' : ' hidden') + '>' +
-      '<div class="section-head"><h2>' + esc(gr.title) + '</h2><span class="hint">' + ar(list.length) + '</span></div>' +
+      '<p class="ahint">' + arCount(list.length, 'ذكر') + ' · عدّادك بيتحفظ على الجهاز</p>' +
       list.map(aCard).join('') + '</section>';
   }).join('') +
   '</div>' +
