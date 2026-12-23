@@ -3246,6 +3246,9 @@
     else if (parts[0] === 'games') {
       var staticHub = document.querySelector('[data-games-static]');
       if (staticHub && !parts[1]) { html = null; nav = 'games'; }
+      /* دفاع إضافي: من غير أعداد الألعاب الجاهزة، الهب مايترسمش بالجافاسكريبت
+         (كان بيطلع كل كارت «قريب») — بنروح للصفحة الستاتيكية تنقّل كامل */
+      else if (!parts[1] && !window.NABD_GAME_COUNTS) { location.replace('/games/'); html = null; nav = 'games'; }
       else { html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
       title = 'الألعاب — تدريب على النحو والصرف والقراءة | ' + BRAND;
       desc = 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط، عجلة الحظ، والسلم والثعبان — لكل لعبة هدف تعليمي مكتوب.';
