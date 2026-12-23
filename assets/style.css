@@ -1051,3 +1051,6 @@ body.search-open{overflow:hidden}
 @media(max-width:380px){.foot-credit .fl{font-size:11px}}
 @media(max-width:340px){.foot-credit{padding-left:2px;padding-right:2px}.foot-credit .fl{font-size:10.5px}}
 @media(max-width:330px){.foot-credit .fl{font-size:10px}}
+.dictbox .dgrp{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.045);border:1px solid rgba(32,56,100,.08)}
+.dictbox .dgh{font-weight:700;color:#0b6e4f;font-size:15px}
+.dictbox .din{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.7;padding:8px 10px;border:1px solid rgba(32,56,100,.25);border-radius:9px;background:#fff;color:#2b2a26}

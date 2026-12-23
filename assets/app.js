@@ -388,6 +388,26 @@
     return !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
   }
 
+  /* كارت خانات كتابة بعناوين مجموعات (زي «أكمل الشكل») — نفس حفظ القاموس */
+  function boxesCard(sec, gid, li) {
+    var heads = sec.dictHeads || [];
+    var rr = sec.dictRows;
+    var out = '<div class="lvocab dict dictbox" data-dict="' + esc(gid + ':' + li) + '">';
+    heads.forEach(function (h, hi) {
+      var n = (rr && rr.length) ? (rr[hi] || 1) : (rr || 3);
+      out += '<div class="dgrp"><div class="dgh">' + esc(h) + '</div>';
+      for (var r = 0; r < n; r++) {
+        out += '<input class="din" type="text" data-k="h' + hi + 'r' + r + '" placeholder="فكرة ' + (r + 1) + '" aria-label="' + esc(h) + ' — فكرة ' + (r + 1) + '" autocomplete="off">';
+      }
+      out += '</div>';
+    });
+    out += '<div class="dictbar">' +
+      '<button type="button" class="btn btn-sm" data-dict-save>حفظ</button>' +
+      '<button type="button" class="btn btn-line btn-sm" data-dict-clear>مسح</button>' +
+      '<span class="dictmsg" data-dict-msg hidden>اتحفظ ✓</span></div></div>';
+    return out;
+  }
+
   /* «أصنع قاموسي»: خانات كتابة + حفظ في المتصفح (مفتاح لكل صف/درس) */
   function dictTable(sec, gid, li) {
     var rows = sec.table || [];
@@ -1308,7 +1328,7 @@
       c.sections.forEach(function (sec, k) {
         if (introLines && sec === c.sections[0]) return;
         if (/^نصّ الاستماع$/.test((sec.h || '').trim())) return;
-        var empty = !((sec.paras && sec.paras.length) || (sec.list && sec.list.length) || (sec.table && sec.table.length) ||
+        var empty = !((sec.paras && sec.paras.length) || (sec.list && sec.list.length) || (sec.table && sec.table.length) || (sec.dictHeads && sec.dictHeads.length) ||
           (sec.verses && sec.verses.length) || (sec.exercises && sec.exercises.length) || (sec.free && sec.free.length) ||
           (sec.blocks && sec.blocks.length) ||
           (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) || (sec.flow && sec.flow.length));
@@ -1436,7 +1456,9 @@
           var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && t.a; });
           inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
         }
-        if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
+        if (sec.dictHeads && sec.dictHeads.length) {
+          inner += boxesCard(sec, g.id, i);
+        } else if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
           inner += dictTable(sec, g.id, i);
         } else if (sec.table && isVocab(sec)) {
           inner += vocabTable(sec);

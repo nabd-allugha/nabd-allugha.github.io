@@ -120,6 +120,23 @@ const dictTable = (sec, gid, li) => {
 };
 
 const normAr = (x) => String(x || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
+const boxesCard = (sec, gid, li) => {
+  const heads = sec.dictHeads || [];
+  const rr = sec.dictRows;
+  let h = '<div class="lvocab dict dictbox" data-dict="' + esc(gid + ':' + li) + '">';
+  heads.forEach((hh, hi) => {
+    const n = (rr && rr.length) ? (rr[hi] || 1) : (rr || 3);
+    h += '<div class="dgrp"><div class="dgh">' + esc(hh) + '</div>';
+    for (let r = 0; r < n; r++) {
+      h += '<input class="din" type="text" data-k="h' + hi + 'r' + r + '" placeholder="فكرة ' + (r + 1) + '" aria-label="' + esc(hh) + ' — فكرة ' + (r + 1) + '" autocomplete="off">';
+    }
+    h += '</div>';
+  });
+  h += '<div class="dictbar"><button type="button" class="btn btn-sm" data-dict-save>حفظ</button>' +
+    '<button type="button" class="btn btn-line btn-sm" data-dict-clear>مسح</button>' +
+    '<span class="dictmsg" data-dict-msg hidden>اتحفظ ✓</span></div></div>';
+  return h;
+};
 const isVocab = (sec) => !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
 const vocabTable = (sec) => {
   const rows = sec.table || [];
@@ -573,7 +590,7 @@ for (const g of D.grades) {
       if ((sec.h || '').trim() === 'تدريبات') {
         const hasContent = !!((sec.exercises && sec.exercises.length) || (sec.list && sec.list.length) ||
           (sec.free && sec.free.length) || (sec.table && sec.table.length) ||
-          (sec.paras && sec.paras.length) || (sec.verses && sec.verses.length) ||
+          (sec.paras && sec.paras.length) || (sec.dictHeads && sec.dictHeads.length) || (sec.verses && sec.verses.length) ||
           (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) || (sec.flow && sec.flow.length));
         if (!hasContent) return;                    /* مفيش محتوى خالص: القسم بيتشال بدل كارت فاضي */
         if (EX_KEYS.has(g.id + ':' + i)) {           /* محرّك التمارين التفاعلية بيركّب في الكارت ده */
@@ -612,7 +629,9 @@ for (const g of D.grades) {
           sec.rubric.rows.map((t) => '<div class="lr-row"><span class="lr-t">' + rich(t) + '</span>' +
             _cols.map(() => '<span class="lr-c"><span class="lr-cell"></span></span>').join('') + '</div>').join('') + '</div>';
       }
-      if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
+      if (sec.dictHeads && sec.dictHeads.length) {
+        body += boxesCard(sec, g.id, i);
+      } else if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
         body += dictTable(sec, g.id, i);
       } else if (sec.table && isVocab(sec)) {
         body += vocabTable(sec);
