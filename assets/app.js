@@ -1309,7 +1309,7 @@
         var empty = !((sec.paras && sec.paras.length) || (sec.list && sec.list.length) || (sec.table && sec.table.length) ||
           (sec.verses && sec.verses.length) || (sec.exercises && sec.exercises.length) || (sec.free && sec.free.length) ||
           (sec.blocks && sec.blocks.length) ||
-          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length));
+          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) || (sec.flow && sec.flow.length));
         if (empty) return;
         /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام.
            استثناء واحد: لو الدرس ليه بيانات في محرّك التمارين التفاعلية، المحرّك هو اللي بيعرضها. */
@@ -1365,7 +1365,53 @@
                 '</div>';
             }).join('') + '</div>';
         }
-        if (sec.free && sec.free.length) {
+        var _freeLi = function (t, fi) {
+              var fk = g.id + ':' + i + ':' + k + ':' + fi;
+              var fstate = (window.NABD_PROGRESS && window.NABD_PROGRESS.assessed) ? window.NABD_PROGRESS.assessed(fk) : '';
+              var hasA = !!(t.a && String(t.a).trim());
+              return '<li class="bfree-item" data-fk="' + esc(fk) + '"' + (fstate ? ' data-fstate="' + esc(fstate) + '"' : '') + '><div class="bfree-q">' + rich(t.q) + '</div>' +
+                '<textarea class="bfree-in" rows="3" placeholder="اكتب إجابتك هنا…" style="display:block;width:100%;max-width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.8;padding:9px 11px;border:1px solid rgba(32,56,100,.28);border-radius:10px;background:#fff;color:#2b2a26;resize:vertical"></textarea>' +
+                '<div class="bfree-acts">' +
+                (hasA ? '<button type="button" class="btn btn-sm" data-free-show="1">قارن إجابتك</button>' : '') +
+                '<button type="button" class="btn btn-sm btn-line" data-free-clear="1">امسح إجابتي</button></div>' +
+                (hasA ? '<div class="bfree-ans"' + (fstate ? '' : ' hidden') + '><span class="bfree-ans-t">الإجابة النموذجية:</span>' + rich(stripOpenTag(t.a)) +
+                '<div class="bfree-grade"><span class="bfree-grade-t">قيّم إجابتك:</span>' +
+                '<button type="button" class="btn btn-sm btn-line bfg' + (fstate === 'right' ? ' on-right' : '') + '" data-free-grade="right">أجبت صح</button>' +
+                '<button type="button" class="btn btn-sm btn-line bfg' + (fstate === 'review' ? ' on-review' : '') + '" data-free-grade="review">محتاج مراجعة</button></div></div>' : '') + '</li>';
+        };
+        var _freeBox = function (lis) {
+          var _anyAns = lis.some(function (t) { return t && typeof t === 'object' && t.q && t.a; });
+          return '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + lis.map(_freeLi).join('') + '</ul></div>';
+        };
+        var _flow = (sec.flow && sec.flow.length) ? sec.flow : null;
+        if (_flow) {
+          var _runE = [], _runF = [];
+          var _flushE = function () {
+            if (!_runE.length) return;
+            var bi = bqStore.length; bqStore.push(_runE);
+            inner += '<div class="bq" data-bq="' + bi + '" data-total="' + _runE.length + '">' + quizShell() + '</div>';
+            _runE = [];
+          };
+          var _flushF = function () {
+            if (!_runF.length) return;
+            inner += _freeBox(_runF); _runF = [];
+          };
+          _flow.forEach(function (tok) {
+            var mm = /^([ef])(\d+)$/.exec(String(tok));
+            if (!mm) return;
+            if (mm[1] === 'e') {
+              _flushF();
+              var it = (sec.exercises || [])[+mm[2]];
+              if (it) _runE.push(it);
+            } else {
+              _flushE();
+              var ft = (sec.free || [])[+mm[2]];
+              if (ft) _runF.push(ft);
+            }
+          });
+          _flushE(); _flushF();
+        }
+        if (!_flow && sec.free && sec.free.length) {
           var freeHtml = '';
           sec.free.forEach(function (t, fi) {
             if (t && typeof t === 'object' && t.q) {
@@ -1404,7 +1450,7 @@
           return '<div class="vrow"><span class="vw">' + esc(r[0]) + '</span><span class="vm">' + esc(r[1]) + '</span>' +
             (r[2] ? '<span class="vx">' + rich(r[2]) + '</span>' : '') + '</div>';
         }).join('') + '</div>';
-        if (sec.exercises && sec.exercises.length) {
+        if (!_flow && sec.exercises && sec.exercises.length) {
           var bq = bqStore.length;
           bqStore.push(sec.exercises);
           inner += '<div class="bq" data-bq="' + bq + '" data-total="' + sec.exercises.length + '">' + quizShell() + '</div>';

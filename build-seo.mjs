@@ -571,7 +571,7 @@ for (const g of D.grades) {
         const hasContent = !!((sec.exercises && sec.exercises.length) || (sec.list && sec.list.length) ||
           (sec.free && sec.free.length) || (sec.table && sec.table.length) ||
           (sec.paras && sec.paras.length) || (sec.verses && sec.verses.length) ||
-          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length));
+          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) || (sec.flow && sec.flow.length));
         if (!hasContent) return;                    /* مفيش محتوى خالص: القسم بيتشال بدل كارت فاضي */
         if (EX_KEYS.has(g.id + ':' + i)) {           /* محرّك التمارين التفاعلية بيركّب في الكارت ده */
           body += '<section class="section"><div class="section-head"><h2>تدريبات</h2></div><div class="card lsec"></div></section>';
@@ -620,8 +620,30 @@ for (const g of D.grades) {
           Array.from({ length: nc }, (_, c) => '<span class="tcell">' + (r[c] ? rich(r[c]) : '') + '</span>').join('') +
           '</div>').join('') + '</div>';
       } else if (sec.table) body += (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? '<div class="khatt">' + vocabTable(sec) + '</div>' : vocabTable(sec));
+      /* ترتيب مخصّص بين البنود التفاعلية والأسئلة المفتوحة (flow: e0/f1/…) */
+      if (sec.flow && sec.flow.length) {
+        let _n = 0;
+        sec.flow.forEach((tok) => {
+          const mm = /^([ef])(\d+)$/.exec(String(tok));
+          if (!mm) return;
+          if (mm[1] === 'e') {
+            const it = (sec.exercises || [])[+mm[2]];
+            if (!it) return;
+            _n++;
+            body += '<div class="sq"><p><strong>' + ar(_n) + '.</strong> ' + qmd(it.q) + '</p>' +
+              ((it.o && it.o.length) ? '<ul>' + it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul>' : '') + '</div>';
+          } else {
+            const t = (sec.free || [])[+mm[2]];
+            if (!t) return;
+            if (t && typeof t === 'object' && t.q) {
+              body += '<div class="sq"><p>' + rich(t.q) + '</p>' +
+                (t.open || !t.a ? '' : '<details class="acc"><summary>الإجابة النموذجية</summary><div class="bfree-ans">' + rich(t.a) + '</div></details>') + '</div>';
+            } else body += '<p>' + rich(t) + '</p>';
+          }
+        });
+      }
       /* مهام مفتوحة: سؤال + الإجابة النموذجية مقفولة */
-      if (sec.free && sec.free.length) {
+      if (!(sec.flow && sec.flow.length) && sec.free && sec.free.length) {
         body += '<ul class="bfree-list">' + sec.free.map((t) => {
           if (t && typeof t === 'object' && t.q) {
             return '<li class="bfree-item"><div class="bfree-q">' + rich(t.q) + '</div>' +
@@ -631,7 +653,7 @@ for (const g of D.grades) {
         }).join('') + '</ul>';
       }
       /* تدريبات القسم: أسئلة اختيار من متعدد كما في الكتاب (التدريب التفاعلي على الصفحة نفسها) */
-      if (sec.exercises && sec.exercises.length) {
+      if (!(sec.flow && sec.flow.length) && sec.exercises && sec.exercises.length) {
         body += sec.exercises.map((it, n) => '<div class="sq"><p><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p>' +
           ((it.o && it.o.length) ? '<ul>' + it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul>' : '') + '</div>').join('');
       }
