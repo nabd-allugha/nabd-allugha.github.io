@@ -65,6 +65,9 @@
       .replace(/^\s*إجابة\s+مفتوحة\s*[\.:،]?\s*/,'');
   }
 
+  /* نصّ عنوان العمود من غير تلوين ولا وسوم — بيتحطّ على كل خانة عشان الموبايل يعرض «عنوان: قيمة» */
+  function lblOf(x) { return String(x == null ? '' : x).replace(/##/g, '').replace(/<[^>]*>/g, '').trim(); }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1431,9 +1434,10 @@
         } else if (sec.table && sec.cols) {
           var _khatt = /أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '';
           var ncols = sec.cols;
-          inner += '<div class="ltbl' + _khatt + '" style="--cols:' + ncols + '">' + sec.table.map(function (r, ri) {
+          var _hd = sec.head && sec.table[0] ? sec.table[0] : null;
+          inner += '<div class="ltbl' + _khatt + (_hd ? ' hashead' : '') + '" style="--cols:' + ncols + '">' + sec.table.map(function (r, ri) {
             var cells = '';
-            for (var c = 0; c < ncols; c++) cells += '<span class="tcell">' + (r[c] ? rich(r[c]) : '') + '</span>';
+            for (var c = 0; c < ncols; c++) cells += '<span class="tcell"' + (_hd && ri > 0 ? ' data-l="' + esc(lblOf(_hd[c])) + '"' : '') + '>' + (r[c] ? rich(r[c]) : '') + '</span>';
             return '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' + cells + '</div>';
           }).join('') + '</div>';
         } else if (sec.table) inner += '<div class="lvocab">' + sec.table.map(function (r) {

@@ -17,6 +17,9 @@ const Q = ctx.window.NABD_QUIZ || {};
 vm.runInContext(fs.readFileSync('assets/reviews.js', 'utf8'), ctx);
 const RV = ctx.window.NABD_REVIEWS || {};
 
+/* نصّ عنوان العمود — للموبايل: كل خانة بتعرض عنوانها */
+function lblOf(x) { return String(x == null ? '' : x).replace(/##/g, '').replace(/<[^>]*>/g, '').trim(); }
+
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
@@ -617,9 +620,10 @@ for (const g of D.grades) {
         sec.blocks.forEach((B) => {
           if (B.type === 'paragraph') body += '<p>' + rich(B.text).replace(/\n/g, '<br>') + '</p>';
           else if (B.type === 'table' && B.cols) {
-            body += '<div class="ltbl" style="--cols:' + B.cols + '">' + (B.rows || []).map((row, ri) =>
+            const _bhd = B.head && (B.rows || [])[0] ? B.rows[0] : null;
+            body += '<div class="ltbl' + (_bhd ? ' hashead' : '') + '" style="--cols:' + B.cols + '">' + (B.rows || []).map((row, ri) =>
               '<div class="trow' + (B.head && ri === 0 ? ' head' : '') + '">' +
-              Array.from({ length: B.cols }, (_, c) => '<span class="tcell">' + (row[c] ? rich(row[c]) : '') + '</span>').join('') +
+              Array.from({ length: B.cols }, (_, c) => '<span class="tcell"' + (_bhd && ri > 0 ? ' data-l="' + esc(lblOf(_bhd[c])) + '"' : '') + '>' + (row[c] ? rich(row[c]) : '') + '</span>').join('') +
               '</div>').join('') + '</div>';
           } else if (B.type === 'image' && B.src) {
             body += '<img src="' + esc(B.src) + '" alt="' + esc(B.alt || '') + '" loading="lazy" style="display:block;width:100%;max-width:100%;height:auto;margin:12px auto 0">';
@@ -644,9 +648,10 @@ for (const g of D.grades) {
         body += vocabTable(sec);
       } else if (sec.table && (sec.cols || 0) >= 3) {
         const nc = sec.cols;
-        body += '<div class="ltbl' + (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '') + '" style="--cols:' + nc + '">' + sec.table.map((r, ri) =>
+        const _hd2 = sec.head && sec.table[0] ? sec.table[0] : null;
+        body += '<div class="ltbl' + (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? ' khatt' : '') + (_hd2 ? ' hashead' : '') + '" style="--cols:' + nc + '">' + sec.table.map((r, ri) =>
           '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' +
-          Array.from({ length: nc }, (_, c) => '<span class="tcell">' + (r[c] ? rich(r[c]) : '') + '</span>').join('') +
+          Array.from({ length: nc }, (_, c) => '<span class="tcell"' + (_hd2 && ri > 0 ? ' data-l="' + esc(lblOf(_hd2[c])) + '"' : '') + '>' + (r[c] ? rich(r[c]) : '') + '</span>').join('') +
           '</div>').join('') + '</div>';
       } else if (sec.table) body += (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? '<div class="khatt">' + vocabTable(sec) + '</div>' : vocabTable(sec));
       /* ترتيب مخصّص بين البنود التفاعلية والأسئلة المفتوحة (flow: e0/f1/…) */

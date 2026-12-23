@@ -1062,3 +1062,14 @@ body.search-open{overflow:hidden}
 
 /* نخفي عنصر الصوت الأصلي بتاع المتصفح — التحكم كله من مشغّلنا */
 .laudio [data-la-audio]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;clip-path:inset(50%);border:0;margin:-1px;padding:0}
+
+/* ---------- الموبايل: الجداول العريضة تتفتح بعرض الشاشة بدل ما تتقصّ ---------- */
+@media (max-width:480px){
+  .ltbl.hashead{overflow-x:visible}
+  .ltbl.hashead .trow{min-width:0}
+  .ltbl.hashead .trow:not(.head){display:block}
+  .ltbl.hashead .trow:not(.head) .tcell{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 8px;align-items:baseline}
+  .ltbl.hashead .trow:not(.head) .tcell + .tcell{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(32,56,100,.13)}
+  .ltbl.hashead .trow:not(.head) .tcell[data-l]:not([data-l=""])::before{content:attr(data-l);font-weight:700;color:var(--navy);font-size:12.5px;white-space:nowrap}
+  .ltbl.hashead .trow.head{display:grid}
+}
