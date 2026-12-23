@@ -2402,9 +2402,22 @@
       (sec.paras || []).forEach(function (t) { exHtml += '<p>' + rich(t) + '</p>'; });
       if (sec.note) exHtml += '<p class="hint">' + esc(sec.note) + '</p>';
       (sec.items || []).forEach(function (it, k) {
-        exHtml += '<div class="rvitem"><p class="rvq"><strong class="rvn">' + ar(k + 1) + '.</strong> ' + rich(it.q) + '</p>' +
-          ((it.o && it.o.length) ? '<ul>' + it.o.map(function (o) { return '<li>' + rich(o) + '</li>'; }).join('') + '</ul>' : '') +
-          ((it.model || it.a) ? '<details class="acc mini"><summary>الإجابة النموذجية</summary><p>' + rich(it.model || it.a) + '</p></details>' : '') + '</div>';
+        var _n = ar(k + 1);
+        if (it.o && it.o.length >= 2 && typeof it.a === 'number') {
+          exHtml += '<div class="rvitem rvmcq" data-rvmcq="1" data-rvright="' + it.a + '">' +
+            '<p class="rvq"><strong class="rvn">' + _n + '.</strong> ' + rich(it.q) + '</p>' +
+            '<div class="rvopts" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + it.o.map(function (o, oi) {
+              return '<button type="button" class="mitem rvopt" data-rvo="' + oi + '">' + rich(o) + '</button>';
+            }).join('') + '</div>' +
+            '<p class="rvfb" data-rvfb hidden></p>' +
+            (it.w ? '<div data-rvwhy hidden>' + rich(it.w) + '</div>' : '') +
+            (it.model ? '<details class="acc mini" data-rvmodel hidden><summary>الإجابة النموذجية</summary><p>' + rich(it.model) + '</p></details>' : '') +
+            '</div>';
+        } else {
+          exHtml += '<div class="rvitem"><p class="rvq"><strong class="rvn">' + _n + '.</strong> ' + rich(it.q) + '</p>' +
+            ((it.o && it.o.length) ? '<ul>' + it.o.map(function (o) { return '<li>' + rich(o) + '</li>'; }).join('') + '</ul>' : '') +
+            ((it.model || it.a) ? '<details class="acc mini"><summary>الإجابة النموذجية</summary><p>' + rich(it.model || it.a) + '</p></details>' : '') + '</div>';
+        }
       });
       out += '<section class="section"><div class="section-head"><h2>' + esc(sec.h) + '</h2>' + (sec.book_page ? '<span class="hint">' + esc(sec.book_page) + '</span>' : '') + '</div><div class="card lsec">' + exHtml + '</div></section>';
     });
@@ -2503,6 +2516,34 @@
         fb.className = 'rvfb ' + (ok ? 'ok' : 'no');
         fb.innerHTML = (ok ? '✔ صح. ' : '✘ الإجابة: ' + esc(it.a) + '. ') + (it.w ? esc(it.w) : '');
       };
+    });
+    document.querySelectorAll('[data-rvmcq]').forEach(function (host) {
+      var right = +host.getAttribute('data-rvright');
+      var btns = host.querySelectorAll('[data-rvo]');
+      var fb = host.querySelector('[data-rvfb]');
+      var why = host.querySelector('[data-rvwhy]');
+      var model = host.querySelector('[data-rvmodel]');
+      var done = false;
+      Array.prototype.forEach.call(btns, function (b) {
+        b.onclick = function () {
+          if (done) return;
+          done = true;
+          var picked = +b.getAttribute('data-rvo');
+          var ok = picked === right;
+          Array.prototype.forEach.call(btns, function (x, xi) {
+            x.disabled = true;
+            x.classList.remove('on');
+            if (xi === right) x.classList.add('ok');
+          });
+          if (!ok) b.classList.add('no');
+          if (fb) {
+            fb.hidden = false;
+            fb.className = 'rvfb ' + (ok ? 'ok' : 'no');
+            fb.innerHTML = (ok ? '✔ إجابة صحيحة.' : '✘ إجابة غير صحيحة.') + (why ? ' ' + why.innerHTML : '');
+          }
+          if (model) model.hidden = false;
+        };
+      });
     });
   }
 
