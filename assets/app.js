@@ -130,6 +130,19 @@
 
       '<section class="section">' + lessonInfoCard(true) + '</section>' +
 
+      '<section class="section" id="installCard">' +
+        '<div class="card install">' +
+          '<span class="iicon">' + ICONS.install + '</span>' +
+          '<div class="itext"><h3>ثبّت التطبيق على موبايلك</h3><p>الموقع بيشتغل كتطبيق: أيقونة على الشاشة الرئيسية، ويفتح من غير إنترنت بعد أول مرة.</p></div>' +
+          '<button class="btn btn-navy btn-sm" id="installBtn2" type="button">تثبيت</button>' +
+        '</div>' +
+        '<div class="card installhelp" id="installHelp" hidden></div>' +
+        '<details class="howto"><summary>إزاي أثبّته لو زرار التثبيت مش ظاهر؟</summary>' +
+          '<ul><li><b>أندرويد (كروم):</b> من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>' +
+          '<li><b>آيفون (سفاري):</b> زرار المشاركة ⤴️ ثم «إضافة إلى الشاشة الرئيسية».</li></ul>' +
+        '</details>' +
+      '</section>' +
+
       '<section class="section">' +
         '<details class="acc home-acc" open>' +
         '<summary class="section-head"><h2>إيه اللي هتلاقيه هنا</h2><span class="acc-ic" aria-hidden="true"></span></summary>' +
@@ -147,18 +160,6 @@
         '<div class="grid grid-2">' + gradeCards + '</div>' +
       '</section>' +
 
-      '<section class="section" id="installCard">' +
-        '<div class="card install">' +
-          '<span class="iicon">' + ICONS.install + '</span>' +
-          '<div class="itext"><h3>ثبّت التطبيق على موبايلك</h3><p>الموقع بيشتغل كتطبيق: أيقونة على الشاشة الرئيسية، ويفتح من غير إنترنت بعد أول مرة.</p></div>' +
-          '<button class="btn btn-navy btn-sm" id="installBtn2" type="button">تثبيت</button>' +
-        '</div>' +
-        '<div class="card installhelp" id="installHelp" hidden></div>' +
-        '<details class="howto"><summary>إزاي أثبّته لو زرار التثبيت مش ظاهر؟</summary>' +
-          '<ul><li><b>أندرويد (كروم):</b> من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>' +
-          '<li><b>آيفون (سفاري):</b> زرار المشاركة ⤴️ ثم «إضافة إلى الشاشة الرئيسية».</li></ul>' +
-        '</details>' +
-      '</section>' +
 
       '<section class="section">' +
         '<div class="card">' +
