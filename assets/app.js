@@ -1455,9 +1455,9 @@
       out += gameSection(l);
     }
 
-    out += '<a class="certcard" href="/' + g.id + '/tests/' + i + '/">' +
+    out += '<a class="certcard" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
       '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
-      '<span class="cc-txt"><b>شهادة الدرس</b><small>بعد ما تخلص الدرس</small></span></a>';
+      '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
     out += '<div class="lessonnav">' +
       (prev ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i - 1) + '">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
       (next ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i + 1) + '">' + esc(next.l.title) + ' ›</a>' : '<span></span>') +
@@ -2798,6 +2798,69 @@
     return ar(d.getDate()) + ' ' + M[d.getMonth()] + ' ' + ar(d.getFullYear());
   }
 
+  function lessonCertOf(gid, idx, title) {
+    var st = pgGet(), certs = st.certs || [];
+    for (var i = certs.length - 1; i >= 0; i--) {
+      var c = certs[i];
+      if (c && c.kind === 'lesson' && String(c.grade) === String(gid) && (!title || c.lesson === title)) return c;
+    }
+    return null;
+  }
+
+  function openLessonCert(c) {
+    var m = document.querySelector('[data-lcert]');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'cmodal';
+      m.setAttribute('data-lcert', '');
+      m.innerHTML = '<div class="cmodal-in"><canvas class="qcert" data-lcanvas aria-label="شهادة"></canvas>' +
+        '<div class="btnrow"><button type="button" class="btn btn-sm" data-lsave>حفظ الشهادة كصورة</button>' +
+        '<button type="button" class="btn btn-line btn-sm" data-lprint>طباعة / PDF</button>' +
+        '<button type="button" class="btn btn-line btn-sm" data-lclose>إغلاق</button></div></div>';
+      document.body.appendChild(m);
+    }
+    var cv = m.querySelector('[data-lcanvas]');
+    m.removeAttribute('hidden');
+    try { if (window.NABD_CERT && cv) window.NABD_CERT.render(cv, certData(c)); } catch (e) {}
+    m.querySelector('[data-lsave]').onclick = function () {
+      if (!cv) return;
+      cv.toBlob(function (b) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'شهادة-' + (certName() || '') + '.png';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+      }, 'image/png');
+    };
+    m.querySelector('[data-lprint]').onclick = function () {
+      if (!cv) return;
+      var w = window.open('', '_blank');
+      if (w) {
+        var img = cv.toDataURL('image/png');
+        w.document.write('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>شهادة</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;display:grid;place-items:center;background:#fff}img{width:100%;max-width:100%;height:auto}</style></head><body><img src="' + img + '" onload="window.focus();window.print()"></body></html>');
+        w.document.close();
+      }
+    };
+    m.querySelector('[data-lclose]').onclick = function () { m.setAttribute('hidden', ''); };
+  }
+
+  function wireLessonCert() {
+    var card = document.querySelector('[data-ccg]');
+    if (!card) return;
+    var gid = card.getAttribute('data-ccg');
+    var idx = parseInt(card.getAttribute('data-cci'), 10);
+    var tEl = card.querySelector('[data-cctitle]');
+    var sEl = card.querySelector('[data-ccsub]');
+    var c = lessonCertOf(gid, idx);
+    if (!c) return;
+    card.className = 'certcard ready';
+    if (sEl) sEl.textContent = 'شهادتك جاهزة';
+    card.addEventListener('click', function (e) {
+      e.preventDefault();
+      openLessonCert(c);
+    });
+  }
+
   function certData(c) {
     var isUnit = c.kind === 'unit', isFinal = c.kind === 'final';
     var what = isUnit ? (c.unit || '') : (c.lesson || '');
@@ -3292,6 +3355,7 @@
     wireListen();
     wireDict();
     if (parts[0] === 'lesson') wireQuiz(parts[1], parseInt(parts[2], 10));
+    if (parts[0] === 'lesson') { try { wireLessonCert(); } catch (e) {} }
     if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] === 'final') wireFinalQuiz(parts[1]);
     if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && !/^unit\//.test(parts[3]) && parts[3] !== 'final') wireQuiz(parts[1], parseInt(parts[3], 10));
     if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3] && /^unit\//.test(parts[3])) wireUnitQuiz(parts[1], parseInt(parts[3].split('/')[1], 10));

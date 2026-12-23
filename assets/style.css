@@ -1026,3 +1026,9 @@ body.search-open{overflow:hidden}
 .asrc{font-size:11.5px;color:#7a8296;margin:10px 0 0;line-height:1.8}
 .asection.aflash .acard:first-of-type{outline:2px solid #d9c07a;outline-offset:2px}
 @media (max-width:680px){.bottom-nav a{padding:8px 2px;font-size:11px}}
+
+/* كارت الشهادة لما تكون الطالب خدها */
+.certcard.ready{border-color:rgba(201,162,39,.85);box-shadow:0 8px 22px -14px rgba(201,162,39,.75);cursor:pointer}
+.certcard.ready .cc-medal{background:var(--gold);border-color:#fff}
+.certcard.ready .cc-medal svg{stroke:var(--navy)}
+.certcard.ready .cc-txt small{color:#8a6a12;font-weight:700}
