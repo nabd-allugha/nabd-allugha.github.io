@@ -1463,10 +1463,7 @@
             for (var c = 0; c < ncols; c++) cells += '<span class="tcell"' + (_hd && ri > 0 ? ' data-l="' + esc(lblOf(_hd[c])) + '"' : '') + '>' + (r[c] ? rich(r[c]) : '') + '</span>';
             return '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' + cells + '</div>';
           }).join('') + '</div>';
-        } else if (sec.table) inner += '<div class="lvocab">' + sec.table.map(function (r) {
-          return '<div class="vrow"><span class="vw">' + esc(r[0]) + '</span><span class="vm">' + esc(r[1]) + '</span>' +
-            (r[2] ? '<span class="vx">' + rich(r[2]) + '</span>' : '') + '</div>';
-        }).join('') + '</div>';
+        } else if (sec.table) inner += vocabTable(sec);
         if (!_flow && sec.exercises && sec.exercises.length) {
           var bq = bqStore.length;
           bqStore.push(sec.exercises);
