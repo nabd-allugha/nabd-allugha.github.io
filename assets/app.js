@@ -3388,6 +3388,8 @@
     /* لينكات المفروض تفتح صفحة ستاتيكية كاملة (صفحات أنواع الألعاب) — من غير تدخّل الراوتر */
     if (a.hasAttribute('data-nospa')) return;
     var href = a.getAttribute('href') || '';
+    /* أي مسار تحت /games/ صفحة ستاتيكية — تنقّل كامل، مش إعادة رسم بالجافاسكريبت */
+    if (href === '/games/' || href.indexOf('/games/') === 0) return;
     if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;
     var url;
     try { url = new URL(a.href, location.origin); } catch (err) { return; }
