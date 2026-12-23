@@ -1027,8 +1027,8 @@ body.search-open{overflow:hidden}
 .asection.aflash .acard:first-of-type{outline:2px solid #d9c07a;outline-offset:2px}
 @media (max-width:680px){.bottom-nav a{padding:8px 2px;font-size:11px}}
 
-/* كارت الشهادة لما تكون الطالب خدها */
-.certcard.ready{border-color:rgba(201,162,39,.85);box-shadow:0 8px 22px -14px rgba(201,162,39,.75);cursor:pointer}
-.certcard.ready .cc-medal{background:var(--gold);border-color:#fff}
-.certcard.ready .cc-medal svg{stroke:var(--navy)}
-.certcard.ready .cc-txt small{color:#8a6a12;font-weight:700}
+
+/* تابات الأذكار */
+.atabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.atab{font:inherit;font-size:13.5px;padding:9px 14px;border-radius:999px;border:1px solid rgba(32,56,100,.22);background:#fff;color:#203864;white-space:nowrap}
+.atab.on{background:#203864;color:#fff;border-color:#203864;font-weight:700}

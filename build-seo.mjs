@@ -317,7 +317,9 @@ fs.writeFileSync('notes/index.html', page({
 }));
 urls.push(['/notes/', '0.5']);
 /* ---------- الأذكار ---------- */
-const ATH = JSON.parse(fs.readFileSync('athkar.json','utf8')).items;
+const ATHD = JSON.parse(fs.readFileSync('athkar.json','utf8'));
+const ATH = ATHD.items;
+const ATHG = ATHD.groups;
 fs.mkdirSync('athkar',{recursive:true});
 const aCard = (it) => '<article class="acard" data-aid="' + esc(it.id) + '">' +
   '<h3 class="atitle">' + esc(it.title) + '</h3>' +
@@ -337,16 +339,21 @@ const athkarBody =
       '<button type="button" class="btn btn-line btn-sm" data-astart="e">ابدأ ورد المساء</button>' +
     '</div>' +
   '</div>' +
-  '<section class="section asection" data-agroup="m" data-athkar-static="1">' +
-    '<div class="section-head"><h2>أذكار الصباح</h2><span class="hint">' + ar(ATH.filter(function(x){return x.g==='m'}).length) + '</span></div>' +
-    ATH.filter(function(x){return x.g==='m'}).map(aCard).join('') +
-  '</section>' +
-  '<section class="section asection" data-agroup="e">' +
-    '<div class="section-head"><h2>أذكار المساء</h2><span class="hint">' + ar(ATH.filter(function(x){return x.g==='e'}).length) + '</span></div>' +
-    ATH.filter(function(x){return x.g==='e'}).map(aCard).join('') +
-  '</section>' +
+  '<div class="atabs" role="tablist">' +
+    ATHG.map(function (gr, gi) {
+      return '<button type="button" class="atab' + (gi === 0 ? ' on' : '') + '" role="tab" data-atab="' + esc(gr.id) + '">' + esc(gr.title) + '</button>';
+    }).join('') +
+  '</div>' +
+  '<div data-athkar-static="1">' +
+  ATHG.map(function (gr, gi) {
+    var list = ATH.filter(function (x) { return x.g === gr.id; });
+    return '<section class="section asection" data-agroup="' + esc(gr.id) + '"' + (gi === 0 ? '' : ' hidden') + '>' +
+      '<div class="section-head"><h2>' + esc(gr.title) + '</h2><span class="hint">' + ar(list.length) + '</span></div>' +
+      list.map(aCard).join('') + '</section>';
+  }).join('') +
+  '</div>' +
   '<div class="note" style="margin-top:6px"><span>العدد بيتحفظ على الجهاز ده. لو مسحت بيانات المتصفح، العدّاد يبدأ من الأول.</span></div>' +
-  '<script>(function(){var K="nabd:athkar";function L(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}}function S(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}var st=L();function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}function paint(){var b=document.querySelectorAll("[data-acount]");for(var i=0;i<b.length;i++){var id=b[i].getAttribute("data-acount"),n=st[id]||0,t=b[i].querySelector("[data-acnum]");if(t)t.textContent=ar(n);b[i].className="acbtn"+(n?" done":"")}}document.addEventListener("click",function(e){var el=e.target,b=el.closest?el.closest("[data-acount]"):null;if(b){var id=b.getAttribute("data-acount");st[id]=(st[id]||0)+1;S(st);paint();return}var s=el.closest?el.closest("[data-astart]"):null;if(s){var g=s.getAttribute("data-astart"),sec=document.querySelector("[data-agroup="+g+"]");if(sec){sec.scrollIntoView({behavior:"smooth",block:"start"});if(sec.className.indexOf("aflash")<0)sec.className+=" aflash";setTimeout(function(){sec.className=sec.className.replace(" aflash","")},1600)}}});function N(t){return String(t||"").replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF]/g,"").replace(/[\u0623\u0625\u0622\u0671]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647").replace(/\s+/g," ")}var inp=document.getElementById("athkarSearch");if(inp){inp.addEventListener("input",function(){var q=N(inp.value.trim()),cs=document.querySelectorAll(".acard");for(var i=0;i<cs.length;i++){cs[i].hidden=!!q&&N(cs[i].textContent).indexOf(q)<0}var ss=document.querySelectorAll(".asection");for(var j=0;j<ss.length;j++){var any=false,c2=ss[j].querySelectorAll(".acard");for(var k=0;k<c2.length;k++)if(!c2[k].hidden)any=true;ss[j].hidden=!any}})}paint()})();</script>';
+  '<script>(function(){var K="nabd:athkar";function L(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}}function S(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}var st=L();function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}function paint(){var b=document.querySelectorAll("[data-acount]");for(var i=0;i<b.length;i++){var id=b[i].getAttribute("data-acount"),n=st[id]||0,t=b[i].querySelector("[data-acnum]");if(t)t.textContent=ar(n);b[i].className="acbtn"+(n?" done":"")}}function tabTo(id){var tabs=document.querySelectorAll("[data-atab]");for(var i=0;i<tabs.length;i++){tabs[i].className="atab"+(tabs[i].getAttribute("data-atab")===id?" on":"")}var secs=document.querySelectorAll("[data-agroup]");for(var j=0;j<secs.length;j++){var g=secs[j].getAttribute("data-agroup");secs[j].hidden=(g!==id)||secs[j].getAttribute("data-nohit")==="1"}}document.addEventListener("click",function(e){var el=e.target,tb=el.closest?el.closest("[data-atab]"):null;if(tb){tabTo(tb.getAttribute("data-atab"));return}var b=el.closest?el.closest("[data-acount]"):null;if(b){var id=b.getAttribute("data-acount");st[id]=(st[id]||0)+1;S(st);paint();return}var s=el.closest?el.closest("[data-astart]"):null;if(s){var g=s.getAttribute("data-astart");tabTo(g);var sec=document.querySelector("[data-agroup="+g+"]");var c=sec&&sec.querySelector(".acard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}});function N(t){return String(t||"").replace(/[ً-ْٰـۖ-ࣰۭ-ࣿ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ")}var inp=document.getElementById("athkarSearch");if(inp){inp.addEventListener("input",function(){var q=N(inp.value.trim()),secs=document.querySelectorAll("[data-agroup]"),best="";for(var j=0;j<secs.length;j++){var cs=secs[j].querySelectorAll(".acard"),hit=0;for(var i=0;i<cs.length;i++){var ok=!q||N(cs[i].textContent).indexOf(q)>-1;cs[i].hidden=!ok;if(ok)hit++}secs[j].setAttribute("data-nohit",hit?"0":"1");if(hit&&!best)best=secs[j].getAttribute("data-agroup")}if(!q){secs[0]&&tabTo(secs[0].getAttribute("data-agroup"));return}if(best)tabTo(best);else tabTo("__none")})}paint()})();</script>';
 fs.writeFileSync('athkar/index.html', page({
   title: 'أذكار الصباح والمساء | ' + BRAND,
   desc: 'أذكار الصباح والمساء الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.',
