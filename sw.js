@@ -1,5 +1,5 @@
-/* مولّد وقت البناء — نسخة 07fd3b58-0e78da6a-702d9b4e-f70b4ad5-040129eb */
-const V = "07fd3b58-0e78da6a-702d9b4e-f70b4ad5-040129eb";
+/* مولّد وقت البناء — نسخة 07fd3b58-0e78da6a-702d9b4e-f70b4ad5-fe0874c9 */
+const V = "07fd3b58-0e78da6a-702d9b4e-f70b4ad5-fe0874c9";
 const CACHE = 'nabd-' + V;
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
