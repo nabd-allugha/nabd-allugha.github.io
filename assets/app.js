@@ -3589,7 +3589,7 @@
           '<span class="hres-body"><span class="hres-t">' + esc(r.t) + '</span>' +
           (sub ? '<span class="hres-s">' + esc(sub) + '</span>' : '') +
           (r.why ? '<span class="hres-w">' + esc(r.why) + '</span>' : '') + '</span>' +
-          '<span class="hres-a" aria-hidden="true">‹</span></a>';
+          '<span class="hres-a" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span></a>';
       }
       box.innerHTML = h;
       box.hidden = false;
