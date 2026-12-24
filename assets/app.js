@@ -4533,56 +4533,21 @@ document.addEventListener('click', function (e) {
   }
 });
 
-/* مشاركة الدرس: شيت فيه نسخ · واتساب · تليجرام · المزيد */
-function shareLessonUrl() {
-  var url = location.origin + location.pathname;
-  var m = (location.hash || '').match(/^#\/lesson\/(p\d)\/(\d+)/);
-  if (m) url = location.origin + '/' + m[1] + '/lesson/' + m[2] + '/';
-  return url.replace(/[?&](n|v)=[^&#]*/g, '').replace(/\?$/, '').replace(/\?&/, '?');
-}
-function closeShareSheet() {
-  var ov = document.querySelector('.shsh-ov');
-  if (!ov) return;
-  ov.classList.remove('on');
-  setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 180);
-}
-function openShareSheet(url, title) {
-  closeShareSheet();
-  var enc = encodeURIComponent(url), encT = encodeURIComponent(title);
-  var canShare = !!(navigator.share && navigator.canShare ? true : navigator.share);
-  var ov = document.createElement('div');
-  ov.className = 'shsh-ov';
-  ov.innerHTML = '<div class="shsh" role="dialog" aria-modal="true" aria-label="مشاركة الدرس">' +
-    '<div class="shsh-h"><b>شارك الدرس</b><button type="button" class="shsh-x" aria-label="إغلاق">×</button></div>' +
-    '<div class="shsh-g">' +
-    '<button type="button" class="shsh-b" data-sh-copy="1"><span class="shsh-i">🔗</span><span class="shsh-t">نسخ اللينك</span></button>' +
-    '<a class="shsh-b" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">💬</span><span class="shsh-t">واتساب</span></a>' +
-    '<a class="shsh-b" href="https://t.me/share/url?url=' + enc + '&text=' + encT + '" target="_blank" rel="noopener"><span class="shsh-i">✈️</span><span class="shsh-t">تليجرام</span></a>' +
-    (canShare ? '<button type="button" class="shsh-b" data-sh-more="1"><span class="shsh-i">⋯</span><span class="shsh-t">المزيد</span></button>' : '') +
-    '</div></div>';
-  document.body.appendChild(ov);
-  requestAnimationFrame(function () { ov.classList.add('on'); });
-  ov.addEventListener('click', function (ev) {
-    if (ev.target === ov) { closeShareSheet(); return; }
-    if (ev.target.closest('.shsh-x')) { closeShareSheet(); return; }
-    var cp = ev.target.closest('[data-sh-copy]');
-    if (cp) {
-      var lab = cp.querySelector('.shsh-t'), t0 = lab.textContent;
-      var ok = function () { lab.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { lab.textContent = t0; }, 2000); };
-      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(ok).catch(function () { window.prompt('انسخ اللينك:', url); }); }
-      else { window.prompt('انسخ اللينك:', url); }
-      return;
-    }
-    if (ev.target.closest('[data-sh-more]')) {
-      closeShareSheet();
-      try { navigator.share({ title: title, url: url }).catch(function () {}); } catch (e) {}
-    }
-  });
-  document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { closeShareSheet(); document.removeEventListener('keydown', esc); } });
-}
+/* مشاركة الدرس */
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest ? e.target.closest('[data-sharelesson]') : null;
   if (!b) return;
   e.preventDefault();
-  openShareSheet(shareLessonUrl(), document.title || 'نبض اللغة العربية');
+  var url = location.origin + location.pathname;
+  var m = (location.hash || '').match(/^#\/lesson\/(p\d)\/(\d+)/);
+  if (m) url = location.origin + '/' + m[1] + '/lesson/' + m[2] + '/';
+  var title = document.title || 'نبض اللغة العربية';
+  if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+  var sub = b.querySelector('[data-ccshare]') || b.querySelector('.nst small');
+  var done = function () {
+    if (sub) { var t2 = sub.textContent; sub.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { sub.textContent = t2; }, 2000); return; }
+    var t = b.textContent; b.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { b.textContent = t; }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('انسخ اللينك:', url); }); }
+  else { window.prompt('انسخ اللينك:', url); }
 });
