@@ -3614,7 +3614,8 @@
       if (staticHub && !parts[1]) { html = null; nav = 'games'; }
       /* دفاع إضافي: من غير أعداد الألعاب الجاهزة، الهب مايترسمش بالجافاسكريبت
          (كان بيطلع كل كارت «قريب») — بنروح للصفحة الستاتيكية تنقّل كامل */
-      else if (!parts[1] && !window.NABD_GAME_COUNTS) { location.replace('/games/'); html = null; nav = 'games'; }
+      /* الهب بترسم جوّه التطبيق زي المذكرات: بنحمّل محرّك الألعاب والأعداد عند الطلب
+         بدل ما نعيد تحميل الصفحة كلها (كان بيحسّ بضغطتين) */
       else { html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
       title = 'الألعاب — تدريب على النحو والصرف والقراءة | ' + BRAND;
       desc = 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط، عجلة الحظ، والسلم والثعبان — لكل لعبة هدف تعليمي مكتوب.';
@@ -3658,7 +3659,20 @@
     /* قسم فيه تمارين تفاعلية جديدة: يتفتح عشان الطالب يشوفها */
     try { if (window.__nabdOpenEx) window.__nabdOpenEx(); } catch (e) {}
 
-    if (parts[0] === 'games' && window.NABD_gamesPage) window.NABD_gamesPage(document.querySelector('[data-games-static]') || document.getElementById('gamesHost'), parts.slice(1));
+    if (parts[0] === 'games') {
+      var _gh = document.querySelector('[data-games-static]') || document.getElementById('gamesHost');
+      /* أعداد الألعاب لازم تكون موجودة قبل الرسم — من غيرها كل كارت بيطلع «قريب» */
+      if (!window.NABD_GAME_COUNTS && _gh) {
+        _gh.innerHTML = '<p class="page-sub">بنجهّز الألعاب…</p>';
+        ensureScript('NABD_GAME_COUNTS', '/assets/gcounts.js', function () {
+          ensureScript('NABD_gamesPage', '/assets/games.min.js', function () {
+            if (parts[0] === 'games') render();
+          });
+        });
+      } else if (_gh && window.NABD_gamesPage) {
+        try { window.NABD_gamesPage(_gh, parts.slice(1)); } catch (eG) {}
+      }
+    }
     setActive(nav);
     wireUnits();
     wireToc();
@@ -3776,7 +3790,7 @@
     if (a.hasAttribute('data-nospa')) return;
     var href = a.getAttribute('href') || '';
     /* أي مسار تحت /games/ صفحة ستاتيكية — تنقّل كامل، مش إعادة رسم بالجافاسكريبت */
-    if (href === '/games/' || href.indexOf('/games/') === 0) return;
+    if (href.indexOf('/games/') === 0 && href !== '/games/') return;
     if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;
     var url;
     try { url = new URL(a.href, location.origin); } catch (err) { return; }
