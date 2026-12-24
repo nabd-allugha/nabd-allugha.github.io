@@ -761,7 +761,8 @@
         stage.innerHTML = '<p class="gq2">كوّن الكلمة اللي معناها: ' + esc(q.q) + '</p>' +
           '<div class="gspell" data-built>' + (picked.length ? picked.map(function (k, n) { return '<button type="button" class="gsp-l" data-p="' + n + '">' + esc(letters[k]) + '</button>'; }).join('') : '<span class="gsp-hint">دوس على الحروف بالترتيب</span>') + '</div>' +
           '<div class="gsp-letters">' + letters.map(function (c, k) { return '<button type="button" class="gsp-b" data-l="' + k + '"' + (used[k] ? ' disabled' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>' +
-          (picked.length ? '<div class="gsp-acts"><button type="button" class="gsp-clear">امسح</button></div>' : '') +
+          '<div class="gsp-acts">' + (picked.length ? '<button type="button" class="gsp-clear">امسح</button>' : '') +
+            '<button type="button" class="gsp-skip">تخطي</button></div>' +
           '<div class="gfb" data-fb></div>';
         stage.querySelectorAll('.gsp-b').forEach(function (b) {
           b.onclick = function () {
@@ -785,6 +786,14 @@
         if (clr) clr.onclick = function () {
           if (lock) return;
           picked = []; used = letters.map(function () { return false; }); paint();
+        };
+        var skp = stage.querySelector('.gsp-skip');
+        if (skp) skp.onclick = function () {
+          if (lock) return;
+          lock = true;
+          var fb2 = stage.querySelector('[data-fb]');
+          if (fb2) { fb2.className = 'gfb ok'; fb2.textContent = 'الإجابة: ' + q.a; }
+          setTimeout(function () { if (next()) { picked = []; letters = shuffle(graphemes(word)); drawSpell(); } else finishLine(); }, 2200);
         };
         var fb = stage.querySelector('[data-fb]');
         if (fb && fbMsg) { fb.className = 'gfb ' + (fbMsg.ok ? 'ok' : 'bad'); fb.textContent = fbMsg.t; }
