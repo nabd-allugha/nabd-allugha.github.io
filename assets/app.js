@@ -1665,6 +1665,8 @@
     var _nsQ = quizItems(g.id, i);
     var _nsEx = (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) || null;
     var _nsExN = _nsEx ? (_nsEx.length || 0) : 0;
+    var _nsExSec = '';
+    secs.forEach(function (x) { if (!_nsExSec && /تدريب/.test(normAr(x.h || ''))) _nsExSec = x.id; });
     var _nsUi = (g.units || []).indexOf(cur.unit);
     var _nsUnit = (cur.unit && cur.unit.title) ? cur.unit.title : '';
     var _nsc = function (icon, t, sub, attrs) {
@@ -1678,6 +1680,7 @@
     if (_nsGN) _nsCards += _nsc(ICONS.game, 'الألعاب', _nsGN + ' ألعاب على الدرس', { sec: 'game' });
     if (_nsQ) _nsCards += _nsc(ICONS.rate, 'اختبار الدرس', _nsQ.length + ' أسئلة', { sec: 'quiz' });
     if (_nsExN) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', _nsExN + ' أسئلة على الدرس', { sec: 'exs' });
+    else if (_nsExSec) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', 'أسئلة على الدرس من الكتاب', { sec: _nsExSec });
     if (_nsUi > -1) _nsCards += _nsc(ICONS.book, 'اختبارات الوحدة', _nsUnit, { href: '#/grade/' + g.id + '/tests/unit/' + _nsUi });
     _nsCards += _nsc(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
     _nsCards += _nsc(ICONS.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/' });
