@@ -96,8 +96,11 @@ function withRev(u, res) {
 const AUDIO_RE = /\\.(mp3|m4a|ogg|wav|aac|apk)$/i;
 
 /* install خفيف (الأساسيات بس) → تفعيل فوري → تنزيل باقي المحتوى في الخلفية */
-const CONC = 3;
+const CONC = 2;
 const state = { done: 0, total: 0, ready: false, started: false, bytes: 0, redl: [] };
+/* التنزيل بيقف لما يكون فيه تنقّل أو استخدام — صفحة المستخدم دايمًا الأولوية */
+let quietUntil = 0;
+function hold(ms) { quietUntil = Math.max(quietUntil, Date.now() + (ms || 5000)); }
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
 const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
 const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz\.min\.js/.test(e.u); }).map(function (e) { return e.u; });
@@ -150,8 +153,9 @@ async function downloadAll() {
       }
       state.done++;
       if (state.done % 5 === 0 || state.done >= state.total) report();
-      /* فاصل صغير بين الملفات عشان التنزيل ما يزاحمش القراءة */
-      await new Promise(function (res) { setTimeout(res, 60); });
+      /* فاصل صغير بين الملفات، ووقفة كاملة لو المستخدم بيتنقّل أو بيقرأ */
+      await new Promise(function (res) { setTimeout(res, 120); });
+      while (Date.now() < quietUntil) { await new Promise(function (res) { setTimeout(res, 400); }); }
     }
   }
   const ws = [];
@@ -169,6 +173,7 @@ function kick() {
 
 let idleTimer = null;
 self.addEventListener('message', function (e) {
+  if (e.data && e.data.nabd === 'kick') { if (!state.started) kick(); return; }
   if (e.data && e.data.nabd === 'status' && e.source) {
     try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes, redl: state.redl }); } catch (err) {}
     /* مش بننزّل فورًا: بنستنى ١٢ ثانية بعد فتح الصفحة عشان ما نزاحمش الاستخدام */
@@ -216,6 +221,8 @@ function norm(u) {
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
+  /* أي طلب من الصفحة = المستخدم بيستخدم التطبيق: نوقف التنزيل الخلفي شوية */
+  hold(req.mode === 'navigate' ? 6000 : 2500);
   const u = new URL(req.url);
   if (u.origin !== self.location.origin) return;
   if (AUDIO_RE.test(u.pathname) || u.pathname.indexOf('/audio/') === 0) return; /* الصوت: نت بس */
