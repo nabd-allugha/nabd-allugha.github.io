@@ -6,7 +6,10 @@ for f in data listen reviews quiz sound cert progress app games; do
 done
 [ -f assets/style.css ] && npx --yes esbuild assets/style.css --minify --charset=utf8 --outfile=assets/style.min.css >/dev/null 2>&1
 node split-data.mjs
+node build-search.mjs
 for f in assets/data-core.js assets/d/p1.js assets/d/p2.js assets/d/p3.js assets/d/p4.js assets/d/p5.js assets/d/p6.js; do [ -f "$f" ] && npx --yes esbuild "$f" --minify --charset=utf8 --outfile="${f%.js}.min.js" >/dev/null 2>&1; done
+node check-textlen.mjs
+node check-fragments-a0b2d87e.mjs
 node check-dupes.mjs
 node check-approved.mjs
 rm -rf games listen   # صفحات الألعاب/الاستماع بتتولّد من جديد — من غير مسح بتفضل نسخ قديمة

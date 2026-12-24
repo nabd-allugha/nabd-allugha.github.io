@@ -103,7 +103,8 @@ let quietUntil = 0;
 function hold(ms) { quietUntil = Math.max(quietUntil, Date.now() + (ms || 5000)); }
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
 const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
-const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz\.min\.js/.test(e.u); }).map(function (e) { return e.u; });
+/* فهرس البحث كبير (حوالي ١٫٢ ميجا) — مش في التنزيل الأول، بيتخزّن في الخلفية بعد كده */
+const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz\.min\.js/.test(e.u) && e.u !== '/assets/search-index.min.js'; }).map(function (e) { return e.u; });
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {

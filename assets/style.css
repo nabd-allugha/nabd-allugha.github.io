@@ -1229,3 +1229,19 @@ a.icon-btn:hover{text-decoration:none}
 
 /* حجز مساحة لصفحات بتركّب محتواها بعد الرسم (الألعاب/أذكار) عشان الفوتر ما ينطش */
 #gamesHost, [data-athkar-slot]{min-height:72vh}
+
+/* الجداول والشرائح ما تخرجش عن عرض الشاشة */
+.lvocab,.lvocab .vhead,.lvocab .vrow{max-width:100%;box-sizing:border-box}
+.vrow>*,.vhead>*{min-width:0}
+.vx{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.ltoc-list{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.toc-chip{max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:start}
+@media (max-width:420px){
+  .vrow,.vhead{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+}
+/* الأعمدة الثلاثة (lv3): من غير max-content على الموبايل — الكلمة الطويلة كانت بتوسّع الصف */
+@media (max-width:420px){
+  .lvocab.lv3 .vhead,.lvocab.lv3 .vrow{grid-template-columns:minmax(0,30%) minmax(0,32%) minmax(0,1fr)}
+  .lvocab.lv3 .vw,.lvocab.lv3 .vm,.lvocab.lv3 .vx{white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .lvocab{width:100%}
+}

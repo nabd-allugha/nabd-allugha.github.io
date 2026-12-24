@@ -3358,12 +3358,29 @@
     }
   }
 
-  /* ---------------- بحث في الموقع ---------------- */
-  var SEARCH_INDEX = null;
+  /* ---------------- بحث في الموقع ----------------
+     الفهرس الجاهز بيتبني في البناء من كل الدروس والمراجعات والمذكرات
+     (assets/search-index.min.js) وبيتحمّل أول ما المستخدم يفتح البحث.
+     لو الملف مش موجود (أوفلاين أول مرة) بنرجع نبني من اللي محمّل في الصفحة. */
+  var SEARCH_INDEX = null;   /* [{t: العنوان, k: النوع, u: اللينك, x: كلمات الصفحة}] */
+  var SEARCH_STATE = 0;      /* 0 = لسه، 1 = بيحمّل، 2 = جاهز */
+  var SEARCH_WAIT = [];
+
   function normAr(x) {
-    return (x || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    return String(x || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[^\u0621-\u064Aa-zA-Z0-9\u0660-\u0669]+/g, ' ')
       .replace(/\s+/g, ' ').trim();
+  }
+  function indexPages(pages) {
+    var idx = [];
+    for (var i = 0; i < pages.length; i++) {
+      var p = pages[i];
+      if (!p || !p[0] || !p[2]) continue;
+      idx.push({ t: p[0], k: p[1] || '', u: p[2], x: p[3] || '' });
+    }
+    return idx;
   }
   function buildSearchIndex() {
     var idx = [];
@@ -3372,7 +3389,7 @@
       flatLessons(g).forEach(function (x, i) {
         if (!x.l.content) return;
         var txt = (x.l.content.sections || []).map(function (sc) {
-          return (sc.paras || []).join(' ') + ' ' + (sc.list || []).join(' ');
+          return (sc.h || '') + ' ' + (sc.paras || []).join(' ') + ' ' + (sc.list || []).join(' ');
         }).join(' ');
         idx.push({ t: x.l.title, k: g.short + ' · ' + x.l.type, u: '/' + g.id + '/lesson/' + i + '/',
           x: normAr(x.l.title + ' ' + x.l.type + ' ' + x.unit.title + ' ' + g.label + ' ' + g.short + ' ' + txt) });
@@ -3383,25 +3400,59 @@
     });
     return idx;
   }
+  function searchReady(cb) {
+    if (SEARCH_STATE === 2) { cb(); return; }
+    SEARCH_WAIT.push(cb);
+    if (SEARCH_STATE === 1) return;
+    SEARCH_STATE = 1;
+    function done() {
+      SEARCH_STATE = 2;
+      var q = SEARCH_WAIT; SEARCH_WAIT = [];
+      for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+    }
+    function use() { SEARCH_INDEX = indexPages(window.NABD_SEARCH.pages); done(); }
+    function fallback() { SEARCH_INDEX = buildSearchIndex(); done(); }
+    if (window.NABD_SEARCH && window.NABD_SEARCH.pages) { use(); return; }
+    var el = document.createElement('script');
+    el.src = '/assets/search-index.min.js';
+    el.defer = true;
+    el.onload = function () { if (window.NABD_SEARCH && window.NABD_SEARCH.pages) use(); else fallback(); };
+    el.onerror = fallback;
+    document.head.appendChild(el);
+  }
   function runSearch(q) {
-    if (!SEARCH_INDEX) SEARCH_INDEX = buildSearchIndex();
+    if (!SEARCH_INDEX || !SEARCH_INDEX.length) return [];
     var n = normAr(q);
     if (!n) return [];
     var words = n.split(' ').filter(Boolean);
+    var N = SEARCH_INDEX.length, df = {}, i, w;
+    /* الكلمات اللي في صفحات قليلة بترجّح نتيجتها — «المفعول» أهم من «فيه» */
+    for (i = 0; i < words.length; i++) {
+      df[words[i]] = 0;
+      for (var k = 0; k < N; k++) if (SEARCH_INDEX[k].x.indexOf(words[i]) > -1) df[words[i]]++;
+    }
+    var rarity = 0, known = 0;
+    for (i = 0; i < words.length; i++) if (df[words[i]]) { known++; rarity += 1 - df[words[i]] / N; }
+    rarity = known ? rarity / known : 0;
     var hits = [];
     SEARCH_INDEX.forEach(function (it) {
       var title = normAr(it.t), score = 0;
       if (title.indexOf(n) === 0) score = 100;
       else if (title.indexOf(n) > -1) score = 80;
-      else if (it.x.indexOf(n) > -1) score = 50;
+      else if (it.x.indexOf(n) > -1) score = 60;
       else {
-        var all = words.every(function (w) { return it.x.indexOf(w) > -1; });
-        if (all) score = 30;
+        var all = true, any = false;
+        for (var j = 0; j < words.length; j++) {
+          if (!df[words[j]]) continue;          /* كلمة مش في الفهرس أصلاً: متتحسبش */
+          any = true;
+          if (it.x.indexOf(words[j]) === -1) { all = false; break; }
+        }
+        if (any && all) score = 40 + Math.round(20 * rarity);
       }
       if (score) hits.push({ it: it, score: score });
     });
     hits.sort(function (a, b) { return b.score - a.score; });
-    return hits.slice(0, 10).map(function (h) { return h.it; });
+    return hits.slice(0, 12).map(function (h) { return h.it; });
   }
   function wireSearch() {
     var btn = document.getElementById('searchBtn');
@@ -3415,18 +3466,14 @@
       document.body.classList.add('search-open');
       input.value = '';
       list.innerHTML = '';
+      searchReady(function () {});   /* نجهّز الفهرس قبل ما يكتب */
       setTimeout(function () { input.focus(); }, 40);
     }
     function shut() {
       panel.hidden = true;
       document.body.classList.remove('search-open');
     }
-    btn.addEventListener('click', function () { if (panel.hidden) open(); else shut(); });
-    if (close) close.addEventListener('click', shut);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) shut(); });
-    input.addEventListener('input', function () {
-      var q = input.value.trim();
-      if (q.length < 2) { list.innerHTML = ''; return; }
+    function render(q) {
       var res = runSearch(q);
       if (!res.length) {
         list.innerHTML = '<li class="sp-empty">مفيش نتيجة. جرّب كلمة تانية، أو كلّم الأستاذ على واتساب.</li>';
@@ -3435,6 +3482,19 @@
       list.innerHTML = res.map(function (r) {
         return '<li><a class="sp-hit" href="' + r.u + '"><strong>' + esc(r.t) + '</strong><span>' + esc(r.k) + '</span></a></li>';
       }).join('');
+    }
+    btn.addEventListener('click', function () { if (panel.hidden) open(); else shut(); });
+    if (close) close.addEventListener('click', shut);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) shut(); });
+    input.addEventListener('input', function () {
+      var q = input.value.trim();
+      if (q.length < 2) { list.innerHTML = ''; return; }
+      if (SEARCH_STATE !== 2) {
+        list.innerHTML = '<li class="sp-empty">بندوّر…</li>';
+        searchReady(function () { if (input.value.trim() === q) render(q); });
+        return;
+      }
+      render(q);
     });
   }
 
