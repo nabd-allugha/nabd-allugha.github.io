@@ -2485,7 +2485,7 @@
       out += '<div class="rtbl" style="--cols:' + head.length + '">' +
         [head].concat(cells).map(function (r, i) {
           return '<div class="rtrow' + (i === 0 ? ' head' : '') + '">' +
-            Array.from({ length: head.length }, function (_, c) { return '<span class="tcell">' + rich(r[c] || '') + '</span>'; }).join('') +
+            Array.from({ length: head.length }, function (_, c) { return '<span class="tcell"' + (i > 0 && head[c] ? ' data-l="' + esc(String(head[c]).replace(/[*#]/g, '')) + '"' : '') + '>' + rich(r[c] || '') + '</span>'; }).join('') +
             '</div>';
         }).join('') + '</div>';
     }
