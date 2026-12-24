@@ -1,12 +1,22 @@
 {
- "v": 1798107461424,
+ "v": 1798107547816,
  "doc": {
   "banner": {
    "show": true,
    "title": "",
    "line": ""
   },
+  "teacherWord": {
+   "text": "اختبار الحفظ — النص اللي الأستاذ هيكتبه."
+  },
   "booklets": []
  },
- "prev": null
+ "prev": {
+  "banner": {
+   "show": true,
+   "title": "",
+   "line": ""
+  },
+  "booklets": []
+ }
 }
