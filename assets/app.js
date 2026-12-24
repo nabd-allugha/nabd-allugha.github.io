@@ -164,16 +164,7 @@
       '</section>' +
 
 
-      '<section class="section">' +
-        '<div class="card">' +
-          '<div class="booklet">' +
-            '<div class="cover"><strong>القواعد النحوية والإملائية</strong><small>خامسة ابتدائي</small></div>' +
-            '<div class="binfo"><h3>مذكرة خامسة ابتدائي</h3>' +
-            '<p>' + esc(D.booklets[0].desc) + '</p>' +
-            '<a class="btn btn-line btn-sm" href="#/notes">شوف تفاصيل المذكرة</a></div>' +
-          '</div>' +
-        '</div>' +
-      '</section>' +
+      '<section class="section">' + homeBooklets() + '</section>' +
     '</div>';
   }
 
@@ -2625,6 +2616,27 @@
   function pageName() {
     var h = document.querySelector('.page-title') || document.querySelector('h1');
     return h ? (h.textContent || '').trim() : 'نبض اللغة العربية';
+  }
+
+
+  /* كروت المذكرات في الرئيسية: بتتقرا كلها من D.booklets فأي مذكرة جديدة تظهر لوحدها */
+  function homeBooklets() {
+    return (D.booklets || []).map(function (b) {
+      var body;
+      if (b.points && b.points.length) {
+        var pts = '<ul class="memo-list">' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        var pr = b.priceText
+          ? '<p class="price memo-price">' + b.priceText.lines.map(function (x) { return '<strong>' + esc(x) + '</strong>'; }).join('') + '</p>' : '';
+        body = '<h3>' + esc(b.title) + '</h3>' + pts + pr;
+      } else {
+        body = '<h3>مذكرة ' + esc(b.grade) + '</h3><p>' + esc(b.desc) + '</p>';
+      }
+      return '<div class="card"><div class="booklet">' +
+        '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
+        '<div class="binfo">' + body +
+        '<a class="btn btn-line btn-sm" href="#/notes">شوف تفاصيل المذكرة</a></div>' +
+        '</div></div>';
+    }).join('');
   }
 
   function notesView() {

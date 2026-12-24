@@ -347,7 +347,17 @@ const homeBody =
   '<h1>الأستاذ تميم عبدالتواب</h1>' +
   '<p class="lead">شرح النحو والصرف وقراءة النصوص، على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ — من رابعة ابتدائي لتالتة إعدادي.</p></section>' +
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
-  '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>';
+  '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
+  '<section class="section">' + (D.booklets || []).map((b) => {
+    const body = (b.points && b.points.length)
+      ? '<h3>' + esc(b.title) + '</h3><ul class="memo-list">' + b.points.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        (b.priceText ? '<p class="price memo-price">' + b.priceText.lines.map((x) => '<strong>' + esc(x) + '</strong>').join('') + '</p>' : '')
+      : '<h3>مذكرة ' + esc(b.grade) + '</h3><p>' + esc(b.desc) + '</p>';
+    return '<div class="card"><div class="booklet">' +
+      '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
+      '<div class="binfo">' + body + '<a class="btn btn-line btn-sm" href="/notes/">شوف تفاصيل المذكرة</a></div>' +
+      '</div></div>';
+  }).join('') + '</section>';
 fs.writeFileSync('index.html', page({
   verify: 'tVCf2NSXA1VCKOBpUPOrMkKhfZKqUGyh1GN9fVkids0',
   title: 'نبض اللغة العربية — الأستاذ تميم عبدالتواب | شرح وتدريبات اللغة العربية',
