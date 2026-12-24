@@ -199,12 +199,31 @@
     var secs = (l.content && l.content.sections) || [];
     for (var i = 0; i < secs.length; i++) {
       var s = secs[i], h = bare(s.h || '').trim();
-      if (!/^(?:ال)?نص/.test(h)) continue;
+      if (!/^(?:ال)?(?:نص|قراء|درس|موضوع)/.test(h)) continue;
       if (NOT_TEXT_SEC.test(h)) continue;
       if ((s.verses || []).length >= 3 || (s.paras || []).filter(paraOK).length >= 2) return s;
     }
     return null;
   }
+  /* بديل آمن: أكبر سكشن فقراته نضيفة (مش شرح ولا تحليل) — لو الدرس عنوانه مش «نص…» */
+  var DIRTY = /\*\*|@@|المعنى|لماذا|مثال|جمالي|إعراب|اعراب|قاعدة|وزن|ملحوظة|تنبيه/;
+  function cleanSection(l) {
+    var secs = (l.content && l.content.sections) || [], best = null, bestN = 0;
+    secs.forEach(function (s) {
+      var h = bare(s.h || '').trim();
+      if (NOT_TEXT_SEC.test(h)) return;
+      var ps = (s.paras || []).filter(function (p) {
+        var t = String(p);
+        if (!paraOK(t)) return false;
+        if (DIRTY.test(bare(t))) return false;
+        if (/\*\*|@@/.test(t)) return false;
+        return true;
+      });
+      if (ps.length >= 2 && ps.length > bestN) { best = { paras: ps }; bestN = ps.length; }
+    });
+    return best;
+  }
+
   /* كروت لعبة الترتيب: أبيات القصيدة أو جُمل النصّ بترتيبها في الدرس — من غير أي صياغة جديدة */
   function orderLines(l) {
     var t = textSection(l);
@@ -313,7 +332,7 @@
         else if (tid === 'spell' || tid === 'whoami') ok = vocab(l).length >= 4;
         else if (tid === 'blank') ok = blankItems(l, 3).length >= 3;
         else if (tid === 'wordsearch') ok = wordsFor(l, 4).length >= 4;
-        else if (tid === 'order') ok = !!(orderLines(l) || verseSection(l));
+        else if (tid === 'order') ok = !!(orderLines(l) || cleanSection(l));
         else ok = !!gameData(l, tid);
         if (ok) res.push({ gid: g.id, gshort: g.short || g.label, idx: i, title: l.title, type: l.type, lesson: l });
       });
@@ -518,7 +537,26 @@
       cuts.forEach(function (c) { out.push(t.slice(prev, c)); prev = c; });
       out.push(t.slice(prev));
     });
-    return out;
+    /* كارت طويل أوي على الموبايل: يتقصّ عند ؛ أو ، من غير أي تغيير في النص */
+    var capped = [];
+    out.forEach(function (card) {
+      var stack = [card];
+      while (stack.length) {
+        var c = stack.shift();
+        if (c.length <= 260) { capped.push(c); continue; }
+        var mid = Math.round(c.length / 2), best = -1, bestD = 1e9;
+        for (var q = 0; q < c.length; q++) {
+          var ch = c.charAt(q);
+          if (ch === '\u061B' || ch === '\u060C') {
+            var dd = Math.abs(q - mid);
+            if (dd < bestD) { bestD = dd; best = q + 1; }
+          }
+        }
+        if (best <= 0) { capped.push(c); continue; }
+        stack.unshift(c.slice(best), c.slice(0, best));
+      }
+    });
+    return capped;
   }
 
   function buildQ(tid, gid, idx) {
@@ -535,7 +573,7 @@
     else if (tid === 'whoami') Q = vocab(l).filter(function (r) { return !/[\s]/.test(String(r[0]).trim()); }).map(function (r) { return { q: 'أنا اللي ' + cleanMeaning(r[1]), a: r[0], pool: vocab(l).map(function (x) { return x[0]; }) }; });
     else if (tid === 'blank') Q = blankItems(l, 8);
     else if (tid === 'wordsearch') Q = wordsFor(l, 4);
-    else if (tid === 'order') Q = splitOrdLines((orderLines(l) || (verseSection(l) || { paras: [] }).paras).slice(0, 6));
+    else if (tid === 'order') Q = splitOrdLines((orderLines(l) || (cleanSection(l) || { paras: [] }).paras).slice(0, 6));
     else {
       var gd = gameData(l, tid);
       if (!gd) { __seed = 0; return []; }
