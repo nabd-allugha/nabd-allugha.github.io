@@ -221,7 +221,25 @@
     });
     return res;
   }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  /* ترتيب ثابت: مولّد أرقام بمفتاح نصّي — نفس (نوع اللعبة + الصف + الدرس)
+     يطلّع نفس الترتيب بالحرف كل مرة، والتنوّع بيفضل بين الألعاب.
+     من غير مفتاح بيرجع لـMath.random زي الأول. */
+  var __seed = 0;
+  function seedFrom(k) {
+    var h = 2166136261, s = String(k || '');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    __seed = (h >>> 0) || 1;
+  }
+  function rnd() {
+    if (!__seed) return Math.random();
+    var x = __seed;
+    x ^= x << 13; x >>>= 0;
+    x ^= x >> 17;
+    x ^= x << 5; x >>>= 0;
+    __seed = x || 1;
+    return x / 4294967296;
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function typeById(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
 
   /* ---------- بناء أسئلة الألعاب من محتوى الدرس ---------- */
@@ -361,11 +379,12 @@
   }
   /* بناء أسئلة اللعبة — نفس المنطق اللي بيشغّل اللعبة، ومتاح للبناء الستاتيك كمان */
   function buildQ(tid, gid, idx) {
+    seedFrom(tid + '|' + gid + '|' + idx);
     var g = null;
     grades().forEach(function (gr) { if (gr.id === gid) g = gr; });
-    if (!g) return [];
+    if (!g) { __seed = 0; return []; }
     var l = flatLessons(g)[idx];
-    if (!l) return [];
+    if (!l) { __seed = 0; return []; }
     var Q = [];
     if (tid === 'pick' || tid === 'wheel' || tid === 'ladder') Q = mcqFromBank(gid, idx, 12);
     else if (tid === 'tf') Q = tfFromPairs(l, 10);
@@ -386,6 +405,7 @@
       if (tid === 'spell') Q = (gd.pairs || []).map(function (p) { return { q: p[1], a: p[0] }; });
       gd._meta = gd.title;
     }
+    __seed = 0;
     return Q;
   }
   window.NABD_gamesQuestions = buildQ;
