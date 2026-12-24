@@ -1495,7 +1495,17 @@
               inner += '<img src="' + esc(B.src) + '" alt="' + esc(B.alt || '') + '" loading="lazy" style="display:block;width:100%;max-width:100%;height:auto;margin:12px auto 0">';
             }
           });
-        } else if (sec.paras) sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
+        } else if (sec.paras) {
+          var _pv = sec.paras.filter(function (t) { return String(t).indexOf('\u06DE') > -1; });
+          if (_pv.length) {
+            inner += '<div class="lpoem">' + sec.paras.map(function (t) {
+              var parts = String(t).split('\u06DE');
+              if (parts.length === 1) return '<div class="vpair"><span class="vhalf">' + rich(parts[0], isNahw) + '</span></div>';
+              return '<div class="vpair"><span class="vhalf">' + rich(parts[0].trim(), isNahw) + '</span>' +
+                (parts[1].trim() ? '<span class="vhalf">' + rich(parts[1].trim(), isNahw) + '</span>' : '') + '</div>';
+            }).join('') + '</div>';
+          } else sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
+        }
         var _rubHead = /^(أقيّم|أقيم|أطوّر أدائي|أطور أدائي)/.test((sec.h || '').trim());
         var _rub = (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) ? sec.rubric : ((_rubHead && sec.list) ? { rows: sec.list } : null);
         if (sec.list && sec.list.length && !_rub) inner += '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (t) { return '<li' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</li>'; }).join('') + '</ul>';
@@ -4178,8 +4188,31 @@
       window.__nabdPath = _path;
       try { window.scrollTo(0, 0); } catch (e) {}
     }
+    fitVerses(document);
     wireInstall();
   }
+
+  /* كل بيت في سطر واحد: لو أعرض من المساحة، صغّر خط البيت بدل ما يلف */
+  function fitVerses(root) {
+    var pairs = (root || document).querySelectorAll('.vpair');
+    [].forEach.call(pairs, function (p) {
+      p.style.fontSize = '';
+      var base = parseFloat(getComputedStyle(p).fontSize) || 18;
+      var avail = p.clientWidth;
+      if (!avail) return;
+      var size = base, guard = 0;
+      while (p.scrollWidth > avail + 1 && size > 6.5 && guard < 90) {
+        size = Math.max(6.5, size - Math.max(0.4, size * 0.05));
+        p.style.fontSize = size.toFixed(2) + 'px';
+        guard++;
+      }
+    });
+  }
+  window.__nabdFitVerses = fitVerses;
+  var _fvT = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(_fvT); _fvT = setTimeout(function () { fitVerses(document); }, 150);
+  });
 
   /* ---------------- install (PWA) ---------------- */
 

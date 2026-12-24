@@ -568,12 +568,12 @@ body.search-open{overflow:hidden}
 .hl-m{color:#0b6e4f;font-weight:700}
 /* النصّ الشعري: كل بيت شطرين، والنصّ زي ما هو في الكتاب */
 .lpoem{display:flex;flex-direction:column;gap:12px;margin:6px 0 10px}
-.vpair{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-family:'NabdNaskh',serif;font-size:clamp(13px,3.5vw,21px);line-height:1.85;color:var(--navy);text-align:center}
-.vpair .vhalf{display:block;flex:1;min-width:0}
+/* البيت كامل (الشطرين) في سطر واحد — ممنوع اللف، والخط بيتصغّر لو البيت طويل */
+.vpair{display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:10px;font-family:'NabdNaskh',serif;font-size:clamp(13px,3.5vw,21px);line-height:1.85;color:var(--navy);text-align:center;flex-wrap:nowrap;overflow:hidden}
+.vpair .vhalf{display:block;white-space:nowrap;flex:0 0 auto;min-width:0}
+.vpair .vhalf:only-child{flex:1 0 100%}
 @media(min-width:600px){
-  .vpair{flex-direction:row;gap:22px;align-items:baseline;font-size:21px}
-  .vpair .vhalf{flex:1}
-  .vpair .vhalf:only-child{flex:1 0 100%}
+  .vpair{gap:22px;font-size:21px}
 }
 
 .plbl{display:inline-block;max-width:100%;white-space:normal;font-weight:700;font-size:.93em;line-height:1.7;color:#203864;background:rgba(32,56,100,.10);border:1px solid rgba(32,56,100,.22);border-radius:8px;padding:0 8px;margin-inline-end:6px;vertical-align:1px}
