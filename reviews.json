@@ -1,16 +1,4 @@
 {
  "items": [],
- "archive": [
-  {
-   "id": "my1jj6i86r2yux",
-   "teacher": true,
-   "name": "الأستاذ تميم عبدالتواب",
-   "stars": 5,
-   "text": "نص معدّل للتأكد من التعديل.",
-   "ts": 1798115513854,
-   "approved": true,
-   "reply": null,
-   "deletedAt": 1798115514943
-  }
- ]
+ "archive": []
 }
