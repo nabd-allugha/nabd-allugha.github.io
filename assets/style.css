@@ -1318,3 +1318,6 @@ a.icon-btn:hover{text-decoration:none}
 }
 .lvocab .vx .hl-k,.lvocab .vx .hl-e,.lvocab .vx .hl-m,
 .ltbl .tcell .hl-k,.ltbl .tcell .hl-e,.ltbl .tcell .hl-m{display:inline;white-space:normal}
+
+/* الكلمة المظلّلة جوه «كلماتي الجديدة» بنفس لون كلمة الصف — الذهبي باقي بره .lvocab */
+.lvocab .vx .hl-k,.lvocab .vx .hl-e,.lvocab .vx .hl-m{color:rgb(32,56,100)}
