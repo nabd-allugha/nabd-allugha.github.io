@@ -2619,24 +2619,13 @@
   }
 
 
-  /* كروت المذكرات في الرئيسية: بتتقرا كلها من D.booklets فأي مذكرة جديدة تظهر لوحدها */
+  /* إعلان المذكرات في الرئيسية: سطر واحد قصير + زرار للمذكرات (التفاصيل في /notes/) */
   function homeBooklets() {
-    return (D.booklets || []).map(function (b) {
-      var body;
-      if (b.points && b.points.length) {
-        var pts = '<ul class="memo-list">' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-        var pr = b.priceText
-          ? '<p class="price memo-price">' + b.priceText.lines.map(function (x) { return '<strong>' + esc(x) + '</strong>'; }).join('') + '</p>' : '';
-        body = '<h3>' + esc(b.title) + '</h3>' + pts + pr;
-      } else {
-        body = '<h3>مذكرة ' + esc(b.grade) + '</h3><p>' + esc(b.desc) + '</p>';
-      }
-      return '<div class="card"><div class="booklet">' +
-        '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
-        '<div class="binfo">' + body +
-        '<a class="btn btn-line btn-sm" href="#/notes">شوف تفاصيل المذكرة</a></div>' +
-        '</div></div>';
-    }).join('');
+    return '<div class="memo-banner">' +
+      '<div class="mb-txt"><h3>مذكرات المراجعة جاهزة</h3>' +
+      '<p>خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات</p></div>' +
+      '<a class="btn btn-sm mb-btn" href="#/notes">اذهب للمذكرات</a>' +
+      '</div>';
   }
 
   function notesView() {
