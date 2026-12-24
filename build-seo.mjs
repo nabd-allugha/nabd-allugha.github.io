@@ -224,6 +224,7 @@ function quizChunksFor(urlPath) {
   if ((m = p.match(/^\/(p[1-6])\/tests\/final\/$/))) return [m[1] + ':final'];
   return [];
 }
+const VER_MF = stamp('manifest.webmanifest');
 const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'), css: stamp('assets/style.min.css'),
   ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
 const BUILD_ID = [VER.js, VER.css, VER.quiz, VER.ex, VER.d].join('-');
@@ -327,7 +328,7 @@ const withExercises = (html, urlPath) => {
 try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.message); }
 
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
-  let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL);
+  let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF);
   html = html.replace(/@@BUILD_ID@@/g, BUILD_ID);
   html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
