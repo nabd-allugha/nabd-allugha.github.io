@@ -159,5 +159,5 @@
   <script defer src="/assets/progress.min.js"></script>
   <script defer src="/assets/games.min.js"></script>
   <script defer src="/assets/app.min.js?v=c8d40f40"></script>
-<script>(function(){try{if(localStorage.getItem("nabd:adminUnlocked")!=="1")return;var m=document.querySelector("main .view");if(!m)return;var p=document.createElement("p");p.className="admin-link";var a=document.createElement("a");a.href="/admin/";a.textContent="إدارة الآراء";p.appendChild(a);m.appendChild(p);}catch(e){}})();</script></body>
+<script>(function(){function add(){try{if(localStorage.getItem("nabd:adminUnlocked")!=="1")return;if(document.querySelector(".admin-link"))return;var m=document.querySelector("main .view");if(!m)return;var p=document.createElement("p");p.className="admin-link";var a=document.createElement("a");a.href="/admin/";a.textContent="إدارة الآراء";p.appendChild(a);m.appendChild(p);}catch(e){}}setTimeout(add,700);setTimeout(add,1600);window.addEventListener("load",function(){setTimeout(add,700)});window.addEventListener("hashchange",function(){setTimeout(add,700)});})();</script></body>
 </html>
