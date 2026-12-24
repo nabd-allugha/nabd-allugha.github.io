@@ -1106,3 +1106,6 @@ body.search-open{overflow:hidden}
 .memo-list li{position:relative;padding-right:14px;font-size:13px;line-height:1.55;color:var(--muted)}
 .memo-list li::before{content:"•";position:absolute;right:0;top:0;color:var(--gold);font-weight:700}
 .memo-cta{margin:0}
+
+/* سطر سعر كارت المذكرة: سطرين كاملين، كل واحد في سطر ومش بيتكسر */
+.memo-price strong{display:block;white-space:nowrap;line-height:1.75}

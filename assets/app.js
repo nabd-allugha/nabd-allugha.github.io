@@ -2632,7 +2632,7 @@
       var pts = (b.points && b.points.length)
         ? '<ul class="memo-list">' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
       var price = b.priceText
-        ? '<p class="price"><strong>' + esc(b.priceText.main) + '</strong><span class="small">' + esc(b.priceText.rest) + '</span></p>'
+        ? '<p class="price memo-price">' + b.priceText.lines.map(function (x) { return '<strong>' + esc(x) + '</strong>'; }).join('') + '</p>'
         : (typeof b.price === 'number')
         ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
           '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
