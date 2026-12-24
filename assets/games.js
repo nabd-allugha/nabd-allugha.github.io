@@ -790,56 +790,8 @@
     }
 
     /* ترتيب الأبيات/الفقرة */
-    /* نموذج تجريبي: تقصير كروت الترتيب — ١٢ كارت متساوي، مقيّد بصفحة واحدة لحد موافقة الأستاذ */
-    function splitOrdLines(lines) {
-      var path = (location.pathname || '');
-      if (path.indexOf('/games/order/p6/5') !== 0) return lines;
-      var PUNCT = '\u061B\u060C.!\u061F:';
-      var WANT = 12;
-      var texts = lines.map(function (x) { return String(x); });
-      var totalChars = texts.reduce(function (a, x) { return a + x.length; }, 0);
-      var target = totalChars / WANT;
-      /* عدد القطع لكل بند: أقرب عدد صحيح لطوله ÷ المتوسط */
-      var counts = texts.map(function (t) { return Math.max(1, Math.round(t.length / target)); });
-      var sum = counts.reduce(function (a, x) { return a + x; }, 0);
-      /* تعديل بسيط للوصول لـ١٢ بالظبط */
-      while (sum > WANT) {
-        var bi = 0, bd = -1;
-        counts.forEach(function (c, i) { if (c > 1) { var d = texts[i].length / c - target; if (d > bd) { bd = d; bi = i; } } });
-        counts[bi]--; sum--;
-      }
-      while (sum < WANT) {
-        var bj = 0, be = Infinity;
-        counts.forEach(function (c, i) { var e = texts[i].length / c - target; if (e < be) { be = e; bj = i; } });
-        counts[bj]++; sum++;
-      }
-      var out = [];
-      texts.forEach(function (t, i) {
-        var n = counts[i];
-        if (n <= 1) { out.push(t); return; }
-        var cuts = [];
-        for (var k = 1; k < n; k++) {
-          var ideal = Math.round(t.length * k / n), best = -1, bestD = 1e9;
-          for (var j = Math.max(20, ideal - 45); j < Math.min(t.length - 20, ideal + 45); j++) {
-            if (PUNCT.indexOf(t.charAt(j)) >= 0) { var d = Math.abs(j - ideal); if (d < bestD) { bestD = d; best = j + 1; } }
-          }
-          if (best < 0) {
-            for (var m = Math.max(20, ideal - 30); m < Math.min(t.length - 20, ideal + 30); m++) {
-              if (t.charAt(m) === ' ') { var d2 = Math.abs(m - ideal); if (d2 < bestD) { bestD = d2; best = m + 1; } }
-            }
-          }
-          if (best > 0) cuts.push(best);
-        }
-        var prev = 0;
-        cuts.forEach(function (c) { out.push(t.slice(prev, c)); prev = c; });
-        out.push(t.slice(prev));
-      });
-      return out;
-    }
-
     function drawOrder() {
-      var lines = splitOrdLines(Q), order = lines.map(function (x, k) { return k; });
-      try { var _ix = document.querySelector('[data-idx]'); if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length); } catch (e) {}
+      var lines = Q, order = lines.map(function (x, k) { return k; });
       var pool = shuffle(order), picked = [];
       function paint() {
         stage.innerHTML = '<p class="gq2">رتّب الأبيات/الجُمل بالترتيب الصح:</p>' +
