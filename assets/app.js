@@ -4557,6 +4557,10 @@ var SH_ICON = {
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 1 0-5.7-5.7l-1.3 1.3"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 1 0 5.7 5.7l1.3-1.3"/></svg>',
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6z"/><path d="M8.8 8.6c.3-.6.6-.6.9-.6h.5c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.7 2.2 2 .3.1.4.1.6-.1l.5-.6c.2-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.4 0 .5-.2 1.2-.6 1.5-.4.3-1 .5-1.6.4-1.6-.3-3.2-1.2-4.4-2.5-1-1.1-1.7-2.4-1.9-3.4-.1-.5 0-1 .4-1.7z"/></svg>',
   tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4.5 3.6 11.1c-.8.3-.8 1.4 0 1.7l4.2 1.5 1.6 4.8c.2.7 1.1.8 1.5.2l2.3-2.8 4.3 3.1c.6.4 1.4.1 1.6-.6L22.4 5.6c.2-.8-.6-1.4-1.4-1.1z"/><path d="M7.8 14.3 18.6 6.4l-7.9 8.6-.3 3.2"/></svg>',
+  fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 8.5h2.2V5.6h-2.6c-2.2 0-3.6 1.5-3.6 3.7v1.6H8.3v2.9h2.2V21h3v-7.2h2.3l.4-2.9h-2.7V9.6c0-.7.3-1.1 1-1.1z"/></svg>',
+  tw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6.5 8.6L4.4 20h2.3l4.9-5.7L15.8 20H20l-6.8-9L19.4 4h-2.3l-4.5 5.2L8.2 4z"/></svg>',
+  sms: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19v-3.5H4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.2"/><path d="M4.5 7.5 12 13l7.5-5.5"/></svg>',
   more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>'
 };
 function openShareSheet(url, title) {
@@ -4569,9 +4573,15 @@ function openShareSheet(url, title) {
     '<div class="shsh-h"><b class="shsh-title">شارك الدرس</b><button type="button" class="shsh-x" aria-label="إغلاق">×</button></div>' +
     '<div class="shsh-g">' +
     '<button type="button" class="shsh-b" data-sh-copy="1"><span class="shsh-i">' + SH_ICON.link + '</span><span class="shsh-t">نسخ اللينك</span></button>' +
-    '<a class="shsh-b" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.wa + '</span><span class="shsh-t">واتساب</span></a>' +
     '<a class="shsh-b" href="https://t.me/share/url?url=' + enc + '&text=' + encT + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.tg + '</span><span class="shsh-t">تليجرام</span></a>' +
-    (canShare ? '<button type="button" class="shsh-b shsh-bm" data-sh-more="1"><span class="shsh-i">' + SH_ICON.more + '</span><span class="shsh-t">المزيد</span></button>' : '') +
+    '<a class="shsh-b" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.wa + '</span><span class="shsh-t">واتساب</span></a>' +
+    '<button type="button" class="shsh-b shsh-bm" data-sh-more="1"><span class="shsh-i">' + SH_ICON.more + '</span><span class="shsh-t">المزيد</span></button>' +
+    '<div class="shsh-sub" hidden>' +
+      '<a class="shsh-sb" href="https://www.facebook.com/sharer/sharer.php?u=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.fb + '</span><span class="shsh-t">فيسبوك</span></a>' +
+      '<a class="shsh-sb" href="https://twitter.com/intent/tweet?url=' + enc + '&text=' + encT + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.tw + '</span><span class="shsh-t">إكس</span></a>' +
+      '<a class="shsh-sb" href="sms:?&body=' + enc + '"><span class="shsh-i">' + SH_ICON.sms + '</span><span class="shsh-t">رسالة</span></a>' +
+      '<a class="shsh-sb" href="mailto:?subject=' + encT + '&body=' + enc + '"><span class="shsh-i">' + SH_ICON.mail + '</span><span class="shsh-t">بريد</span></a>' +
+    '</div>' +
     '</div></div>';
   document.body.appendChild(ov);
   requestAnimationFrame(function () { ov.classList.add('on'); });
@@ -4595,8 +4605,22 @@ function openShareSheet(url, title) {
       return;
     }
     if (ev.target.closest('[data-sh-more]')) {
+      if (canShare) {
+        closeShareSheet();
+        try { navigator.share({ title: title, url: url }).catch(function () {}); } catch (e) {}
+        return;
+      }
+      var sub = ov.querySelector('.shsh-sub');
+      if (sub) { sub.hidden = !sub.hidden; }
+      return;
+    }
+    var sb = ev.target.closest ? ev.target.closest('.shsh-sb') : null;
+    if (sb) {
+      ev.preventDefault();
+      var h2 = sb.getAttribute('href');
       closeShareSheet();
-      try { navigator.share({ title: title, url: url }).catch(function () {}); } catch (e) {}
+      try { window.location.href = h2; } catch (e3) { window.open(h2, '_blank'); }
+      return;
     }
   });
   document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { closeShareSheet(); document.removeEventListener('keydown', esc); } });
@@ -4619,4 +4643,56 @@ document.addEventListener('click', function (e) {
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp); else stamp();
+})();
+
+/* سحب لتحت لتحديث الصفحة */
+(function () {
+  var THRESH = 70, MAXPULL = 110, startY = 0, pulling = false, dy = 0, ptr = null;
+  function el() {
+    if (ptr) return ptr;
+    ptr = document.createElement('div');
+    ptr.className = 'ptr';
+    ptr.innerHTML = '<span class="ptr-i"></span>';
+    document.body.appendChild(ptr);
+    return ptr;
+  }
+  function reset() {
+    pulling = false; dy = 0;
+    if (ptr) { ptr.classList.remove('on', 'ready'); ptr.style.transform = ''; }
+  }
+  function blocked(t) {
+    if (document.querySelector('.shsh-ov')) return true;
+    var n = t;
+    while (n && n !== document.body) {
+      var st = window.getComputedStyle ? getComputedStyle(n) : null;
+      if (st && (st.overflowX === 'auto' || st.overflowX === 'scroll')) return true;
+      n = n.parentNode;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    if (window.scrollY > 0 || blocked(e.target)) { pulling = false; return; }
+    startY = e.touches[0].clientY; pulling = true; dy = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!pulling || e.touches.length !== 1) return;
+    var d = e.touches[0].clientY - startY;
+    if (d <= 0) { if (ptr) { ptr.classList.remove('on', 'ready'); ptr.style.transform = ''; } return; }
+    if (window.scrollY > 0) { reset(); return; }
+    dy = Math.min(d * 0.4, MAXPULL);
+    var p = el();
+    p.classList.add('on');
+    p.style.transform = 'translateY(' + dy + 'px)';
+    if (dy >= THRESH) p.classList.add('ready'); else p.classList.remove('ready');
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchend', function () {
+    if (!pulling) return;
+    var go = dy >= THRESH;
+    pulling = false;
+    if (go) { try { location.reload(); } catch (e) {} return; }
+    reset();
+  }, { passive: true });
+  document.addEventListener('touchcancel', reset, { passive: true });
 })();
