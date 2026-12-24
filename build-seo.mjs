@@ -225,6 +225,7 @@ function quizChunksFor(urlPath) {
   return [];
 }
 const VER_MF = stamp('manifest.webmanifest');
+const VER_SH = stamp('icons/share.png');
 const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'), css: stamp('assets/style.min.css'),
   ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
 const BUILD_ID = [VER.js, VER.css, VER.quiz, VER.ex, VER.d].join('-');
@@ -328,7 +329,7 @@ const withExercises = (html, urlPath) => {
 try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.message); }
 
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
-  let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF);
+  let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF).replace(/@@SHARE_V@@/g, VER_SH);
   html = html.replace(/@@BUILD_ID@@/g, BUILD_ID);
   html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
@@ -531,6 +532,7 @@ const reviewsBody = `
   <textarea id="rtext" class="rinput rta" maxlength="600" rows="4" placeholder="اكتب رأيك في التطبيق…"></textarea>
   <div class="rrow"><button type="submit" class="btn" id="rsub">إرسال الرأي</button><span class="rmsg" id="rmsg"></span></div>
 </form>
+<div id="rtw" class="rtwbox" hidden></div>
 <div id="rfeat" class="rfeatbox" hidden></div>
 <h2 class="rhead">آراء الطلبة</h2>
 <div id="rlist" class="rlist"><p class="rempty">بنجيب الآراء…</p></div>
@@ -571,6 +573,12 @@ const adminBody = `
   <div class="atabs">
     <button type="button" class="atab on" data-tab="reviews">الآراء</button>
     <button type="button" class="atab" data-tab="content">المحتوى</button>
+  </div>
+  <div class="rcard" id="twBox">
+    <h3 style="margin:0 0 4px;font-size:15px">تعليق الأستاذ المباشر</h3>
+    <p class="rempty" style="margin:0 0 8px">بينشر في صفحة الآراء باسم «الأستاذ تميم عبدالتواب» ويثبت فوق القايمة.</p>
+    <textarea id="twText" class="rinput rta" rows="3" maxlength="600" placeholder="اكتب تعليقك…"></textarea>
+    <div class="arow"><button type="button" class="btn btn-sm" id="twSave">انشر التعليق</button><span class="rmsg" id="twMsg"></span></div>
   </div>
   <div id="alist" class="rlist"></div>
   <div id="cpanel" hidden>
@@ -637,6 +645,13 @@ const adminBody = `
   }
   function render(items, archive){
     items=items||[]; archive=archive||[];
+    /* تعليق الأستاذ: نعبّي خانته ونحفظ الـid عشان التعديل */
+    (function(){
+      var t=null; for(var i=0;i<items.length;i++) if(items[i] && items[i].teacher===true){ t=items[i]; break; }
+      var ta=document.getElementById('twText'); if(!ta) return;
+      ta.value = t ? (t.text||'') : '';
+      ta.setAttribute('data-tid', t ? t.id : '');
+    })();
     var hid=0, z;
     for(z=0;z<items.length;z++) if(items[z].approved===false) hid++;
     cnt.textContent='عدد الآراء: '+items.length+(hid?' (منهم '+hid+' مخفي)':'')+(archive.length?' · ممسوح ومحفوظ: '+archive.length:'');
@@ -820,12 +835,26 @@ const adminBody = `
       say('اترجعت النسخة اللي قبل آخر حفظ ✓'+(o.undoSteps?' · باقي '+o.undoSteps:''));
     }).catch(function(){ say('مشكلة اتصال',1); });
   });
+  (function(){
+    var b=document.getElementById('twSave'); if(!b) return;
+    b.addEventListener('click',function(){
+      var ta=document.getElementById('twText'), m=document.getElementById('twMsg');
+      var v=(ta.value||'').trim();
+      if(v.length<3){ m.className='rmsg err'; m.textContent='اكتب التعليق الأول'; return; }
+      m.className='rmsg'; m.textContent='بنحفظ…';
+      call({action:'comment-save', id: ta.getAttribute('data-tid')||'', text: v}).then(function(o){
+        if(!o.ok||!o.j.ok){ m.className='rmsg err'; m.textContent='ماحصلش — جرّب تاني'; return; }
+        m.className='rmsg ok'; m.textContent='اتنشر ✓ — ظاهر في /araa/'; load();
+      }).catch(function(){ m.className='rmsg err'; m.textContent='مشكلة اتصال'; });
+    });
+  })();
   var tabs=document.querySelectorAll('.atab');
   for(var i=0;i<tabs.length;i++){ (function(t){ t.addEventListener('click',function(){
     for(var k=0;k<tabs.length;k++) tabs[k].className='atab'+(tabs[k]===t?' on':'');
     var isC=t.getAttribute('data-tab')==='content';
     document.getElementById('cpanel').hidden=!isC;
     document.getElementById('alist').hidden=isC;
+    var twb=document.getElementById('twBox'); if(twb) twb.hidden=isC;
     document.querySelector('#panel .arow').style.display=isC?'none':'';
     if(isC) loadC();
   }); })(tabs[i]); }
