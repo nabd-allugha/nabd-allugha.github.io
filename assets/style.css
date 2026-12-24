@@ -1375,3 +1375,7 @@ a.icon-btn:hover{text-decoration:none}
   .ltbl[style*="--cols:4"] .tcell[data-l]:not([data-l=""])::before,.ltbl[style*="--cols:5"] .tcell[data-l]:not([data-l=""])::before,.ltbl[style*="--cols:6"] .tcell[data-l]:not([data-l=""])::before{
     content:attr(data-l);font-weight:700;color:var(--navy);font-size:12px;white-space:nowrap}
 }
+/* جدول «العبارة / ........»: العبارة تاخد العرض والباقي ضيق */
+.lvocab.lvdots .vrow{grid-template-columns:minmax(0,1fr) 84px}
+.lvocab.lvdots .vhead{grid-template-columns:minmax(0,1fr) 84px}
+@media (max-width:480px){.lvocab.lvdots .vrow,.lvocab.lvdots .vhead{grid-template-columns:minmax(0,1fr) 84px}}

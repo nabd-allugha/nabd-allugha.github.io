@@ -614,8 +614,9 @@
     var uniform = uniq.length === 1 && heads.length === rowsWithX;
     var colHead = uniform ? uniq[0] : 'مثال';
     var mixed = !uniform && uniq.length > 0;
+    var _dots2 = rows.length > 1 && rows.every(function (r) { return /^[.\u2026\s\u0640]{3,}$/.test(String((r && r[1]) || '')); });
     var _realHead = (sec.head && sec.head.length) ? sec.head : null;
-    var h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '">' +
+    var h = '<div class="lvocab' + (hasX ? ' lv3' : '') + (_dots2 ? ' lvdots' : '') + '">' +
       (_realHead ? '<div class="vhead">' + _realHead.map(function (x) { return '<span class="vhm">' + esc(lblOf(x)) + '</span>'; }).join('') + '</div>'
         : (noGenericHead ? '' : '<div class="vhead">' +
       '<span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +

@@ -174,8 +174,9 @@ const vocabTable = (sec, noGenericHead) => {
   const uniform = uniq.length === 1 && heads.length === rowsWithX;
   const colHead = uniform ? uniq[0] : 'مثال من الدرس';
   const mixed = !uniform && uniq.length > 0;
+  const _dots2 = rows.length > 1 && rows.every((r) => /^[.\u2026\s\u0640]{3,}$/.test(String((r && r[1]) || '')));
   let _realHead = (sec.head && sec.head.length) ? sec.head : null;
-  let h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '">' + (_realHead ? '<div class="vhead">' + _realHead.map(function (x) { return '<span class="vhm">' + esc(lblOf(x)) + '</span>'; }).join('') + '</div>' : (noGenericHead ? '' : '<div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +
+  let h = '<div class="lvocab' + (hasX ? ' lv3' : '') + (_dots2 ? ' lvdots' : '') + '">' + (_realHead ? '<div class="vhead">' + _realHead.map(function (x) { return '<span class="vhm">' + esc(lblOf(x)) + '</span>'; }).join('') + '</div>' : (noGenericHead ? '' : '<div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +
     (hasX ? '<span class="vhx">' + esc(colHead) + '</span>' : '') + '</div>'));
   h += rows.map((r) => {
     const t = headOf(r);
