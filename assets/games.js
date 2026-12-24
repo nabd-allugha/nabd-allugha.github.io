@@ -186,6 +186,79 @@
     });
     return best;
   }
+  /* قسم النصّ الأصلي في الدرس: «النَّصّ» أو «نَصُّ القِراءة/الاستماع» — مش قسم الشَّرح ولا المُلخَّص.
+     لعبة الترتيب بتاخد كروتها من هنا، عشان الطالب يرتّب نصّ الأستاذ نفسه مش سطور الشرح. */
+  var NOT_TEXT_SEC = /شرح|ملخص|تقييم|تقويم|أسئلة|اسئلة|سؤال|تدريب|مفردات|نموذج|متحرر|حاشية|أفكار|افكار|أصوات|اصوات|قاموس|كلماتي|بطاقة|أفهم|أقرأ|أشرح|أوزان|أطبّق|اطبق|قِيِّم|قيم نفسك/;
+  function paraOK(p) {
+    var t = String(p), tb = bare(t);
+    if (t.length < 15) return false;
+    if (/قصيدة|الشاعر|المصدر|الديوان|ص *[٠-٩]/.test(tb)) return false;
+    return true;
+  }
+  function textSection(l) {
+    var secs = (l.content && l.content.sections) || [];
+    for (var i = 0; i < secs.length; i++) {
+      var s = secs[i], h = bare(s.h || '').trim();
+      if (!/^(?:ال)?نص/.test(h)) continue;
+      if (NOT_TEXT_SEC.test(h)) continue;
+      if ((s.verses || []).length >= 3 || (s.paras || []).filter(paraOK).length >= 2) return s;
+    }
+    return null;
+  }
+  /* كروت لعبة الترتيب: أبيات القصيدة أو جُمل النصّ بترتيبها في الدرس — من غير أي صياغة جديدة */
+  function orderLines(l) {
+    var t = textSection(l);
+    if (!t) return null;
+    var vs = t.verses || [];
+    if (vs.length) {
+      return vs.map(function (v) {
+        return v && v[1] ? String(v[0]) + ' ۞ ' + String(v[1]) : String((v && v[0]) || '');
+      }).filter(function (x) { return x.length > 1; });
+    }
+    var ps = (t.paras || []).filter(paraOK);
+    /* الأبيات المكتوبة سطورًا (فيها ۞ بين الصدر والعجز) بتفضل زي ما هي — كل بيت كرت لوحده */
+    if (ps.some(function (p) { return /۞/.test(String(p)); })) return ps;
+    /* النثر: جُمل النصّ نفسه بترتيبها، مقطوعة عند علامات الوقف ومتلزّقة زي ما هي في البيانات */
+    var out = [], buf = '';
+    reflow(ps).forEach(function (p) {
+      sentences(p).forEach(function (s) {
+        buf = buf ? buf + ' ' + s : s;
+        if (buf.length >= 40) { out.push(buf); buf = ''; }
+      });
+    });
+    if (buf) { if (out.length) out[out.length - 1] += ' ' + buf; else out.push(buf); }
+    return out;
+  }
+  /* تقسيم فقرة لجُمل: بنقطع بعد . ؟ ! … بره الأقواس والعلامات «» */
+  function sentences(t) {
+    var s = String(t), out = [], cur = '', depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      cur += ch;
+      if (/[«(\[]/.test(ch)) depth++;
+      else if (/[»)\]]/.test(ch)) depth = Math.max(0, depth - 1);
+      if (depth === 0 && /[.؟!…]/.test(ch) && (/^\s/.test(s.slice(i + 1)) || !s.slice(i + 1).trim())) {
+        out.push(cur.trim()); cur = '';
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out.filter(function (x) { return x; });
+  }
+  /* بعض النصوص في البيانات مقطوعة سطورًا (كل سطر جزء من فقرة) — نلزق السطور اللي مابتخلصش بعلامة وقف
+     في الفقرة اللي قبلها، عشان كرت اللعبة يبقى فقرة كاملة من غير أي زيادة أو نقصان في الكلام */
+  function reflow(ps) {
+    var out = [], cur = '';
+    ps.forEach(function (p) {
+      var t = String(p).trim();
+      if (!t) return;
+      if (!cur) cur = t;
+      else if (/^@@/.test(t)) { out.push(cur); cur = t; }
+      else cur += ' ' + t;
+      if (/[.؟!:؛»]\s*$/.test(t)) { out.push(cur); cur = ''; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
 
   /* ---------- فهرس الألعاب المتاحة ---------- */
   function grades() { return (window.NABD && window.NABD.grades) || []; }
@@ -240,7 +313,7 @@
         else if (tid === 'spell' || tid === 'whoami') ok = vocab(l).length >= 4;
         else if (tid === 'blank') ok = blankItems(l, 3).length >= 3;
         else if (tid === 'wordsearch') ok = wordsFor(l, 4).length >= 4;
-        else if (tid === 'order') ok = !!verseSection(l);
+        else if (tid === 'order') ok = !!(orderLines(l) || verseSection(l));
         else ok = !!gameData(l, tid);
         if (ok) res.push({ gid: g.id, gshort: g.short || g.label, idx: i, title: l.title, type: l.type, lesson: l });
       });
@@ -418,7 +491,7 @@
     else if (tid === 'whoami') Q = vocab(l).filter(function (r) { return !/[\s]/.test(String(r[0]).trim()); }).map(function (r) { return { q: 'أنا اللي ' + cleanMeaning(r[1]), a: r[0], pool: vocab(l).map(function (x) { return x[0]; }) }; });
     else if (tid === 'blank') Q = blankItems(l, 8);
     else if (tid === 'wordsearch') Q = wordsFor(l, 4);
-    else if (tid === 'order') Q = (verseSection(l) || { paras: [] }).paras.slice(0, 6);
+    else if (tid === 'order') Q = (orderLines(l) || (verseSection(l) || { paras: [] }).paras).slice(0, 6);
     else {
       var gd = gameData(l, tid);
       if (!gd) { box.innerHTML = '<p class="page-sub">اللعبة دي مش موجودة في الدرس.</p>'; return; }

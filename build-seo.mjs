@@ -1395,8 +1395,14 @@ Object.keys(GTYPES).forEach((tid) => {
       '<section class="section"><div class="card lsec"><p>' + esc(t.name + ' على درس «' + x.title + '» من ' + x.gshort + '.') + '</p>' +
       '<p><a class="btn" href="/games/' + tid + '/' + x.gid + '/' + x.idx + '/">ابدأ اللعبة</a></p></div></section>' +
       '<section class="section"><div class="section-head"><h2>محتوى اللعبة (' + arCount(Q.length, 'عنصر') + ')</h2></div><div class="card lsec"><ul>' +
-      Q.map((it) => '<li>' + qmd(String(it.q || '')) + ' → <strong>' + qmd(String(it.a || '')) + '</strong>' +
-        (it.why ? ' <small>(' + qmd(String(it.why)) + ')</small>' : '') + '</li>').join('') + '</ul></div></section>';
+      Q.map((it) => {
+        /* عناصر بعض الألعاب نصوص عادية (زي ترتيب الأحداث) — بتتعرض كنصّ واحد بدل سطر فاضي */
+        if (typeof it === 'string') return '<li>' + qmd(it) + '</li>';
+        const q = String(it.q || ''), a = String(it.a || '');
+        if (!q && !a) return '';
+        return '<li>' + qmd(q) + (a ? ' → <strong>' + qmd(a) + '</strong>' : '') +
+          (it.why ? ' <small>(' + qmd(String(it.why)) + ')</small>' : '') + '</li>';
+      }).join('') + '</ul></div></section>';
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(dir + '/index.html', page({
       title: t.name + ': ' + x.title + ' — ' + x.gshort + ' | ' + BRAND,
