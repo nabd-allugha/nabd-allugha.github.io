@@ -1,1 +1,1 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.nabdallugha.tameem","sha256_cert_fingerprints":["113e5815ad02756b0988b3879671921d0a457d11aeb069539f934bf78e8e9121"]}}]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.nabdallugha.tameem","sha256_cert_fingerprints":["11:3E:58:15:AD:02:75:6B:09:88:B3:87:96:71:92:1D:0A:45:7D:11:AE:B0:69:53:9F:93:4B:F7:8E:8E:91:21"]}}]
