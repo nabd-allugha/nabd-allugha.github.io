@@ -1100,3 +1100,9 @@ body.search-open{overflow:hidden}
   .ltbl.hashead .trow:not(.head) .tcell[data-l]:not([data-l=""])::before{content:attr(data-l);font-weight:700;color:var(--navy);font-size:12.5px;white-space:nowrap}
   .ltbl.hashead .trow.head{display:grid}
 }
+
+/* كارت مذكرة المراجعة: قائمة نقاط مضغوطة عشان الكارت ميبقاش أطول من كروت المذكرات */
+.memo-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}
+.memo-list li{position:relative;padding-right:14px;font-size:13px;line-height:1.55;color:var(--muted)}
+.memo-list li::before{content:"•";position:absolute;right:0;top:0;color:var(--gold);font-weight:700}
+.memo-cta{margin:0}

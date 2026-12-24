@@ -371,19 +371,24 @@ urls.push(['/grades/', '0.8']);
 
 /* ---------- المذكرات والتواصل ---------- */
 fs.mkdirSync('notes',{recursive:true});
-const orderUrl = (b) => D.links.whatsapp.url + '?text=' + encodeURIComponent('السلام عليكم أستاذ تميم، عايز أطلب مذكرة ' + b.title + ' — ' + b.grade + ' (' + ar(b.price) + ' جنيه).');
+const orderUrl = (b) => D.links.whatsapp.url + '?text=' + encodeURIComponent(b.orderText || ('السلام عليكم أستاذ تميم، عايز أطلب مذكرة ' + b.title + ' — ' + b.grade + ' (' + ar(b.price) + ' جنيه).'));
 const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذكرات</p>' +
   '<h1 class="page-title">المذكرات والامتحانات</h1>' +
   '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
-  (D.booklets || []).map((b) => '<section class="section"><div class="card lsec"><div class="booklet">' +
-    '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
-    '<div class="binfo"><h3>' + esc(b.title) + ' — ' + esc(b.grade) + '</h3>' +
-    '<p>' + esc(b.desc) + '</p>' +
-    '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
-    '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' +
-    '<p><a class="btn btn-sm" href="' + orderUrl(b) + '" rel="noopener">اطلب المذكرة</a></p>' +
-    '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
-    '</div></div></div></section>').join('') +
+  (D.booklets || []).map((b) => {
+    const pts = (b.points && b.points.length) ? '<ul class="memo-list">' + b.points.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+    const price = (typeof b.price === 'number')
+      ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
+        '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
+    const desc = b.desc ? '<p>' + esc(b.desc) + '</p>' : '';
+    const ttl = b.points ? esc(b.title) : esc(b.title) + ' — ' + esc(b.grade);
+    return '<section class="section"><div class="card lsec"><div class="booklet">' +
+      '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
+      '<div class="binfo"><h3>' + ttl + '</h3>' + desc + pts + price +
+      '<p><a class="btn btn-sm" href="' + orderUrl(b) + '" rel="noopener">اطلب المذكرة</a></p>' +
+      '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
+      '</div></div></div></section>';
+  }).join('') +
   '<div class="note" style="margin-top:14px"><span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
   '<a href="' + D.links.whatsapp.url + '" rel="noopener" dir="ltr">' + esc(D.meta.phone) + '</a></span></div>';
 fs.writeFileSync('notes/index.html', page({

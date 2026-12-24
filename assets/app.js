@@ -2617,7 +2617,8 @@
   /* ---------------- notes ---------------- */
 
   function orderUrl(b) {
-    var msg = 'السلام عليكم أستاذ تميم، عايز أطلب مذكرة ' + b.title + ' — ' + b.grade + ' (' + ar(b.price) + ' جنيه).';
+    var msg = b.orderText ? b.orderText
+      : 'السلام عليكم أستاذ تميم، عايز أطلب مذكرة ' + b.title + ' — ' + b.grade + ' (' + ar(b.price) + ' جنيه).';
     return D.links.whatsapp.url + '?text=' + encodeURIComponent(msg);
   }
 
@@ -2628,12 +2629,16 @@
 
   function notesView() {
     var cards = D.booklets.map(function (b) {
+      var pts = (b.points && b.points.length)
+        ? '<ul class="memo-list">' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
+      var price = (typeof b.price === 'number')
+        ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
+          '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
+      var desc = b.desc ? '<p>' + esc(b.desc) + '</p>' : '';
+      var ttl = b.points ? esc(b.title) : esc(b.title) + ' — ' + esc(b.grade);
       return '<div class="card"><div class="booklet">' +
         '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
-        '<div class="binfo"><h3>' + esc(b.title) + ' — ' + esc(b.grade) + '</h3>' +
-        '<p>' + esc(b.desc) + '</p>' +
-        '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
-        '<p class="small">' + esc(b.topics.join(' · ')) + '</p>' +
+        '<div class="binfo"><h3>' + ttl + '</h3>' + desc + pts + price +
         '<a class="btn btn-sm" href="' + orderUrl(b) + '" rel="noopener">' + ICONS.wa + ' اطلب المذكرة</a>' +
         '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
         '</div></div></div>';
