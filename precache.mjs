@@ -57,28 +57,54 @@ const V = (function () {
   }
   return h.digest('hex').slice(0, 12);
 })();
+/* بصمة لكل ملف على حدة: بندوّل اللاحقة ?v=... من الـHTML عشان تغيير ملف واحد
+   ميبوّظش بصمة ١٢٤٥ صفحة. البصمة هي اللي الـSW بيقارنها بالمخزّن. */
+const revOf = (u) => {
+  const h = crypto.createHash('sha256');
+  const f = '.' + u + (u.endsWith('/') ? 'index.html' : '');
+  try {
+    let b = fs.readFileSync(f, 'utf8');
+    if (u.endsWith('/')) b = b.replace(/\?v=[^"'\\s>]+/g, '');
+    h.update(b);
+  } catch (e) { h.update('0'); }
+  return h.digest('hex').slice(0, 16);
+};
+const PR = P.map((u) => ({ u: u, r: revOf(u) }));
+const AR = A.map((u) => ({ u: u, r: revOf(u) }));
 fs.writeFileSync('assets/precache.js',
-  'self.NABD_PRECACHE=' + JSON.stringify({ v: V, pages: P, assets: A }) + ';\n');
+  'self.NABD_PRECACHE=' + JSON.stringify({ v: V, pages: PR, assets: AR }) + ';\n');
 fs.writeFileSync('precache-stats.json', JSON.stringify({ v: V, pages: P.length, assets: A.length, bytes: total }));
 
 const SW = `/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة ${V} */
 const V = ${JSON.stringify(V)};
-const CACHE = 'nabd-full-' + V;
+const CACHE = 'nabd-full-v2';
 importScripts('/assets/precache.js');
-const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
-const A = (self.NABD_PRECACHE && self.NABD_PRECACHE.assets) || [];
+const P0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
+const A0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.assets) || [];
+const norm1 = function (x) { return (typeof x === 'string') ? { u: x, r: '' } : x; };
+const P = P0.map(norm1), A = A0.map(norm1);
+const REV = {};
+P.concat(A).forEach(function (e) { REV[e.u] = e.r; });
+function withRev(u, res) {
+  var r = REV[u];
+  if (!r) return res;
+  return res.blob().then(function (b) {
+    return new Response(b, { status: 200, statusText: 'OK',
+      headers: { 'content-type': res.headers.get('content-type') || 'text/html; charset=utf-8', 'x-rev': r } });
+  }).catch(function () { return res; });
+}
 const AUDIO_RE = /\\.(mp3|m4a|ogg|wav|aac|apk)$/i;
 
 /* install خفيف (الأساسيات بس) → تفعيل فوري → تنزيل باقي المحتوى في الخلفية */
-const CONC = 7;
-const state = { done: 0, total: 0, ready: false, started: false };
+const CONC = 3;
+const state = { done: 0, total: 0, ready: false, started: false, bytes: 0 };
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
 const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
-const CORE_ASSETS = A.filter(function (u) { return !HEAVY(u) && !/quiz\.min\.js/.test(u); });
+const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz\.min\.js/.test(e.u); }).map(function (e) { return e.u; });
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (e) {} }
+    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes }); } catch (e) {} }
   }).catch(function () {});
 }
 
@@ -95,25 +121,31 @@ async function downloadAll() {
   const all = P.concat(A);
   state.total = all.length;
   const todo = [];
-  for (const u of all) {
+  for (const e of all) {
     let have = null;
-    try { have = await c.match(u); } catch (e) {}
-    if (have) state.done++; else todo.push(u);
+    try { have = await c.match(e.u); } catch (e2) {}
+    if (have && (!e.r || have.headers.get('x-rev') === e.r)) { state.done++; }
+    else todo.push(e);
   }
   report();
   let i = 0;
   async function worker() {
     while (i < todo.length) {
-      const u = todo[i++];
+      const e = todo[i++], u = e.u;
       for (let t = 0; t < 3; t++) {
         try {
           const r = await fetch(new Request(u, { cache: 'reload' }));
-          if (r && r.ok) { try { await c.put(u, r.clone()); } catch (e) {} }
+          if (r && r.ok) {
+            try { const b = await r.clone().arrayBuffer(); state.bytes += b.byteLength; } catch (e3) {}
+            try { const res2 = await withRev(u, r.clone()); await c.put(u, res2); } catch (e4) { try { await c.put(u, r.clone()); } catch (e5) {} }
+          }
           break;
         } catch (err) { await new Promise(function (res) { setTimeout(res, 350 * (t + 1)); }); }
       }
       state.done++;
       if (state.done % 5 === 0 || state.done >= state.total) report();
+      /* فاصل صغير بين الملفات عشان التنزيل ما يزاحمش القراءة */
+      await new Promise(function (res) { setTimeout(res, 60); });
     }
   }
   const ws = [];
@@ -129,10 +161,12 @@ function kick() {
   try { downloadAll().catch(function () { state.started = false; }); } catch (e) { state.started = false; }
 }
 
+let idleTimer = null;
 self.addEventListener('message', function (e) {
   if (e.data && e.data.nabd === 'status' && e.source) {
-    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (err) {}
-    kick();
+    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes }); } catch (err) {}
+    /* مش بننزّل فورًا: بنستنى ١٢ ثانية بعد فتح الصفحة عشان ما نزاحمش الاستخدام */
+    if (!state.started && !idleTimer) idleTimer = setTimeout(function () { idleTimer = null; kick(); }, 12000);
   }
 });
 
@@ -162,7 +196,7 @@ self.addEventListener('activate', function (e) {
         for (const cl of cs) { try { cl.navigate(cl.url); } catch (err) {} }
       } catch (err) {}
     }
-    setTimeout(kick, 300);
+    setTimeout(kick, 12000);
   })());
 });
 
@@ -186,7 +220,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith((async function () {
       try {
         const res = await fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }));
-        if (res && res.status === 200) { try { const c = await caches.open(CACHE); await c.put(norm(u), res.clone()); } catch (err) {} }
+        if (res && res.status === 200) { try { const c = await caches.open(CACHE); const k = norm(u); const rr = await withRev(k, res.clone()); await c.put(k, rr); } catch (err) {} }
         return res;
       } catch (err) {
         try {
@@ -209,7 +243,7 @@ self.addEventListener('fetch', function (e) {
     try {
       const res = await fetch(req);
       if (res && res.status === 200 && res.type === 'basic') {
-        try { await c.put(key, res.clone()); } catch (err) {}
+        try { const rr = await withRev(key, res.clone()); await c.put(key, rr); } catch (err) {}
       }
       return res;
     } catch (err) {
