@@ -97,14 +97,14 @@ const AUDIO_RE = /\\.(mp3|m4a|ogg|wav|aac|apk)$/i;
 
 /* install خفيف (الأساسيات بس) → تفعيل فوري → تنزيل باقي المحتوى في الخلفية */
 const CONC = 3;
-const state = { done: 0, total: 0, ready: false, started: false, bytes: 0 };
+const state = { done: 0, total: 0, ready: false, started: false, bytes: 0, redl: [] };
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
 const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
 const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz\.min\.js/.test(e.u); }).map(function (e) { return e.u; });
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes }); } catch (e) {} }
+    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes, redl: state.redl }); } catch (e) {} }
   }).catch(function () {});
 }
 
@@ -136,7 +136,7 @@ async function downloadAll() {
         try {
           const r = await fetch(new Request(u, { cache: 'reload' }));
           if (r && r.ok) {
-            try { const b = await r.clone().arrayBuffer(); state.bytes += b.byteLength; } catch (e3) {}
+            try { const b = await r.clone().arrayBuffer(); state.bytes += b.byteLength; if (state.redl.length < 200) state.redl.push(u); } catch (e3) {}
             try { const res2 = await withRev(u, r.clone()); await c.put(u, res2); } catch (e4) { try { await c.put(u, r.clone()); } catch (e5) {} }
           }
           break;
@@ -164,7 +164,7 @@ function kick() {
 let idleTimer = null;
 self.addEventListener('message', function (e) {
   if (e.data && e.data.nabd === 'status' && e.source) {
-    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes }); } catch (err) {}
+    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes, redl: state.redl }); } catch (err) {}
     /* مش بننزّل فورًا: بنستنى ١٢ ثانية بعد فتح الصفحة عشان ما نزاحمش الاستخدام */
     if (!state.started && !idleTimer) idleTimer = setTimeout(function () { idleTimer = null; kick(); }, 12000);
   }
