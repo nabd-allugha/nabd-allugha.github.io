@@ -149,7 +149,7 @@ const boxesCard = (sec, gid, li) => {
   return h;
 };
 const isVocab = (sec) => !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
-const vocabTable = (sec) => {
+const vocabTable = (sec, noGenericHead) => {
   const rows = sec.table || [];
   const hasX = rows.some((r) => r && r[2]);
   /* عنوان العمود التالت: افتراضي «مثال من الدرس»، ولو القسم عنده thirdHeaderByWord
@@ -170,8 +170,9 @@ const vocabTable = (sec) => {
   const uniform = uniq.length === 1 && heads.length === rowsWithX;
   const colHead = uniform ? uniq[0] : 'مثال من الدرس';
   const mixed = !uniform && uniq.length > 0;
-  let h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '"><div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +
-    (hasX ? '<span class="vhx">' + esc(colHead) + '</span>' : '') + '</div>';
+  let _realHead = (sec.head && sec.head.length) ? sec.head : null;
+  let h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '">' + (_realHead ? '<div class="vhead">' + _realHead.map(function (x) { return '<span class="vhm">' + esc(lblOf(x)) + '</span>'; }).join('') + '</div>' : (noGenericHead ? '' : '<div class="vhead"><span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +
+    (hasX ? '<span class="vhx">' + esc(colHead) + '</span>' : '') + '</div>'));
   h += rows.map((r) => {
     const t = headOf(r);
     const lab = (mixed && t && t !== colHead) ? '<span class="vxh">' + esc(t) + '</span>' : '';
@@ -1118,7 +1119,7 @@ for (const g of D.grades) {
           '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' +
           Array.from({ length: nc }, (_, c) => '<span class="tcell"' + (_hd2 && ri > 0 ? ' data-l="' + esc(lblOf(_hd2[c])) + '"' : '') + '>' + (r[c] ? rich(r[c]) : '') + '</span>').join('') +
           '</div>').join('') + '</div>';
-      } else if (sec.table) body += (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? '<div class="khatt">' + vocabTable(sec) + '</div>' : vocabTable(sec));
+      } else if (sec.table) body += (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? '<div class="khatt">' + vocabTable(sec, true) + '</div>' : vocabTable(sec, true));
       /* ترتيب مخصّص بين البنود التفاعلية والأسئلة المفتوحة (flow: e0/f1/…) */
       if (sec.flow && sec.flow.length) {
         let _n = 0;
@@ -1192,8 +1193,8 @@ for (const g of D.grades) {
       if (items && items.length) cards += card(SEOI.rate, 'اختبار الدرس', items.length + ' أسئلة', { sec: 'quiz' });
       if (exN) cards += card(SEOI.pen, 'أسئلة الدرس', exN + ' أسئلة على الدرس', { sec: 'exs' });
       if (ui > -1) cards += card(SEOI.book, 'اختبارات الوحدة', unitTitle, { href: '/#/grade/' + g.id + '/tests/unit/' + ui });
-      cards += card(SEOI.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
       cards += card(SEOI.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/' });
+      cards += card(SEOI.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
       body += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div><div class="nsgrid">' + cards + '</div></section>';
     }
 

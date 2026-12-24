@@ -591,7 +591,7 @@
     }
   }
 
-  function vocabTable(sec) {
+  function vocabTable(sec, noGenericHead) {
     var rows = sec.table || [];
     var hasX = rows.some(function (r) { return r && r[2]; });
     /* عنوان العمود التالت: افتراضي «مثال»، ولو القسم عنده thirdHeaderByWord
@@ -614,9 +614,12 @@
     var uniform = uniq.length === 1 && heads.length === rowsWithX;
     var colHead = uniform ? uniq[0] : 'مثال';
     var mixed = !uniform && uniq.length > 0;
-    var h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '"><div class="vhead">' +
+    var _realHead = (sec.head && sec.head.length) ? sec.head : null;
+    var h = '<div class="lvocab' + (hasX ? ' lv3' : '') + '">' +
+      (_realHead ? '<div class="vhead">' + _realHead.map(function (x) { return '<span class="vhm">' + esc(lblOf(x)) + '</span>'; }).join('') + '</div>'
+        : (noGenericHead ? '' : '<div class="vhead">' +
       '<span class="vhw">الكلمة</span><span class="vhm">المعنى</span>' +
-      (hasX ? '<span class="vhx">' + esc(colHead) + '</span>' : '') + '</div>';
+      (hasX ? '<span class="vhx">' + esc(colHead) + '</span>' : '') + '</div>'));
     h += rows.map(function (r) {
       var t = headOf(r);
       var lab = (mixed && t && t !== colHead) ? '<span class="vxh">' + esc(t) + '</span>' : '';
@@ -1587,7 +1590,7 @@
             for (var c = 0; c < ncols; c++) cells += '<span class="tcell"' + (_hd && ri > 0 ? ' data-l="' + esc(lblOf(_hd[c])) + '"' : '') + '>' + (r[c] ? rich(r[c]) : '') + '</span>';
             return '<div class="trow' + (sec.head && ri === 0 ? ' head' : '') + '">' + cells + '</div>';
           }).join('') + '</div>';
-        } else if (sec.table) inner += vocabTable(sec);
+        } else if (sec.table) inner += vocabTable(sec, true);
         if (!_flow && sec.exercises && sec.exercises.length) {
           var bq = bqStore.length;
           bqStore.push(sec.exercises);
@@ -1682,8 +1685,8 @@
     if (_nsExN) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', _nsExN + ' أسئلة على الدرس', { sec: 'exs' });
     else if (_nsExSec) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', 'أسئلة على الدرس من الكتاب', { sec: _nsExSec });
     if (_nsUi > -1) _nsCards += _nsc(ICONS.book, 'اختبارات الوحدة', _nsUnit, { href: '#/grade/' + g.id + '/tests/unit/' + _nsUi });
-    _nsCards += _nsc(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
     _nsCards += _nsc(ICONS.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/' });
+    _nsCards += _nsc(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
     out += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div>' +
       '<div class="nsgrid">' + _nsCards + '</div></section>';
 
