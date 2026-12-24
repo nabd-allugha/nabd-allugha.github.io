@@ -1202,3 +1202,5 @@ a.icon-btn:hover{text-decoration:none}
 .citem .cb-name{color:#203864;font-size:14px}
 
 /* bump 1798086099 */
+.bottom-nav a span.two{line-height:1.15;font-size:10px;white-space:normal}
+@media (max-width:372px){.bottom-nav a span.two{font-size:9.5px}}
