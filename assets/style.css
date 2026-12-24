@@ -1347,3 +1347,7 @@ a.icon-btn:hover{text-decoration:none}
 .shsh-i{font-size:17px;line-height:1}
 .shsh-t{white-space:nowrap}
 @media (min-width:420px){.shsh-g{grid-template-columns:repeat(4,1fr)}}
+
+.onb-card{position:relative}
+.onb-x{position:absolute;top:6px;left:8px;font-family:inherit;font-size:22px;line-height:1;color:#203864;background:transparent;border:0;cursor:pointer;padding:4px 8px;border-radius:10px}
+.onb-x:active{background:rgba(32,56,100,.08)}

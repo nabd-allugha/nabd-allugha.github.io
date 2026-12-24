@@ -362,6 +362,7 @@
     box.className = 'onb' + (nameOnly ? ' onb-mini' : '');
     box.innerHTML =
       '<div class="onb-card" role="dialog" aria-modal="true" aria-labelledby="onbT">' +
+        '<button type="button" class="onb-x" id="onbX" aria-label="إغلاق">×</button>' +
         '<p class="onb-eyebrow">نبض اللغة العربية</p>' +
         '<h2 id="onbT">' + (nameOnly ? 'اسمك للشهادة' : 'أهلًا بيك 👋') + '</h2>' +
         '<p class="onb-sub">' + (nameOnly ? 'الشهادة لازم تطلع باسمك — اكتب الاسم الثنائي أو الثلاثي.' : 'اكتب اسمك واختار صفك، وهنحفظهم على جهازك. تقدر تعدّلهم من «حسابي» في أي وقت.') + '</p>' +
@@ -382,7 +383,8 @@
       for (var k = 0; k < gs.length; k++) gs[k].className = 'onb-g' + (gs[k] === this ? ' on' : '');
     });
     function close() {
-      try { document.body.classList.remove('onb-open'); } catch (e) {}
+      try { document.body.classList.remove('onb-open'); document.body.classList.remove('search-open'); } catch (e) {}
+      try { localStorage.setItem('nabd:onboard', '1'); } catch (e) {}
       if (box.parentNode) box.parentNode.removeChild(box);
     }
     function save() {
@@ -396,6 +398,11 @@
     }
     box.querySelector('#onbGo').addEventListener('click', save);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    var onbX = box.querySelector('#onbX');
+    if (onbX) onbX.addEventListener('click', function () { close(); try { render(); } catch (e) {} });
+    box.addEventListener('click', function (ev) {
+      if (ev.target === box) { close(); try { render(); } catch (e) {} }
+    });
     var sk = box.querySelector('#onbSkip');
     if (sk) sk.addEventListener('click', function () {
       try { localStorage.setItem('nabd:onboard', '1'); } catch (e) {}
