@@ -1740,16 +1740,8 @@
   }
 
   function quizShell() {
-    return '<div class="qgate" data-qgate>' +
-        '<p class="qgtitle">قبل ما تبدأ</p>' +
-        '<label class="qglabel" for="qname">اكتب اسم الطالب ثلاثي أو ثنائي</label>' +
-        '<input id="qname" class="qginput" type="text" name="student" autocomplete="name" maxlength="40" placeholder="الاسم الثلاثي أو الثنائي">' +
-        '<p class="qgerr" data-qgerr hidden>اكتب الاسم ثنائي على الأقل.</p>' +
-        '<button type="button" class="btn btn-sm" data-qstart>ابدأ التدريب</button>' +
-        '<p class="qghint">الاسم بيتحفظ على جهازك، ومش هتكتبه تاني في الدروس اللي بعدها.</p>' +
-      '</div>' +
-      '<div class="qwrap" data-qwrap hidden>' +
-        '<p class="qwho">الطالب: <strong data-qwho></strong> · <button type="button" class="qchange" data-qchange>تغيير الاسم</button></p>' +
+    /* مفيش خانة اسم ولا شريط طالب جوه كارت التدريب: الاسم مرة واحدة فوق الدرس ومن البروفايل */
+    return '<div class="qwrap" data-qwrap hidden>' +
         '<p class="qintro">اختر الإجابة، ويظهر لك التصحيح فورًا. وفي الآخر نتيجتك، وتقدر تعيد التدريب من الأول.</p>' +
         '<div class="qbar"><span class="qcount" data-qcount></span><span class="qscore" data-qscore></span></div>' +
         '<div data-qbody></div>' +
@@ -2024,6 +2016,7 @@
     function setName(v) { try { localStorage.setItem('nabd:student', v); } catch (e) {} }
 
     function openQuiz() {
+      if (scoreEl && !answered) scoreEl.textContent = '';
       if (whoEl) whoEl.textContent = getName() || 'ضيف';
       if (gate) gate.hidden = true;
       if (wrap) wrap.hidden = false;
@@ -2060,7 +2053,8 @@
       answered = false;
       var q = items[idx];
       countEl.textContent = 'سؤال ' + ar(idx + 1) + ' من ' + ar(items.length);
-      scoreEl.textContent = ar(right) + ' صح';
+      /* شيب النتيجة يفضل فاضي لحد أول إجابة */
+      scoreEl.textContent = idx === 0 ? '' : ar(right) + ' صح';
       var ord = q.o.map(function (t, k) { return k; });
       for (var oi = ord.length - 1; oi > 0; oi--) { var oj = Math.floor(Math.random() * (oi + 1)); var ot = ord[oi]; ord[oi] = ord[oj]; ord[oj] = ot; }
       var opts = ord.map(function (k, n) {
