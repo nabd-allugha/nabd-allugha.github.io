@@ -790,8 +790,42 @@
     }
 
     /* ترتيب الأبيات/الفقرة */
+    /* نموذج تجريبي: تقصير كروت الترتيب الطويلة عند الوقف — مقيّد بصفحة واحدة لحد موافقة الأستاذ */
+    function splitOrdLines(lines) {
+      var path = (location.pathname || '');
+      if (path.indexOf('/games/order/p6/5') !== 0) return lines;
+      var PUNCT = '\u061B\u060C.!\u061F:';
+      var MIN = 40, TARGET = 90, MAXCARDS = 8;
+      var items = lines.map(function (t) {
+        var s = String(t);
+        if (s.length <= 120) return { raw: s, parts: [s] };
+        var parts = [], cur = '';
+        for (var i = 0; i < s.length; i++) {
+          var ch = s.charAt(i);
+          cur += ch;
+          if (cur.length >= MIN && PUNCT.indexOf(ch) >= 0) { parts.push(cur); cur = ''; }
+          else if (cur.length >= TARGET && ch === ' ') { parts.push(cur); cur = ''; }
+        }
+        if (cur.length) parts.push(cur);
+        return { raw: s, parts: parts.length ? parts : [s] };
+      });
+      var total = items.reduce(function (a, x) { return a + x.parts.length; }, 0);
+      while (total > MAXCARDS) {
+        var bi = -1, bn = 1;
+        items.forEach(function (x, i) { if (x.parts.length > bn) { bn = x.parts.length; bi = i; } });
+        if (bi < 0) break;
+        var p = items[bi].parts, merged = [];
+        for (var j = 0; j < p.length; j += 2) merged.push(p[j] + (p[j + 1] || ''));
+        total -= p.length - merged.length;
+        items[bi].parts = merged;
+      }
+      var out = [];
+      items.forEach(function (x) { x.parts.forEach(function (q) { out.push(q.trim()); }); });
+      return out;
+    }
+
     function drawOrder() {
-      var lines = Q, order = lines.map(function (x, k) { return k; });
+      var lines = splitOrdLines(Q), order = lines.map(function (x, k) { return k; });
       var pool = shuffle(order), picked = [];
       function paint() {
         stage.innerHTML = '<p class="gq2">رتّب الأبيات/الجُمل بالترتيب الصح:</p>' +
