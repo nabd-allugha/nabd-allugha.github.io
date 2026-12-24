@@ -44,7 +44,19 @@ const uniq = (a) => [...new Set(a)].sort();
 const P = uniq(pages), A = uniq(assets).filter((u) => !isAudio(u));
 const size = (u) => { try { return fs.statSync('.' + u).size; } catch (e) { return 0; } };
 const total = P.reduce((n, u) => n + size(u + 'index.html'), 0) + A.reduce((n, u) => n + size(u), 0);
-const V = crypto.createHash('sha256').update(P.join('|') + A.join('|')).digest('hex').slice(0, 12);
+/* بصمة الإصدار = مسارات + محتوى كل الملفات المخزّنة.
+   كده أي تغيير في المحتوى بيولّد اسم كاش جديد وservice worker جديد،
+   والتحديث بيحصل لوحده من غير ما نعتمد على سكربت الصفحة. */
+const V = (function () {
+  const h = crypto.createHash('sha256');
+  h.update(P.join('|') + '\n' + A.join('|'));
+  const files = P.map((u) => u + 'index.html').concat(A);
+  for (const f of files) {
+    h.update('\n' + f + ':');
+    try { h.update(fs.readFileSync('.' + f)); } catch (e) { h.update('0'); }
+  }
+  return h.digest('hex').slice(0, 12);
+})();
 fs.writeFileSync('assets/precache.js',
   'self.NABD_PRECACHE=' + JSON.stringify({ v: V, pages: P, assets: A }) + ';\n');
 fs.writeFileSync('precache-stats.json', JSON.stringify({ v: V, pages: P.length, assets: A.length, bytes: total }));
