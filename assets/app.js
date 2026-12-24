@@ -3636,7 +3636,12 @@
       desc = 'لوحة إدارة آراء الطلبة.';
     }
     /* صفحات ثابتة بترسم نفسها: لو اتفتحت من داخل التطبيق (SPA) نعمل تنقّل حقيقي بدل «مش موجودة» */
-    else if (parts[0] === 'reviews' || parts[0] === 'araa' || parts[0] === 'admin') {
+    else if (parts[0] === 'reviews' || parts[0] === 'araa') {
+      /* صفحة الآراء بتركّب محتواها جوّه التطبيق زي الألعاب/أذكار — من غير إعادة تحميل */
+      html = document.querySelector('[data-reviews-static]') ? null : '<div class="view" data-reviews-slot><p class="page-sub">بنجهّز الآراء…</p></div>';
+      nav = 'reviews';
+    }
+    else if (parts[0] === 'admin') {
       try { location.assign(location.pathname + location.search); } catch (e) {}
       html = '<div class="view"><p class="page-sub">جارٍ التحميل…</p></div>'; nav = '';
     }
@@ -3662,6 +3667,19 @@
     /* قسم فيه تمارين تفاعلية جديدة: يتفتح عشان الطالب يشوفها */
     try { if (window.__nabdOpenEx) window.__nabdOpenEx(); } catch (e) {}
 
+    if ((parts[0] === 'reviews' || parts[0] === 'araa') && document.querySelector('[data-reviews-slot]')) {
+      var _rslot = document.querySelector('[data-reviews-slot]');
+      fetch('/araa/', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+        var mm = h.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+        if (!mm) throw new Error('no main');
+        _rslot.outerHTML = mm[1];
+        ensureScript('NABD_reviewsInit', '/assets/reviews-page.min.js', function () {
+          try { if (window.NABD_reviewsInit) window.NABD_reviewsInit(); } catch (eR) {}
+          try { if (window.__NABD_DOC) window.NABD_applyContent(window.__NABD_DOC); } catch (eR2) {}
+          fixHashLinks(app);
+        });
+      }).catch(function () { try { location.assign('/araa/'); } catch (eR3) {} });
+    }
     if (parts[0] === 'athkar' && document.querySelector('[data-athkar-slot]')) {
       var _aslot = document.querySelector('[data-athkar-slot]');
       fetch('/athkar/', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
@@ -3807,6 +3825,7 @@
     /* أي مسار تحت /games/ صفحة ستاتيكية — تنقّل كامل، مش إعادة رسم بالجافاسكريبت */
     if (href.indexOf('/games/') === 0 && href !== '/games/') return;
     if (href.indexOf('/athkar/') === 0 && href !== '/athkar/') return;
+    if ((href.indexOf('/araa/') === 0 || href.indexOf('/reviews/') === 0) && href !== '/araa/' && href !== '/reviews/') return;
     if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;
     var url;
     try { url = new URL(a.href, location.origin); } catch (err) { return; }

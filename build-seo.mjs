@@ -498,62 +498,7 @@ const reviewsBody = `
 <h2 class="rhead">آراء الطلبة</h2>
 <div id="rlist" class="rlist"><p class="rempty">بنجيب الآراء…</p></div>
 </div>
-<script>
-(function(){
-  var API='https://nabd-allugha.pages.dev/api/reviews';
-  var stars=0, rs=document.getElementById('rstars'), btns=rs.getElementsByClassName('rstar');
-  function paint(n){ for(var i=0;i<btns.length;i++){ btns[i].className='rstar'+(i<n?' on':''); } }
-  for(var i=0;i<btns.length;i++){ (function(b){ b.addEventListener('click',function(){ stars=parseInt(b.getAttribute('data-s'),10); paint(stars); }); })(btns[i]); }
-  var form=document.getElementById('rf'), msg=document.getElementById('rmsg'), list=document.getElementById('rlist'), sub=document.getElementById('rsub');
-  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function starsHtml(n){ var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'&#9733;':'&#9734;'); return s; }
-  function fmt(ts){ try{ return new Date(ts).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } }
-  function card(it){
-    var h='<article class="ritem">';
-    h+='<div class="rname">'+esc(it.name||'طالب')+'</div>';
-    h+='<div class="rmeta"><span class="rst">'+starsHtml(it.stars|0)+'</span><span>'+esc(fmt(it.ts))+'</span></div>';
-    h+='<p class="rtext">'+esc(it.text||'')+'</p>';
-    if(it.reply && it.reply.text){ h+='<div class="rreply"><b>ردّ الأستاذ</b><p>'+esc(it.reply.text)+'</p></div>'; }
-    h+='</article>';
-    return h;
-  }
-  function render(items){
-    if(!items || !items.length){ list.innerHTML='<p class="rempty">لسه مفيش آراء — كن أول واحد يكتب رأيه.</p>'; return; }
-    var h=''; for(var i=0;i<items.length;i++) h+=card(items[i]);
-    list.innerHTML=h;
-  }
-  function load(){
-    list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
-    fetch(API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ render(j.items||[]); })
-    .catch(function(){
-      list.innerHTML='<p class="rempty">مش قادرين نجيب الآراء دلوقتي.</p>'+
-        '<p style="text-align:center"><button type="button" class="btn btn-line btn-sm" id="rretry">حاول تاني</button></p>';
-      var b=document.getElementById('rretry'); if(b) b.addEventListener('click',load);
-    });
-  }
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var text=(document.getElementById('rtext').value||'').trim();
-    var name=(document.getElementById('rname').value||'').trim();
-    msg.className='rmsg';
-    if(!stars){ msg.className='rmsg err'; msg.textContent='اختار تقييمك بالنجوم الأول.'; return; }
-    if(text.length<3){ msg.className='rmsg err'; msg.textContent='اكتب رأيك في سطر على الأقل.'; return; }
-    sub.disabled=true; msg.textContent='بنرسل…';
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,stars:stars,text:text})})
-      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
-      .then(function(o){
-        sub.disabled=false;
-        if(!o.ok || !o.j.ok){ msg.className='rmsg err'; msg.textContent='الإرسال ماحصلش — جرّب تاني بعد شوية.'; return; }
-        msg.className='rmsg ok'; msg.textContent='تم — شكرًا لرأيك.';
-        document.getElementById('rtext').value=''; document.getElementById('rname').value='';
-        stars=0; paint(0);
-        load();
-      })
-      .catch(function(){ sub.disabled=false; msg.className='rmsg err'; msg.textContent='مشكلة في الاتصال — جرّب تاني.'; });
-  });
-  load();
-})();
-</script>
+<script defer src="/assets/reviews-page.min.js"></script>
 `;
 fs.writeFileSync('reviews/index.html', page({
   title: 'اكتب رأيك | ' + BRAND,
