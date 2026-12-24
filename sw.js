@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 6ac9d749599c */
-const V = "6ac9d749599c";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة f7bb1878950f */
+const V = "f7bb1878950f";
 const CACHE = 'nabd-full-v2';
 importScripts('/assets/precache.js?v=' + V);
 const P0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
@@ -25,7 +25,7 @@ const state = { done: 0, total: 0, ready: false, started: false, bytes: 0, redl:
 let quietUntil = 0;
 function hold(ms) { quietUntil = Math.max(quietUntil, Date.now() + (ms || 5000)); }
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
-const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
+const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0 || u.indexOf('/assets/q/') === 0; };
 /* فهرس البحث كبير (حوالي ١٫٢ ميجا) — مش في التنزيل الأول، بيتخزّن في الخلفية بعد كده */
 const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz.min.js/.test(e.u) && e.u !== '/assets/search-index.min.js'; }).map(function (e) { return e.u; });
 

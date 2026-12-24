@@ -197,6 +197,33 @@ const stamp = (f) => {
   try { return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8); }
   catch (e) { return '0'; }
 };
+/* بنك الأسئلة بقى شرائح في assets/q — بصمة واحدة لكل الشرائح + خريطة المفاتيح */
+const QDIR = 'assets/q';
+const QFILES = fs.existsSync(QDIR) ? fs.readdirSync(QDIR).filter((f) => /\.min\.js$/.test(f)).sort() : [];
+const VER_Q = (() => {
+  const h = crypto.createHash('sha256');
+  for (const f of QFILES) { h.update(f + ':'); h.update(fs.readFileSync(QDIR + '/' + f)); }
+  return h.digest('hex').slice(0, 8);
+})();
+const QM = (() => {
+  try {
+    const c = { window: {} };
+    vm.createContext(c);
+    vm.runInContext(fs.readFileSync('assets/data-core.js', 'utf8'), c);
+    return c.window.NABD_QM || {};
+  } catch (e) { return {}; }
+})();
+/* مسار الصفحة → شرائح بنك الأسئلة اللي بتحتاجها */
+function quizChunksFor(urlPath) {
+  const p = String(urlPath || '');
+  let m;
+  if ((m = p.match(/^\/(p[1-6])\/lesson\/(\d+)\/$/))) return [m[1] + ':' + m[2], m[1] + ':lesson:' + m[2] + ':passage'];
+  /* صفحة اختبار: بنك الاختبار (p6:test:N) + بنك الدرس اللي بيقع عليه الاختبار */
+  if ((m = p.match(/^\/(p[1-6])\/tests\/(\d+)\/$/))) return [m[1] + ':test:' + m[2], m[1] + ':' + m[2], m[1] + ':lesson:' + m[2] + ':passage'];
+  if ((m = p.match(/^\/(p[1-6])\/tests\/unit\/(\d+)\/$/))) return [m[1] + ':unit:' + m[2], m[1] + ':unit:' + m[2] + ':passage', m[1] + ':unit:' + m[2] + ':open'];
+  if ((m = p.match(/^\/(p[1-6])\/tests\/final\/$/))) return [m[1] + ':final'];
+  return [];
+}
 const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'), css: stamp('assets/style.min.css'),
   ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
 const BUILD_ID = [VER.js, VER.css, VER.quiz, VER.ex, VER.d].join('-');
@@ -281,7 +308,9 @@ const EX_KEYS = (() => {
 })();
 /* التمارين التفاعلية: بتتحمّل في صفحات الدروس بس */
 const withExercises = (html, urlPath) => {
-  if (!/^\/p[1-6]\/lesson\//.test(urlPath || '')) return html;
+  const _em = String(urlPath || '').match(/^\/p([1-6])\/lesson\/(\d+)\/$/);
+  /* محرّك التمارين مالوش لازمة في درس مفيش له بيانات (EX_KEYS) — كان بيتحمّل ٦٢ كيلو في كل درس */
+  if (!_em || !EX_KEYS.has('p' + _em[1] + ':' + _em[2])) return html;
   const tag = '  <script defer src="/assets/exercises.min.js?v=' + VER.ex + '"></script>\n';
   let out = html
     .replace('</head>', '  <link rel="stylesheet" href="/assets/exercises.min.css?v=' + VER.excss + '">\n</head>');
@@ -316,16 +345,18 @@ function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   if (jsonld) blocks.push(jsonld);
   /* نسخة ملفات الداتا (assets/d/*.js) — عشان تحديث المحتوى يبان فورًا وميتقريش من الكاش */
   html = html.replace('</head>', '<script>window.NABD_DV=' + JSON.stringify(VER.d) + ';</script>\n</head>');
+  html = html.replace('</head>', '<script>window.NABD_QV=' + JSON.stringify(VER_Q) + ';</script>\n</head>');
   html = html.replace('</head>', '<script>window.__NABD_BUILD=' + JSON.stringify(BUILD_ID) + ';</script>\n</head>');
   if (verify) html = html.replace('</head>', '<meta name="google-site-verification" content="' + verify + '" />\n</head>');
   html = html.replace('</head>', blocks.map(function (b) {
     return '<script type="application/ld+json">' + JSON.stringify(b) + '</script>';
   }).join('\n') + '\n' + (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') + '</head>');
-  /* quiz.min.js (٨٤٦ كيلو خام) بيتحمّل بس في الصفحات اللي فيها تدريب/لعبة — مش مع كل صفحة */
-  if (String(urlPath || '').indexOf('/games/') === 0 || urlPath === '/games/') {
-    html = html.replace(/[ \t]*<script[^>]*src="\/assets\/quiz\.min\.js[^"]*"[^>]*><\/script>\s*/g, '');
-  } else if (/^\/(|notes|athkar|me|about|contact|grades|araa|reviews|admin|book)\/?$/.test(String(urlPath || ''))) {
-    /* صفحات محتوى مالهاش تدريبات — مش محتاجة بنك الأسئلة */
+  /* بنك الأسئلة مقسّم: صفحة الدرس/الاختبار بتحمّل شريحتها بس (٣–٢٧ كيلو)، وأي صفحة تانية مفيش عندها بنك */
+  const _qs = [...new Set(quizChunksFor(urlPath).map((k) => QM[k]).filter(Boolean))];
+  if (_qs.length) {
+    html = html.replace(/[ \t]*<script[^>]*src="\/assets\/quiz\.min\.js[^"]*"[^>]*><\/script>/,
+      _qs.map((s2) => '<script defer src="/assets/q/' + s2 + '.min.js?v=' + VER_Q + '"></script>').join('\n'));
+  } else {
     html = html.replace(/[ \t]*<script[^>]*src="\/assets\/quiz\.min\.js[^"]*"[^>]*><\/script>\s*/g, '');
   }
   html = html.replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/,
@@ -571,44 +602,81 @@ const adminBody = `
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); });
   }
   function item(it){
+    var hid=it.approved===false;
     var h='<div class="aitem" data-id="'+esc(it.id)+'">';
-    h+='<div class="rname">'+esc(it.name||'طالب')+'</div>';
+    h+='<div class="rname">'+esc(it.name||'طالب')+(hid?' <span class="rmsg err" style="display:inline">مخفي عن الموقع</span>':'')+'</div>';
     h+='<div class="rmeta"><span class="rst">'+starsHtml(it.stars|0)+'</span><span>'+esc(fmt(it.ts))+'</span></div>';
     h+='<p class="rtext">'+esc(it.text||'')+'</p>';
     h+='<textarea class="rinput rta" rows="2" maxlength="600" placeholder="اكتب ردّك…">'+esc(it.reply&&it.reply.text?it.reply.text:'')+'</textarea>';
     h+='<div class="arow"><button type="button" class="btn btn-sm js-save">حفظ الردّ</button>';
     if(it.reply&&it.reply.text) h+='<button type="button" class="btn btn-line btn-sm js-clear">شيل الردّ</button>';
+    h+=hid
+      ? '<button type="button" class="btn btn-line btn-sm js-show">إظهار على الموقع</button>'
+      : '<button type="button" class="btn btn-line btn-sm js-hide">إخفاء من الموقع</button>';
     h+='<button type="button" class="btn btn-danger btn-sm js-del">مسح الرأي</button><span class="rmsg js-m"></span></div>';
     h+='</div>';
     return h;
   }
-  function render(items){
-    cnt.textContent='عدد الآراء: '+items.length;
-    if(!items.length){ alist.innerHTML='<p class="rempty">مفيش آراء لسه.</p>'; return; }
-    var h=''; for(var i=0;i<items.length;i++) h+=item(items[i]);
-    alist.innerHTML=h;
-    var nodes=alist.getElementsByClassName('aitem');
-    for(var k=0;k<nodes.length;k++){ (function(n){
-      var id=n.getAttribute('data-id'), ta=n.querySelector('textarea'), m=n.querySelector('.js-m');
-      function say(t,err){ m.className='rmsg js-m'+(err?' err':' ok'); m.textContent=t; }
-      n.querySelector('.js-save').addEventListener('click',function(){
-        var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
-        say('بنحفظ…');
-        call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
-          .catch(function(){ say('مشكلة اتصال',1); });
-      });
-      var clr=n.querySelector('.js-clear');
-      if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
-      n.querySelector('.js-del').addEventListener('click',function(){
-        if(!confirm('متأكد إنك عايز تمسح الرأي ده؟')) return;
-        call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){});
-      });
-    })(nodes[k]); }
+  function archItem(it){
+    var h='<div class="aitem" data-aid="'+esc(it.id)+'">';
+    h+='<div class="rname">'+esc(it.name||'طالب')+' <span class="rmsg" style="display:inline">— ممسوح '+esc(fmt(it.deletedAt||it.ts))+'</span></div>';
+    h+='<div class="rmeta"><span class="rst">'+starsHtml(it.stars|0)+'</span><span>'+esc(fmt(it.ts))+'</span></div>';
+    h+='<p class="rtext">'+esc(it.text||'')+'</p>';
+    h+='<div class="arow"><button type="button" class="btn btn-line btn-sm js-rest">رجّعه</button><span class="rmsg js-am"></span></div>';
+    h+='</div>';
+    return h;
+  }
+  function render(items, archive){
+    items=items||[]; archive=archive||[];
+    var hid=0, z;
+    for(z=0;z<items.length;z++) if(items[z].approved===false) hid++;
+    cnt.textContent='عدد الآراء: '+items.length+(hid?' (منهم '+hid+' مخفي)':'')+(archive.length?' · ممسوح ومحفوظ: '+archive.length:'');
+    if(!items.length){ alist.innerHTML='<p class="rempty">مفيش آراء لسه.</p>'; }
+    else {
+      var h=''; for(var i=0;i<items.length;i++) h+=item(items[i]);
+      alist.innerHTML=h;
+      var nodes=alist.getElementsByClassName('aitem');
+      for(var k=0;k<nodes.length;k++){ (function(n){
+        var id=n.getAttribute('data-id'), ta=n.querySelector('textarea'), m=n.querySelector('.js-m');
+        function say(t,err){ m.className='rmsg js-m'+(err?' err':' ok'); m.textContent=t; }
+        n.querySelector('.js-save').addEventListener('click',function(){
+          var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
+          say('بنحفظ…');
+          call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
+            .catch(function(){ say('مشكلة اتصال',1); });
+        });
+        var clr=n.querySelector('.js-clear');
+        if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+        var hb=n.querySelector('.js-hide');
+        if(hb) hb.addEventListener('click',function(){ call({action:'approve',id:id,approved:false}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+        var sb=n.querySelector('.js-show');
+        if(sb) sb.addEventListener('click',function(){ call({action:'approve',id:id,approved:true}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+        n.querySelector('.js-del').addEventListener('click',function(){
+          if(!confirm('تمسح الرأي ده من القايمة؟ بيتحفظ في «ممسوح» وتقدر ترجّعه.')) return;
+          call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){});
+        });
+      })(nodes[k]); }
+    }
+    if(archive.length){
+      var box=document.createElement('div');
+      box.innerHTML='<h3 class="rhead">آراء ممسوحة (تقدر ترجّعها)</h3>'+archive.map(archItem).join('');
+      alist.appendChild(box);
+      var an=box.getElementsByClassName('aitem');
+      for(var q=0;q<an.length;q++){ (function(n){
+        var aid=n.getAttribute('data-aid'), am=n.querySelector('.js-am');
+        n.querySelector('.js-rest').addEventListener('click',function(){
+          call({action:'restore',id:aid}).then(function(o){
+            if(o.ok&&o.j.ok){ load(); }
+            else { am.className='rmsg js-am err'; am.textContent='ماحصلش'; }
+          }).catch(function(){ am.className='rmsg js-am err'; am.textContent='مشكلة اتصال'; });
+        });
+      })(an[q]); }
+    }
   }
   function load(){
     call({action:'list'}).then(function(o){
       if(!o.ok||!o.j.ok){ if(o.j && o.j.error==='unauthorized'){ settok(''); show(false); } return; }
-      show(true); render(o.j.items||[]);
+      show(true); render(o.j.items||[], o.j.archive||[]);
     }).catch(function(){});
   }
   function show(on){ panel.hidden=!on; lf.hidden=on; }
@@ -719,16 +787,25 @@ const adminBody = `
     doc=d; render(); say('مذكرة جديدة اتضافت — اكتب بياناتها وبعدين احفظ');
   });
   document.getElementById('cSave').addEventListener('click',function(){
+    if(!loadOk){ say('القراءة من السيرفر فشلت — الحفظ مقفول لحد ما القراءة تنجح. أعد تحميل الصفحة.',1); return; }
+    var d=collect();
+    var had=(doc&&doc.booklets)?doc.booklets.length:0;
+    if(had && !d.booklets.length && !confirm('هتحفظ من غير أي مذكرة — القايمة هتفضى. متأكد؟')) return;
     say('بنحفظ…');
-    call({action:'content-save',doc:collect()}).then(function(o){
-      if(!o||!o.ok){ say('الحفظ ماحصلش — جرّب تاني',1); return; }
-      doc=o.doc; render(); say('اتحفظ ✓ — بيظهر على الموقع فورًا');
+    call({action:'content-save',doc:d}).then(function(o){
+      if(!o||!o.ok){
+        if(o&&o.error==='empty_booklets'){ say('مرفوض: الحفظ كان هيمسح كل المذكرات.',1); return; }
+        say('الحفظ ماحصلش — جرّب تاني',1); return;
+      }
+      doc=o.doc; render();
+      say('اتحفظ ✓ — بيظهر على الموقع فورًا'+(o.undoSteps?' · نسخ للتراجع: '+o.undoSteps:''));
     }).catch(function(){ say('مشكلة اتصال',1); });
   });
   document.getElementById('cUndo').addEventListener('click',function(){
     call({action:'content-undo'}).then(function(o){
       if(!o||!o.ok){ say('مفيش حاجة نتراجع عنها',1); return; }
-      doc=o.doc; render(); say('اترجعت النسخة اللي قبل آخر حفظ ✓');
+      doc=o.doc; loadOk=true; render();
+      say('اترجعت النسخة اللي قبل آخر حفظ ✓'+(o.undoSteps?' · باقي '+o.undoSteps:''));
     }).catch(function(){ say('مشكلة اتصال',1); });
   });
   var tabs=document.querySelectorAll('.atab');
@@ -740,14 +817,26 @@ const adminBody = `
     document.querySelector('#panel .arow').style.display=isC?'none':'';
     if(isC) loadC();
   }); })(tabs[i]); }
-  var loaded=false;
+  var loaded=false, loadOk=false;
   function loadC(){
     if(loaded) return; loaded=true;
     call({action:'content-get'}).then(function(o){
-      doc=(o&&o.ok&&o.doc)?o.doc:seed();
-      if(!o||!o.ok) say('مش قادرين نجيب المحتوى — الظاهر القيم المبنية في الكود',1);
+      if(o&&o.ok){
+        loadOk=true;
+        doc=o.doc||seed();
+        if(!doc.booklets||!doc.booklets.length){
+          var s=seed();
+          if(s.booklets&&s.booklets.length){
+            doc.booklets=s.booklets;
+            say('قايمة المذكرات كانت فاضية على السيرفر — عرضت المذكرات المبنية في الموقع. راجعها واحفظ لو عايزها تتثبت.');
+          }
+        }
+      } else {
+        loadOk=false; doc=seed();
+        say('مش قادرين نجيب المحتوى من السيرفر — الحفظ مقفول لحد ما القراءة تنجح.',1);
+      }
       render();
-    }).catch(function(){ doc=seed(); render(); });
+    }).catch(function(){ loadOk=false; doc=seed(); say('مشكلة اتصال — الحفظ مقفول لحد ما القراءة تنجح.',1); render(); });
   }
   window.NABD_loadContent=loadC;
 })();

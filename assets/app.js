@@ -196,17 +196,17 @@
   }
 
   function quizCount(gid, i) {
-    var all = window.NABD_QUIZ || {};
+    /* الأعداد بقت جاهزة في النواة (NABD_QC) — البنك نفسه بيتحمّل شريحة شريحة */
+    var cnt = window.NABD_QC || {};
     if (gid === 'p6') {
       var m = (window.location.hash || '').match(/^#\/grade\/p6\/tests\/(\d+)(?:\/|$)/) ||
               (window.location.pathname || '').match(/\/p6\/tests\/(\d+)\/?(?:$|\?)/);
       if (m && Number(m[1]) === Number(i)) {
-        var t = all['p6:test:' + i];
-        if (t && t.length) return t.length;
+        var t = cnt['p6:test:' + i];
+        if (t) return t;
       }
     }
-    var it = all[gid + ':' + i];
-    return (it && it.length) ? it.length : 0;
+    return cnt[gid + ':' + i] || 0;
   }
 
   function readyLessons(g) {
@@ -3564,6 +3564,48 @@
     document.head.appendChild(el);
   }
 
+  /* بنك الأسئلة مقسّم: لكل صفحة شريحتها. QLOAD بيتابع التحميل، وQLOADED اللي خلص. */
+  var QLOAD = {}, QLOADED = {};
+  function quizKeysFor(parts) {
+    if (!parts || !parts.length) return [];
+    var gid = parts[1], out = [];
+    if (parts[0] === 'lesson') {
+      if (!gid || !parts[2]) return [];
+      out.push(gid + ':' + parts[2], gid + ':lesson:' + parts[2] + ':passage');
+    } else if (parts[0] === 'grade' && parts[2] === 'tests' && parts[3]) {
+      var t = String(parts[3]), mm;
+      if (t === 'final') out.push(gid + ':final');
+      else if ((mm = t.match(/^unit\/(\d+)$/))) out.push(gid + ':unit:' + mm[1], gid + ':unit:' + mm[1] + ':passage', gid + ':unit:' + mm[1] + ':open');
+      else if (/^\d+$/.test(t)) out.push(gid + ':test:' + t, gid + ':' + t, gid + ':lesson:' + t + ':passage');
+    }
+    var map = window.NABD_QM || {}, files = [];
+    for (var i = 0; i < out.length; i++) {
+      var f = map[out[i]];
+      if (f && files.indexOf(f) < 0) files.push(f);
+    }
+    return files;
+  }
+  function quizChunkNeeded(parts) {
+    var files = quizKeysFor(parts), miss = [];
+    for (var i = 0; i < files.length; i++) if (!QLOADED[files[i]]) miss.push(files[i]);
+    return miss;
+  }
+  function loadQuizChunk(slug, cb) {
+    if (QLOADED[slug]) { cb(); return; }
+    if (QLOAD[slug]) { QLOAD[slug].push(cb); return; }
+    QLOAD[slug] = [cb];
+    var el = document.createElement('script');
+    el.src = '/assets/q/' + slug + '.min.js' + (window.NABD_QV ? '?v=' + window.NABD_QV : '');
+    el.defer = true;
+    el.onload = el.onerror = function () {
+      QLOADED[slug] = 1;
+      var q = QLOAD[slug] || [];
+      QLOAD[slug] = null;
+      for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+    };
+    document.head.appendChild(el);
+  }
+
   /* لينكات حقيقية بدل الهاش + تنقّل بدون إعادة تحميل */
   function hashToParts(h) {
     var hs = String(h || '').replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
@@ -3602,6 +3644,15 @@
     if (needG) {
       var g0 = byId(D.grades, needG);
       if (g0 && !g0.__noload && !gradeFull(g0)) { loadGrade(needG, render); return; }
+    }
+    /* بنك الأسئلة مقسّم: بنحمّل شريحة الصفحة قبل الرسم (زي بيانات الصف بالظبط) */
+    var _miss = quizChunkNeeded(parts);
+    if (_miss.length) {
+      var _left = _miss.length;
+      var _go = function () { _left--; if (_left <= 0) render(); };
+      for (var _m = 0; _m < _miss.length; _m++) loadQuizChunk(_miss[_m], _go);
+      if (app && !app.querySelector('.q-loading')) app.innerHTML = '<div class="view q-loading"><p class="page-sub">بنجهّز الدرس…</p></div>';
+      return;
     }
     /* مسار المراجعة عبر الهاش: لازم ملف المراجعات يكون محمّل قبل الرسم، وإلا تظهر «قيد الإعداد» */
     if (parts[0] === 'grade' && parts[2] === 'review' && !window.NABD_REVIEWS && typeof ensureScript === 'function') {

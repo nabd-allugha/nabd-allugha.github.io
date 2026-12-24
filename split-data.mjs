@@ -1,4 +1,7 @@
-/* يقسّم بيانات الموقع: نواة خفيفة (data-core) + ملف لكل صف (assets/d/<id>) */
+/* يقسّم بيانات الموقع:
+   - نواة خفيفة (data-core) + ملف لكل صف (assets/d/<id>)
+   - بنك الأسئلة (quiz) لشرائح صغيرة: صفحة الدرس/الاختبار بتحمّل شريحتها بس
+     + جدول أطوال (NABD_QC) وملف لكل مفتاح (NABD_QM) جوّه النواة */
 import fs from 'fs';
 import vm from 'vm';
 
@@ -6,6 +9,48 @@ const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('assets/data.js', 'utf8'), ctx);
 const D = ctx.window.NABD;
+
+/* ---------- بنك الأسئلة: تقسيم ---------- */
+const qctx = { window: {} };
+vm.createContext(qctx);
+vm.runInContext(fs.readFileSync('assets/quiz.js', 'utf8'), qctx);
+const Q = qctx.window.NABD_QUIZ || {};
+
+/* مفتاح → اسم الشريحة */
+function slugOf(key) {
+  const m = key.match(/^(p[1-6]):(.+)$/);
+  if (!m) return 'x-' + key.replace(/[^a-zA-Z0-9]+/g, '-');
+  const gid = m[1], rest = m[2];
+  let mm;
+  if ((mm = rest.match(/^(\d+)$/))) return gid + '-' + mm[1];                 /* درس */
+  if ((mm = rest.match(/^lesson:(\d+):passage$/))) return gid + '-' + mm[1];  /* نص درس = شريحة الدرس */
+  if ((mm = rest.match(/^final$/))) return gid + '-final';
+  if ((mm = rest.match(/^test:(\d+)$/))) return gid + '-test-' + mm[1];
+  if ((mm = rest.match(/^unit:(\d+)(?::(passage|open))?$/))) return gid + '-unit-' + mm[1];
+  return gid + '-' + rest.replace(/[^a-zA-Z0-9]+/g, '-');
+}
+
+const chunks = new Map(); /* slug → { keys: [], data: {} } */
+const QC = {};            /* مفتاح → عدد الأسئلة */
+const QM = {};            /* مفتاح → اسم الشريحة (الملف /assets/q/<slug>.min.js) */
+Object.keys(Q).forEach((key) => {
+  const slug = slugOf(key);
+  if (!chunks.has(slug)) chunks.set(slug, { keys: [], data: {} });
+  const c = chunks.get(slug);
+  c.keys.push(key);
+  c.data[key] = Q[key];
+  QC[key] = Array.isArray(Q[key]) ? Q[key].length : 0;
+  QM[key] = slug;
+});
+
+fs.mkdirSync('assets/q', { recursive: true });
+/* مسح الشرائح القديمة عشان مفيش ملف يتيم يفضل متخزّن */
+for (const f of fs.readdirSync('assets/q')) fs.unlinkSync('assets/q/' + f);
+chunks.forEach((c, slug) => {
+  fs.writeFileSync('assets/q/' + slug + '.min.js',
+    'window.NABD_QUIZ=window.NABD_QUIZ||{};' +
+    c.keys.map((k) => 'window.NABD_QUIZ[' + JSON.stringify(k) + ']=' + JSON.stringify(c.data[k]) + ';').join('') + '\n');
+});
 
 const core = JSON.parse(JSON.stringify(D));
 core.grades = D.grades.map((g) => {
@@ -15,7 +60,10 @@ core.grades = D.grades.map((g) => {
   }));
   return gg;
 });
-fs.writeFileSync('assets/data-core.js', 'window.NABD = ' + JSON.stringify(core) + ';\n');
+fs.writeFileSync('assets/data-core.js',
+  'window.NABD = ' + JSON.stringify(core) + ';\n' +
+  'window.NABD_QC = ' + JSON.stringify(QC) + ';\n' +
+  'window.NABD_QM = ' + JSON.stringify(QM) + ';\n');
 
 fs.mkdirSync('assets/d', { recursive: true });
 D.grades.forEach((g) => {
@@ -25,3 +73,6 @@ D.grades.forEach((g) => {
 
 const kb = (p) => Math.round(fs.statSync(p).size / 1024) + 'K';
 console.log('core ' + kb('assets/data-core.js') + ' · ' + D.grades.map((g) => g.id + ' ' + kb('assets/d/' + g.id + '.js')).join(' · '));
+const qsizes = [...chunks.keys()].map((s) => fs.statSync('assets/q/' + s + '.min.js').size);
+console.log('quiz: ' + chunks.size + ' شرائح · ' + kb('assets/quiz.js') + ' اتقسّمت · أكبر شريحة ' +
+  Math.round(Math.max(...qsizes) / 1024) + 'K · المتوسط ' + Math.round(qsizes.reduce((a, b) => a + b, 0) / qsizes.length / 1024) + 'K');

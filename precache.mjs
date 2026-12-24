@@ -41,7 +41,8 @@ assets.push('/manifest.webmanifest');
 assets.push('/athkar.json');
 pages.push('/');
 const uniq = (a) => [...new Set(a)].sort();
-const P = uniq(pages), A = uniq(assets).filter((u) => !isAudio(u));
+/* quiz.min.js القديم (٨٥٨ كيلو) بقى مش مستخدم — البنك بقى شرائح assets/q، مش بننزّله أوفلاين */
+const P = uniq(pages), A = uniq(assets).filter((u) => !isAudio(u) && u !== '/assets/quiz.min.js');
 const size = (u) => { try { return fs.statSync('.' + u).size; } catch (e) { return 0; } };
 const total = P.reduce((n, u) => n + size(u + 'index.html'), 0) + A.reduce((n, u) => n + size(u), 0);
 /* بصمة الإصدار = مسارات + محتوى كل الملفات المخزّنة.
@@ -102,7 +103,7 @@ const state = { done: 0, total: 0, ready: false, started: false, bytes: 0, redl:
 let quietUntil = 0;
 function hold(ms) { quietUntil = Math.max(quietUntil, Date.now() + (ms || 5000)); }
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
-const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
+const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0 || u.indexOf('/assets/q/') === 0; };
 /* فهرس البحث كبير (حوالي ١٫٢ ميجا) — مش في التنزيل الأول، بيتخزّن في الخلفية بعد كده */
 const CORE_ASSETS = A.filter(function (e) { return !HEAVY(e.u) && !/quiz\.min\.js/.test(e.u) && e.u !== '/assets/search-index.min.js'; }).map(function (e) { return e.u; });
 
