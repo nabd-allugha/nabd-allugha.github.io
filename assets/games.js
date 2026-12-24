@@ -825,8 +825,7 @@
 
     function drawOrder() {
       var lines = splitOrdLines(Q), order = lines.map(function (x, k) { return k; });
-      var _ix = document.querySelector('[data-idx]');
-      if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length);
+
       var pool = shuffle(order), picked = [];
       function paint() {
         stage.innerHTML = '<p class="gq2">رتّب الأبيات/الجُمل بالترتيب الصح:</p>' +
@@ -834,6 +833,8 @@
           '<div class="gord-pool">' + pool.map(function (k) {
             return picked.indexOf(k) >= 0 ? '' : '<button type="button" class="gord-b" data-k="' + k + '">' + gmd(lines[k]) + '</button>';
           }).join('') + '</div>';
+        var _ix = document.querySelector('[data-idx]');
+        if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length);
         stage.querySelectorAll('.gord-b').forEach(function (b) {
           b.onclick = function () {
             var k = +b.getAttribute('data-k');
