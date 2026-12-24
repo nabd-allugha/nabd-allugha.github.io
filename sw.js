@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة f034f0ef6b2d */
-const V = "f034f0ef6b2d";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 51624122ba16 */
+const V = "51624122ba16";
 const CACHE = 'nabd-full-' + V;
 importScripts('/assets/precache.js');
 const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
@@ -12,13 +12,13 @@ const state = { done: 0, total: 0, ready: false };
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready }); } catch (e) {} }
+    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (e) {} }
   }).catch(function () {});
 }
 
 self.addEventListener('message', function (e) {
   if (e.data && e.data.nabd === 'status' && e.source) {
-    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready }); } catch (err) {}
+    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (err) {}
   }
 });
 

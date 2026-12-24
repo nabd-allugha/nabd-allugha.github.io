@@ -75,13 +75,13 @@ const state = { done: 0, total: 0, ready: false };
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready }); } catch (e) {} }
+    for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (e) {} }
   }).catch(function () {});
 }
 
 self.addEventListener('message', function (e) {
   if (e.data && e.data.nabd === 'status' && e.source) {
-    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready }); } catch (err) {}
+    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (err) {}
   }
 });
 
