@@ -3182,7 +3182,7 @@
   function pathToParts(p) {
     var seg = (p || '/').replace(/\/+$/, '').split('/').filter(Boolean);
     if (!seg.length) return [];
-    if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about' || seg[0] === 'athkar') return [seg[0]];
+    if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about' || seg[0] === 'athkar' || seg[0] === 'reviews' || seg[0] === 'admin') return [seg[0]];
     if (seg[0] === 'games') return ['games'].concat(seg.slice(1, 4));
     if (seg[0] === 'grade' && seg[1]) return ['grade', seg[1]];
     if (/^p[1-6]$/.test(seg[0]) && (seg[1] === 'games' || seg[1] === 'tests' || seg[1] === 'review')) {
