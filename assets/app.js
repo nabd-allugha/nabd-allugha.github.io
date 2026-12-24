@@ -1659,7 +1659,7 @@
     };
     out += '<div class="nsgrid">' +
       _nscard(ICONS.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/', cc: 1 }) +
-      _nscard(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 }) +
+      _nscard(ICONS.share, 'شارك الدرس', 'ابعت الدرس لحد', { share: 1 }) +
       '</div>';
     out += '<div class="lessonnav">' +
       (prev ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i - 1) + '">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
@@ -2930,11 +2930,15 @@
     '</div>';
   }
 
-  function bookView() {
-    if (!BOOKING_OPEN) return bookSoonView();
-    var gradeOpts = '<option value="">اختار الصف</option>' + D.grades.map(function (g) {
+  function gradeOptionsHtml() {
+    return '<option value="">اختار الصف</option>' + D.grades.map(function (g) {
       return '<option value="' + esc(g.label) + '">' + esc(g.label) + '</option>';
     }).join('');
+  }
+
+  function bookView() {
+    if (!BOOKING_OPEN) return bookSoonView();
+    var gradeOpts = gradeOptionsHtml();
     var slotOpts = '<option value="">اختار الميعاد</option>' + (D.scheduleGroups || []).map(function (grp) {
       return '<optgroup label="' + esc(grp.name) + '">' + (grp.slots || []).map(function (s) {
         return '<option value="' + esc(s.day + ' — ' + s.time + ' — ' + grp.name) + '">' +
@@ -2949,33 +2953,46 @@
       '<p class="small sched-note">المواعيد هتتعلن قريب.</p>' +
 
       '<section class="section">' +
-        '<form class="card book-form" id="bookForm" novalidate>' +
-          '<label class="fld"><span>اسم الطالب</span>' +
-            '<input id="bkName" type="text" autocomplete="name" placeholder="اكتب اسم الطالب" required></label>' +
-          '<label class="fld"><span>الصف</span>' +
-            '<select id="bkGrade">' + gradeOpts + '</select></label>' +
-          '<label class="fld"><span>رقم الموبايل</span>' +
-            '<input id="bkPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>' +
-          '<label class="fld"><span>ملاحظات (اختياري)</span>' +
-            '<input id="bkNote" type="text" placeholder="مثلًا: الطالب جديد"></label>' +
-          '<p class="bk-err" id="bkErr" hidden></p>' +
-          '<button class="btn book-send" type="submit">' + ICONS.wa + ' ابعت الحجز على واتساب</button>' +
-          '<p class="small paynote">الرسالة بتفتح واتساب الأستاذ (' + esc(D.meta.phone) + ') بالتفاصيل — مفيش دفع على الموقع.</p>' +
-        '</form>' +
+        bookingFormHtml(gradeOpts) +
       '</section>' +
 
       '<section class="section">' + lessonInfoCard() + '</section>' +
     '</div>';
   }
 
+  /* فورم الحجز — نسخة واحدة تُستخدم في /book/ وكارت «تواصل» بنفس الحقول والصيغة */
+  function bookingFormHtml(gradeOpts) {
+    return '<form class="card book-form" novalidate>' +
+      '<label class="fld"><span>اسم الطالب</span>' +
+        '<input data-bk="name" type="text" autocomplete="name" placeholder="اكتب اسم الطالب" required></label>' +
+      '<label class="fld"><span>الصف</span>' +
+        '<select data-bk="grade">' + gradeOpts + '</select></label>' +
+      '<label class="fld"><span>رقم الموبايل</span>' +
+        '<input data-bk="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>' +
+      '<label class="fld"><span>رقم ولي الأمر</span>' +
+        '<input data-bk="guardian" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx"></label>' +
+      '<label class="fld"><span>ملاحظات (اختياري)</span>' +
+        '<input data-bk="note" type="text" placeholder="مثلًا: الطالب جديد"></label>' +
+      '<p class="bk-err" hidden></p>' +
+      '<button class="btn book-send" type="submit">' + ICONS.wa + ' ابعت الحجز على واتساب</button>' +
+      '<p class="small paynote">الرسالة بتفتح واتساب الأستاذ (' + esc(D.meta.phone) + ') بالتفاصيل — مفيش دفع على الموقع.</p>' +
+    '</form>';
+  }
+
   function wireBook() {
-    var f = document.getElementById('bookForm');
-    if (!f) return;
-    var nameEl = document.getElementById('bkName');
-    var gradeEl = document.getElementById('bkGrade');
-    var phoneEl = document.getElementById('bkPhone');
-    var noteEl = document.getElementById('bkNote');
-    var errEl = document.getElementById('bkErr');
+    var forms = document.querySelectorAll('form.book-form');
+    if (!forms.length) return;
+    [].forEach.call(forms, function (f) { if (!f.__wired) { f.__wired = 1; wireBookForm(f); } });
+  }
+
+  function wireBookForm(f) {
+    var q = function (k) { return f.querySelector('[data-bk="' + k + '"]'); };
+    var nameEl = q('name');
+    var gradeEl = q('grade');
+    var phoneEl = q('phone');
+    var guardianEl = q('guardian');
+    var noteEl = q('note');
+    var errEl = f.querySelector('.bk-err');
 
     function toAscii(v) {
       return String(v || '').replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
@@ -2993,17 +3010,20 @@
       var name = (nameEl.value || '').trim();
       var grade = gradeEl.value;
       var phone = toAscii(phoneEl.value);
+      var guardian = toAscii(guardianEl ? guardianEl.value : '');
       var note = (noteEl.value || '').trim();
 
       if (name.length < 3) return fail('اكتب اسم الطالب.', nameEl);
       if (!grade) return fail('اختار الصف.', gradeEl);
       if (!/^01\d{9}$/.test(phone)) return fail('رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.', phoneEl);
+      if (guardian && !/^01\d{9}$/.test(guardian)) return fail('رقم ولي الأمر لازم يكون ١١ رقم ويبدأ بـ 01.', guardianEl);
 
       var msg = 'السلام عليكم أستاذ تميم،\n' +
         'عايز أحجز حصة.\n' +
         'الاسم: ' + name + '\n' +
         'الصف: ' + grade + '\n' +
         'الموبايل: ' + phone +
+        (guardian ? '\nرقم ولي الأمر: ' + guardian : '') +
         (note ? '\nملاحظات: ' + note : '') +
         '\n(الحجز من موقع نبض اللغة العربية)';
 
@@ -3032,7 +3052,7 @@
           '<span class="bookbadge">حجز ومتابعة</span>' +
           '<h2 class="booktitle">احجز درسك أونلاين</h2>' +
           '<p class="booklead">تواصل مع أستاذ تميم عبدالتواب<br>للمرحلة الابتدائية والإعدادية</p>' +
-          '<p class="bookcta"><a class="btn" href="' + D.links.whatsapp.url + '" rel="noopener">' + ICONS.wa + ' احجز على واتساب</a></p>' +
+          bookingFormHtml(gradeOptionsHtml()) +
           '<details class="acc bookacc">' +
             '<summary class="booksum"><span>تفاصيل الحصة</span><span class="acc-ic" aria-hidden="true"></span></summary>' +
             '<ul class="binfo-list">' +
