@@ -34,3 +34,6 @@
   X-Robots-Tag: noindex, follow
 /200
   X-Robots-Tag: noindex, follow
+
+/.well-known/assetlinks.json
+  Content-Type: application/json
