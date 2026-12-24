@@ -790,42 +790,8 @@
     }
 
     /* ترتيب الأبيات/الفقرة */
-    /* نموذج تجريبي: تقصير كروت الترتيب الطويلة عند الوقف — مقيّد بصفحة واحدة لحد موافقة الأستاذ */
-    function splitOrdLines(lines) {
-      var path = (location.pathname || '');
-      if (path.indexOf('/games/order/p6/5') !== 0) return lines;
-      var PUNCT = '\u061B\u060C.!\u061F:';
-      var MAXCARDS = 14;
-      var totalChars = lines.reduce(function (a, x) { return a + String(x).length; }, 0);
-      var target = Math.max(90, Math.ceil(totalChars / MAXCARDS));
-      var out = [];
-      lines.forEach(function (t) {
-        var s = String(t);
-        if (s.length <= target) { out.push(s); return; }
-        var cur = '', parts = [];
-        for (var i = 0; i < s.length; i++) {
-          var ch = s.charAt(i);
-          cur += ch;
-          if (cur.length >= target * 0.75 && PUNCT.indexOf(ch) >= 0) { parts.push(cur); cur = ''; }
-          else if (cur.length >= target && ch === ' ') { parts.push(cur); cur = ''; }
-        }
-        if (cur.length) parts.push(cur);
-        parts.forEach(function (q) { out.push(q.trim()); });
-      });
-      while (out.length > MAXCARDS) {
-        var bi = 0, bl = Infinity;
-        for (var j = 0; j < out.length - 1; j++) {
-          var L = out[j].length + out[j + 1].length;
-          if (L < bl) { bl = L; bi = j; }
-        }
-        out.splice(bi, 2, out[bi] + ' ' + out[bi + 1]);
-      }
-      return out;
-    }
-
     function drawOrder() {
-      var lines = splitOrdLines(Q), order = lines.map(function (x, k) { return k; });
-
+      var lines = Q, order = lines.map(function (x, k) { return k; });
       var pool = shuffle(order), picked = [];
       function paint() {
         stage.innerHTML = '<p class="gq2">رتّب الأبيات/الجُمل بالترتيب الصح:</p>' +
@@ -842,7 +808,6 @@
         });
       }
       paint();
-      try { var _ix = document.querySelector('[data-idx]'); if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length); } catch (e) {}
     }
 
     /* عجلة الحظ / السلم والثعبان: نفس بنك الأسئلة بس بشكل لعبة */
