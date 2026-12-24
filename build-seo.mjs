@@ -476,6 +476,10 @@ const reviewsBody = `
 <p class="crumbs"><a href="/">الرئيسية</a> / الآراء</p>
 <h1 class="page-title">اكتب رأيك</h1>
 <p class="page-sub">رأيك في التطبيق يوصل للأستاذ على طول، وبيظهر هنا بعد الإرسال.</p>
+<div class="card twcard" data-twcard hidden>
+<p class="twhead">كلمة من الأستاذ تميم عبدالتواب</p>
+<p class="twbody" data-twbody></p>
+</div>
 <form id="rf" class="rcard" novalidate>
   <label class="rlab" for="rname">اسمك (اختياري)</label>
   <input id="rname" class="rinput" maxlength="40" autocomplete="name" placeholder="طالب">

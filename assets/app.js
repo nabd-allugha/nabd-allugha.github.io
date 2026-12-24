@@ -291,6 +291,21 @@
       '<p class="nerr" data-nameerr hidden>اكتب الاسم ثنائي على الأقل.</p></div>';
   }
 
+  function wireMeProfile() {
+    var box = document.querySelector('[data-meprof]');
+    if (!box) return;
+    var inp = box.querySelector('#meName'), sel = box.querySelector('#meGrade'), btn = box.querySelector('[data-mepsave]'), msg = box.querySelector('[data-mepmsg]');
+    if (!inp || !btn) return;
+    btn.addEventListener('click', function () {
+      var v = (inp.value || '').trim().replace(/\s+/g, ' ');
+      if (v.length < 2) { inp.focus(); return; }
+      try { localStorage.setItem('nabd:student', v); } catch (e) {}
+      if (sel && sel.value) { try { localStorage.setItem('nabd:grade', sel.value); } catch (e2) {} }
+      if (msg) { msg.hidden = false; setTimeout(function () { msg.hidden = true; }, 2500); }
+      try { window.dispatchEvent(new Event('nabd:name')); } catch (e3) {}
+    });
+  }
+
   function wireName() {
     var save = document.querySelector('[data-namesave]');
     var inp = document.getElementById('topName');
@@ -2678,6 +2693,19 @@
     }
   }
   window.NABD_applyContent = applyContent;
+  var _applyBase = applyContent;
+  applyContent = function (doc) {
+    _applyBase(doc);
+    try {
+      var tw = document.querySelector('[data-twcard]');
+      var txt = String((doc && doc.teacherWord && doc.teacherWord.text) || '').trim();
+      if (tw) {
+        if (txt) { var b = tw.querySelector('[data-twbody]'); if (b) b.innerHTML = rich(txt); tw.hidden = false; }
+        else { tw.hidden = true; }
+      }
+    } catch (e) {}
+  };
+  window.NABD_applyContent = applyContent;
   (function loadContent() {
     try {
       fetch('https://nabd-allugha.pages.dev/api/content?t=' + Date.now(), { cache: 'no-store' })
@@ -2905,6 +2933,37 @@
     return ar(d.getDate()) + ' ' + months[d.getMonth()];
   }
 
+  /* بطاقة الطالب في «حسابي»: الاسم + الصف، محفوظين على الجهاز بس.
+     نفس مفتاح الدرس (nabd:student) عشان الاسم يبقى واحد في كل حتة. */
+  function meProfile() {
+    var n = studentName(), g = '';
+    try { g = localStorage.getItem('nabd:grade') || ''; } catch (e) {}
+    var opts = '<option value="">اختار الصف</option>';
+    (D.grades || []).forEach(function (x) {
+      opts += '<option value="' + esc(x.id) + '"' + (x.id === g ? ' selected' : '') + '>' + esc(x.short || x.label) + '</option>';
+    });
+    return '<div class="meprof" data-meprof>' +
+      '<label class="nlabel" for="meName">اسمك</label>' +
+      '<input id="meName" class="ninput" type="text" maxlength="40" autocomplete="name" placeholder="اكتب اسمك الثلاثي أو الثنائي" value="' + esc(n) + '">' +
+      '<label class="nlabel" for="meGrade">صفك</label>' +
+      '<select id="meGrade" class="ninput mesel">' + opts + '</select>' +
+      '<div class="meprow"><button type="button" class="btn btn-sm" data-mepsave>حفظ</button>' +
+      '<span class="mepmsg" data-mepmsg hidden>اتحفظ ✓</span></div>' +
+      '<p class="mepnote">كل حاجة بتتسجل على جهازك بس (في المتصفح). مفيش أي بيانات بتتبعت لأي سيرفر، ومحدش بيشوف نتايجك غيرك.</p>' +
+      '</div>';
+  }
+
+  /* كارت كلمة الأستاذ: مخفي لحد ما الأستاذ يكتب كلمته من لوحة الإدارة.
+     مفيش أي نص افتراضي — الكارت مش بيظهر فاضي ولا بنص منقول. */
+  function teacherWordCard() {
+    var t = '';
+    try { t = (window.__NABD_DOC && window.__NABD_DOC.teacherWord && window.__NABD_DOC.teacherWord.text) || ''; } catch (e) {}
+    t = String(t || '').trim();
+    return '<div class="card twcard" data-twcard' + (t ? '' : ' hidden') + '>' +
+      '<p class="twhead">كلمة من الأستاذ تميم عبدالتواب</p>' +
+      '<p class="twbody" data-twbody>' + (t ? rich(t) : '') + '</p></div>';
+  }
+
   function meView() {
     var st = pgGet();
     var quizzes = st.quizzes || {}, games = st.games || {}, certs = st.certs || [];
@@ -2914,7 +2973,7 @@
       '<p class="crumbs"><a href="#/">الرئيسية</a> / حسابي</p>' +
       '<h1 class="page-title">حسابي</h1>' +
       '<p class="page-sub">كل اللي عملته على الموقع، بالأرقام</p>' +
-      nameBlock();
+      meProfile();
 
     var grades = D.grades.filter(function (g) { return readyLessons(g) > 0; });
     var totalDone = 0, totalReady = 0, gradeBlocks = '';
@@ -3604,6 +3663,7 @@
     wireUnits();
     wireToc();
     wireName();
+    wireMeProfile();
     wireListen();
     wireDict();
     if (parts[0] === 'lesson') wireQuiz(parts[1], parseInt(parts[2], 10));

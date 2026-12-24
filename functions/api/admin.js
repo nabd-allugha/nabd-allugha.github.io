@@ -137,6 +137,7 @@ async function handle({ request, env }) {
             title: clean(banner.title, 60),
             line: clean(banner.line, 140)
           },
+          teacherWord: { text: clean((d.teacherWord && d.teacherWord.text) || '', 600) },
           booklets: bks.map(function (x) {
             return {
               id: clean(x.id, 40).replace(/[^a-zA-Z0-9_-]/g, '') || ('bk' + Date.now()),

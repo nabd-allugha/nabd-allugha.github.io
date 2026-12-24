@@ -299,7 +299,9 @@ details.howto ul{margin:8px 0 0;padding-inline-start:18px}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .hero{padding:22px 18px}
   .booklet{flex-direction:row}
-  main{padding-bottom:24px}
+  /* الشريط السفلي ثابت (٦٤px + مساحة الأمان) — المحتوى لازم يخلص قبله
+     بدل ما آخر اللينكات تفضل تحته والضغط عليها يفتح الألعاب/الآراء */
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
 }
 @media (min-width:681px){
   .site-foot{padding-bottom:22px}
@@ -1209,3 +1211,15 @@ a.icon-btn:hover{text-decoration:none}
 
 /* v478: تغيير حقيقي واحد — قياس
 /* v479: قياس ٣ */
+
+/* «حسابي»: بطاقة الاسم والصف + كلمة الأستاذ */
+.meprof{background:linear-gradient(180deg,#fffdf6,#FDF2DC);border:1px solid rgba(201,162,39,.5);border-radius:16px;padding:16px 16px 14px;margin:0 0 16px}
+.meprof .ninput{width:100%;box-sizing:border-box;margin-bottom:12px}
+.meprof .mesel{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23203864' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 12px center/16px;padding-left:34px;font-family:inherit;font-size:15px;color:var(--navy)}
+.meprow{display:flex;align-items:center;gap:10px;margin:2px 0 0}
+.mepmsg{font-size:13.5px;color:#1a7f4b;font-weight:700}
+.mepnote{margin:12px 0 0;font-size:13px;line-height:1.9;color:#6b6250}
+.twcard{margin:0 0 18px;padding:18px 16px;border-radius:16px;background:linear-gradient(180deg,#fffdf6,#fdf6e6);border:1px solid rgba(201,162,39,.55);box-shadow:0 1px 0 rgba(32,56,100,.04)}
+.twhead{margin:0 0 10px;font-weight:700;font-size:16.5px;color:var(--navy);text-align:center}
+.twbody{margin:0;font-size:15.5px;line-height:2;color:#3a3325;text-align:center}
+@media (max-width:400px){.twbody{font-size:15px;line-height:1.95}}
