@@ -833,8 +833,6 @@
           '<div class="gord-pool">' + pool.map(function (k) {
             return picked.indexOf(k) >= 0 ? '' : '<button type="button" class="gord-b" data-k="' + k + '">' + gmd(lines[k]) + '</button>';
           }).join('') + '</div>';
-        var _ix = document.querySelector('[data-idx]');
-        if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length);
         stage.querySelectorAll('.gord-b').forEach(function (b) {
           b.onclick = function () {
             var k = +b.getAttribute('data-k');
@@ -844,6 +842,7 @@
         });
       }
       paint();
+      try { var _ix = document.querySelector('[data-idx]'); if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length); } catch (e) {}
     }
 
     /* عجلة الحظ / السلم والثعبان: نفس بنك الأسئلة بس بشكل لعبة */
