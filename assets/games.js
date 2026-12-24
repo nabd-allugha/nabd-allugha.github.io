@@ -479,12 +479,11 @@
   /* بناء أسئلة اللعبة — نفس المنطق اللي بيشغّل اللعبة، ومتاح للبناء الستاتيك كمان */
   /* نموذج تجريبي: تقصير كروت لعبة الترتيب — مقيّد بصفحة واحدة لحد موافقة الأستاذ */
   function splitOrdLines(lines) {
-    var path = (location.pathname || '');
-    if (path.indexOf('/games/order/p6/5') !== 0) return lines;
     var PUNCT = '\u061B\u060C.!?\u061F:';
-    var WANT = 12;
     var texts = lines.map(function (x) { return String(x); });
     var totalChars = texts.reduce(function (a, x) { return a + x.length; }, 0);
+    if (totalChars < 1000) return lines;            /* نص قصير: يتساب زي ما هو */
+    var WANT = Math.max(10, Math.min(14, Math.round(totalChars / 214)));
     var target = totalChars / WANT;
     var counts = texts.map(function (t) { return Math.max(1, Math.round(t.length / target)); });
     var sum = counts.reduce(function (a, x) { return a + x; }, 0);
@@ -738,9 +737,23 @@
 
 
     /* كوّن الكلمة: رتّب الحروف — والدوس على حرف في الإجابة يرجّعه لخانته */
+    /* تقسيم الكلمة لجرافيمات: الحرف مع حركته/شدته في نفس الكارت */
+    function graphemes(str) {
+      var s2 = String(str);
+      try {
+        if (window.Intl && Intl.Segmenter) {
+          var seg = new Intl.Segmenter('ar', { granularity: 'grapheme' }), out = [], it = seg.segment(s2);
+          for (var r = it.next(); !r.done; r = it.next()) out.push(r.value.segment);
+          if (out.length) return out;
+        }
+      } catch (e) {}
+      var m = s2.match(/\P{M}\p{M}*/gu);
+      return m && m.length ? m : s2.split('');
+    }
+
     function drawSpell() {
-      var q = Q[i], word = bare(q.a).replace(/\s+/g, '');
-      var letters = shuffle(word.split(''));
+      var q = Q[i], word = String(q.a).replace(/\s+/g, '');
+      var letters = shuffle(graphemes(word));
       var used = letters.map(function () { return false; });
       var picked = [];   /* فهارس الحروف المختارة من البنك، بالترتيب */
       var lock = false, fbMsg = null;
@@ -756,7 +769,7 @@
             var k = +b.getAttribute('data-l');
             if (used[k]) return;
             used[k] = true; picked.push(k); paint();
-            if (picked.length === word.length) check();
+            if (picked.length === letters.length) check();
           };
         });
         stage.querySelectorAll('.gsp-l').forEach(function (b) {
@@ -784,7 +797,7 @@
         fb.className = 'gfb ' + (ok ? 'ok' : 'bad');
         fb.textContent = fbMsg.t;
         if (ok) setScore(score + 10);
-        setTimeout(function () { if (next()) { picked = []; letters = shuffle(word.split('')); drawSpell(); } else finishLine(); }, ok ? 1000 : 1700);
+        setTimeout(function () { if (next()) { picked = []; letters = shuffle(graphemes(word)); drawSpell(); } else finishLine(); }, ok ? 1000 : 1700);
       }
       paint();
     }
