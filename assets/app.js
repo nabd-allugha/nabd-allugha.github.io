@@ -510,7 +510,9 @@
 
   /* عناوين الأقسام مشكولة، فالمطابقة الحرفية بتفشل — بنطبّع قبل المطابقة (normAr تحت) */
   function isVocab(sec) {
-    return !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(sec.h || ''));
+    /* الشدّة والتشكيل بيمنعوا المطابقة، فبنشيلهم قبل الفحص */
+    var _h = String((sec && sec.h) || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+    return !!(sec && sec.table && sec.table.length && /مفردات|كلمات/.test(_h));
   }
 
   /* كارت خانات كتابة بعناوين مجموعات (زي «أكمل الشكل») — نفس حفظ القاموس */
@@ -731,8 +733,8 @@
       return '<button type="button" class="gchip-btn' + (k === 0 ? ' on' : '') + '" data-gpick="' + k + '">' +
         gameIcon(g.type) + esc(gameLabel(g.type)) + (n ? ' <span class="gcnt">' + numWord(n) + '</span>' : '') + '</button>';
     }).join('');
-    return '<section class="section" id="game"><details class="acc"><summary class="section-head"><h2>العب على الدرس</h2>' +
-      '<span class="hint">' + gamesCountWords(gs.length) + ' على الدرس</span><span class="acc-ic" aria-hidden="true"></span></summary>' +
+    return '<section class="section" id="game"><div class="section-head"><h2>العب على الدرس</h2>' +
+      '<span class="hint">' + gamesCountWords(gs.length) + ' على الدرس</span></div>' +
       '<div class="gpicks">' + chips + '</div>' +
       '<div class="card game" data-game>' +
       '<div class="gstart" data-gstart>' +
@@ -745,7 +747,7 @@
         '<div data-gstage></div>' +
         '<div class="gwhy" data-gwhy hidden></div>' +
         '<div class="gend" data-gend hidden></div>' +
-      '</div></div></details></section>';
+      '</div></div></section>';
   }
 
   function wireGame() {
@@ -1296,9 +1298,9 @@
         var ta0 = li ? li.querySelector('.bfree-in') : null;
         if (ans.hidden) {
           var attempt = ta0 ? String(ta0.value || '').replace(/\s+/g, '') : '';
-          if (attempt.length < 15) {
+          if (attempt.length === 0) {
             if (ta0 && ta0.focus) ta0.focus();
-            sh.textContent = 'اكتب محاولتك الأول (١٥ حرفًا على الأقل)';
+            sh.textContent = 'اكتب محاولتك الأول';
             sh.classList.add('bfree-need');
             setTimeout(function () { sh.textContent = 'قارن إجابتك'; sh.classList.remove('bfree-need'); }, 2200);
             return;
@@ -1642,42 +1644,23 @@
           '<span class="acc-ic" aria-hidden="true"></span></summary>' +
           x.body + '</details></section>';
       });
-    /* «الخطوة اللي بعد كده»: ٦ كروت في عمودين (أيقونة + عنوان + سطر صغير) */
-    var _nsGs = (typeof gamesFor === 'function') ? gamesFor(l) : [];
-    var _nsGN = _nsGs.length;
-    var _nsQ = quizItems(g.id, i);
-    var _nsEx = (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) || null;
-    var _nsExN = _nsEx ? (_nsEx.length || 0) : 0;
-    var _nsExSec = '';
-    secs.forEach(function (x) { if (!_nsExSec && /تدريب/.test(normAr(x.h || ''))) _nsExSec = x.id; });
-    var _nsUi = (g.units || []).indexOf(cur.unit);
-    var _nsUnit = (cur.unit && cur.unit.title) ? cur.unit.title : '';
-    var _nsc = function (icon, t, sub, attrs) {
-      return '<' + (attrs.href ? 'a' : 'button type="button"') + ' class="nscard' + (attrs.sec ? ' nsbtn' : '') + '"' +
-        (attrs.href ? ' href="' + attrs.href + '"' : '') + (attrs.sec ? ' data-sec="' + attrs.sec + '"' : '') +
-        (attrs.share ? ' data-sharelesson="1"' : '') + '>' +
-        '<span class="nsi">' + icon + '</span>' +
-        '<span class="nst"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></' + (attrs.href ? 'a' : 'button') + '>';
-    };
-    var _nsCards = '';
-    if (_nsGN) _nsCards += _nsc(ICONS.game, 'الألعاب', _nsGN + ' ألعاب على الدرس', { sec: 'game' });
-    if (_nsQ) _nsCards += _nsc(ICONS.rate, 'اختبار الدرس', _nsQ.length + ' أسئلة', { sec: 'quiz' });
-    if (_nsExN) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', _nsExN + ' أسئلة على الدرس', { sec: 'exs' });
-    else if (_nsExSec) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', 'أسئلة على الدرس من الكتاب', { sec: _nsExSec });
-    if (_nsUi > -1) _nsCards += _nsc(ICONS.book, 'اختبارات الوحدة', _nsUnit, { href: '#/grade/' + g.id + '/tests/unit/' + _nsUi });
-    _nsCards += _nsc(ICONS.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/' });
-    _nsCards += _nsc(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
-    out += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div>' +
-      '<div class="nsgrid">' + _nsCards + '</div></section>';
-
       window.__nabdBQ = bqStore;
       if (unassigned.length) out += quizSection(g.id, i);
       out += gameSection(l);
     }
 
-    out += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
-      '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
-      '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
+    var _nscard = function (icon, t, sub, attrs) {
+      return '<' + (attrs.href ? 'a' : 'button type="button"') + ' class="nscard"' +
+        (attrs.href ? ' href="' + attrs.href + '"' : '') +
+        (attrs.cc ? ' data-ccg="' + esc(g.id) + '" data-cci="' + i + '"' : '') +
+        (attrs.share ? ' data-sharelesson="1"' : '') + '>' +
+        '<span class="nsi">' + icon + '</span>' +
+        '<span class="nst"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></' + (attrs.href ? 'a' : 'button') + '>';
+    };
+    out += '<div class="nsgrid">' +
+      _nscard(ICONS.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/', cc: 1 }) +
+      _nscard(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 }) +
+      '</div>';
     out += '<div class="lessonnav">' +
       (prev ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i - 1) + '">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
       (next ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i + 1) + '">' + esc(next.l.title) + ' ›</a>' : '<span></span>') +
@@ -1794,10 +1777,10 @@
   function quizSection(gid, i) {
     var items = quizItems(gid, i);
     if (!items) return '';
-    return '<section class="section" id="quiz"><details class="acc"><summary class="section-head"><h2>تدريب تفاعلي</h2>' +
-      '<span class="hint">' + ar(items.length) + ' أسئلة</span><span class="acc-ic" aria-hidden="true"></span></summary>' +
+    return '<section class="section" id="quiz"><div class="section-head"><h2>تدريب تفاعلي</h2>' +
+      '<span class="hint">' + ar(items.length) + ' أسئلة</span></div>' +
       '<div class="card quiz" data-total="' + items.length + '">' + quizShell() +
-      '</div></details></section>';
+      '</div></section>';
   }
 
   function wireQuiz(gid, i) {
@@ -4165,7 +4148,16 @@
     } else {
       setPageMeta('الصفحة مش موجودة | ' + BRAND, HOME_DESC, '/');
     }
-    window.scrollTo(0, 0);
+    /* التمرير لأول الصفحة بس لما المسار يتغيّر فعلاً، مش مع أي إعادة رسم */
+    var _path = location.pathname + location.search;
+    if (window.__nabdRestoreY != null) {
+      var _ry = window.__nabdRestoreY; window.__nabdRestoreY = null;
+      window.__nabdPath = _path;
+      try { window.scrollTo(0, _ry); } catch (e) {}
+    } else if (window.__nabdPath !== _path) {
+      window.__nabdPath = _path;
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
     wireInstall();
   }
 
@@ -4268,12 +4260,25 @@
     if (url.origin !== location.origin) return;
     if (!pathToParts(url.pathname)) return;
     e.preventDefault();
-    try { history.pushState(null, '', url.pathname + url.search); } catch (err) { return; }
+    try { history.replaceState({ nabdY: window.scrollY || 0 }, ''); } catch (err) {}
+    try { history.pushState({ nabdY: 0 }, '', url.pathname + url.search); } catch (err) { return; }
     render();
   });
 
   window.addEventListener('hashchange', render);
-  window.addEventListener('popstate', render);
+  window.addEventListener('popstate', function (e) {
+    window.__nabdRestoreY = (e && e.state && typeof e.state.nabdY === 'number') ? e.state.nabdY : null;
+    render();
+  });
+  /* استرجاع مكان التمرير لو الصفحة اتعملها تحميل كامل */
+  try {
+    var _k = 'nabd:y:' + location.pathname;
+    var _sy = sessionStorage.getItem(_k);
+    if (_sy != null) { window.__nabdRestoreY = +_sy || 0; sessionStorage.removeItem(_k); }
+  } catch (e) {}
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem('nabd:y:' + location.pathname, String(window.scrollY || 0)); } catch (e) {}
+  });
   if (document.readyState === 'complete') render();
   else window.addEventListener('load', render);
   /* شاشة أول تشغيل: مرة واحدة بس على الجهاز */
@@ -4282,17 +4287,14 @@
   /* service worker حقيقي: التنقّل من الشبكة دايمًا، والأصول المتفيّمة من الكاش، والتحديث بيفتح لوحده. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      var key = 'nabd:swreload:' + (window.__NABD_BUILD || '');
-      /* أول ما نسخة جديدة تمسك الكنترول: reload مرة واحدة عشان الصفحة تشوف الجديد */
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (window.__nabdReloaded) return;
-        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
-        window.__nabdReloaded = 1;
-        location.reload();
-      });
+      /* مفيش reload تلقائي: النسخة الجديدة تتطبق على التنقّل الجاي،
+         عشان المستخدم ما يترماش لأول الصفحة وهو في نصّها. */
       try {
         navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
-          try { reg.update(); } catch (e) {}
+          try {
+            var k = 'nabd:swupd:' + (window.__NABD_BUILD || '');
+            if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); reg.update(); }
+          } catch (e) {}
         }).catch(function () {});
       } catch (e) {}
     });
@@ -4343,12 +4345,17 @@ window.__nabdOpenEx = (function () {
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest ? e.target.closest('[data-sharelesson]') : null;
   if (!b) return;
+  e.preventDefault();
   var url = location.origin + location.pathname;
   var m = (location.hash || '').match(/^#\/lesson\/(p\d)\/(\d+)/);
   if (m) url = location.origin + '/' + m[1] + '/lesson/' + m[2] + '/';
   var title = document.title || 'نبض اللغة العربية';
   if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
-  var done = function () { var t = b.textContent; b.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { b.textContent = t; }, 2000); };
+  var sub = b.querySelector('[data-ccshare]') || b.querySelector('.nst small');
+  var done = function () {
+    if (sub) { var t2 = sub.textContent; sub.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { sub.textContent = t2; }, 2000); return; }
+    var t = b.textContent; b.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { b.textContent = t; }, 2000);
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('انسخ اللينك:', url); }); }
   else { window.prompt('انسخ اللينك:', url); }
 });
