@@ -125,16 +125,33 @@
     ((l.content && l.content.sections) || []).forEach(function (s) { (s.paras || []).forEach(function (p) { if (String(p).length > 40) out.push(String(p)); }); });
     return out;
   }
+  /* خريطة الفهارس: النص المجرّد من التشكيل مع فهرس كل حرف في النص الأصلي،
+     عشان الفراغ يتقصّ من النص المشكول نفسه مش من نسخة مجرّدة. */
+  function bareMap(s) {
+    var out = '', map = [];
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (/[\u064B-\u0652\u0670\u0640]/.test(ch)) continue;
+      out += ch; map.push(i);
+    }
+    return { bare: out, map: map };
+  }
+  /* نص السؤال للعرض: من غير علامات التنسيق (** و~~) اللي بتتفسّر في الصفحات */
+  function plainQ(s) { return String(s).replace(/\*\*/g, '').replace(/~~/g, '').replace(/\s+/g, ' ').trim(); }
   function blankItems(l, n) {
     var v = vocab(l), ps = parasOf(l), out = [];
+    /* الخيارات كلمات مفردة من نفس الدرس — الجُمل والأوصاف الطويلة مش خيارات صالحة لفراغ */
+    var single = v.filter(function (r) { return !/[\s\u00A0]/.test(String(r[0]).trim()); });
+    var pool = single.length >= 4 ? single : v;
     ps.forEach(function (p) {
       v.forEach(function (row) {
         var b = bare(row[0]);
         if (b.length < 3 || out.length >= (n || 8)) return;
-        var idx = bare(p).indexOf(b);
+        var bm = bareMap(p), idx = bm.bare.indexOf(b);
         if (idx < 0) return;
-        var bp = bare(p);
-        out.push({ q: bp.slice(0, idx) + '………' + bp.slice(idx + b.length), a: row[0], pool: v });
+        var st = bm.map[idx];
+        var en = (idx + b.length < bm.map.length) ? bm.map[idx + b.length] : p.length;
+        out.push({ q: plainQ(p.slice(0, st) + '………' + p.slice(en)), a: row[0], pool: pool });
       });
     });
     return shuffle(out).slice(0, n || 8);
