@@ -1538,7 +1538,12 @@ function gstage(tid) {
     body: hubStatic,
     jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'الألعاب التعليمية', inLanguage: 'ar', url: SITE + '/games/' }
     });
-  fs.writeFileSync('games/index.html', gamesIndexHtml.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>'));
+  /* صفحة الألعاب: مش محتاجة سكربت الشهادات ولا سكربت الاستماع — بنشيلهم من الصفحة دي بس
+     (الشهادات بتطلع من التدريبات والاختبارات، والاستماع مش موجود في الألعاب) */
+  const gamesIndexTrimmed = gamesIndexHtml
+    .replace(/[ \t]*<script[^>]*src="\/assets\/cert\.min\.js[^"]*"[^>]*><\/script>\s*/g, '')
+    .replace(/[ \t]*<script[^>]*src="\/assets\/listen\.min\.js[^"]*"[^>]*><\/script>\s*/g, '');
+  fs.writeFileSync('games/index.html', gamesIndexTrimmed.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>'));
 
   D.grades.forEach((g) => {
     const all = flat(g);
