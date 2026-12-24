@@ -1359,3 +1359,19 @@ a.icon-btn:hover{text-decoration:none}
 .nscard .nst b{display:block;font-size:14px;line-height:1.35;font-weight:700}
 .nscard .nst small{display:block;font-size:11.5px;line-height:1.35;color:#6b7280;margin-top:2px}
 .nsgrid .nscard:last-child:nth-child(odd){grid-column:1 / -1}
+
+/* الموبايل: صف العناوين يفضل أفقي في الجداول المتعددة الأعمدة، والقيم تاخد عنوانها */
+@media (max-width:480px){
+  .rtbl[style*="--cols:3"] .rtrow.head,.rtbl[style*="--cols:4"] .rtrow.head,.rtbl[style*="--cols:5"] .rtrow.head,.rtbl[style*="--cols:6"] .rtrow.head,
+  .ltbl[style*="--cols:3"] .trow.head,.ltbl[style*="--cols:4"] .trow.head,.ltbl[style*="--cols:5"] .trow.head,.ltbl[style*="--cols:6"] .trow.head{
+    display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:4px 8px}
+  .rtbl[style*="--cols:3"] .rtrow.head > .tcell,.rtbl[style*="--cols:4"] .rtrow.head > .tcell,.rtbl[style*="--cols:5"] .rtrow.head > .tcell,.rtbl[style*="--cols:6"] .rtrow.head > .tcell,
+  .ltbl[style*="--cols:3"] .trow.head > .tcell,.ltbl[style*="--cols:4"] .trow.head > .tcell,.ltbl[style*="--cols:5"] .trow.head > .tcell,.ltbl[style*="--cols:6"] .trow.head > .tcell{
+    display:block;width:auto;padding:0;margin-top:0;border-top:0;font-size:11.5px;line-height:1.4;text-align:center;color:var(--navy);font-weight:700}
+  .rtbl[style*="--cols:4"] .rtrow:not(.head) > .tcell[data-l]:not([data-l=""]),.rtbl[style*="--cols:5"] .rtrow:not(.head) > .tcell[data-l]:not([data-l=""]),.rtbl[style*="--cols:6"] .rtrow:not(.head) > .tcell[data-l]:not([data-l=""]),
+  .ltbl[style*="--cols:4"] .trow:not(.head) > .tcell[data-l]:not([data-l=""]),.ltbl[style*="--cols:5"] .trow:not(.head) > .tcell[data-l]:not([data-l=""]),.ltbl[style*="--cols:6"] .trow:not(.head) > .tcell[data-l]:not([data-l=""]){
+    display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 8px;align-items:baseline}
+  .rtbl[style*="--cols:4"] .tcell[data-l]:not([data-l=""])::before,.rtbl[style*="--cols:5"] .tcell[data-l]:not([data-l=""])::before,.rtbl[style*="--cols:6"] .tcell[data-l]:not([data-l=""])::before,
+  .ltbl[style*="--cols:4"] .tcell[data-l]:not([data-l=""])::before,.ltbl[style*="--cols:5"] .tcell[data-l]:not([data-l=""])::before,.ltbl[style*="--cols:6"] .tcell[data-l]:not([data-l=""])::before{
+    content:attr(data-l);font-weight:700;color:var(--navy);font-size:12px;white-space:nowrap}
+}
