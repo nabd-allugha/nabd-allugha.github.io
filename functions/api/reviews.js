@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env }) {
     const pub = items
       .filter((x) => x && x.approved !== false)
       .sort((a, b) => (b.ts || 0) - (a.ts || 0))
-      .map((x) => ({ id: x.id, name: x.name || '', stars: x.stars | 0, text: x.text || '', ts: x.ts || 0, reply: x.reply || null }));
+      .map((x) => ({ id: x.id, name: x.name || '', stars: x.stars | 0, text: x.text || '', ts: x.ts || 0, reply: x.reply || null, featured: x.featured === true }));
     return json({ ok: true, count: pub.length, items: pub }, 200, origin);
   } catch (e) {
     return json({ ok: false, error: 'read_failed' }, 503, origin);

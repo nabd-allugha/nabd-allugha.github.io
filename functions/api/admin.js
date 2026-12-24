@@ -165,6 +165,22 @@ async function handle({ request, env }) {
     } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 
+  if (action === 'featured') {
+    /* تمييز رأي: featured:true — بيظهر في قسم «آراء مميزة» فوق القايمة */
+    const id = clean(b.id, 40);
+    const on = b.featured !== false;
+    try {
+      const out = await mutate(env, (items, archive) => {
+        const it = items.find((x) => x.id === id);
+        if (!it) return { done: false };
+        if (on) it.featured = true; else delete it.featured;
+        return { items: items, archive: archive, item: it };
+      }, 'reviews: featured');
+      if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
+      return json({ ok: true, item: out.item }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
+  }
+
   if (action === 'restore') {
     const id = clean(b.id, 40);
     try {
