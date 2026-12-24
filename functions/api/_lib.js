@@ -85,3 +85,30 @@ export function clean(s, max) {
 export function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
+
+
+/* قراءة/كتابة أي ملف JSON على فرع البيانات (نفس التوكن) */
+export async function readJson(env, file) {
+  if (!env.GITHUB_TOKEN) return { doc: null, sha: null };
+  const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + file + '?ref=' + BRANCH, { headers: ghHeaders(env) });
+  if (r.status === 404) return { doc: null, sha: null };
+  if (!r.ok) throw new Error('gh read ' + r.status);
+  const j = await r.json();
+  let doc = null;
+  try { doc = JSON.parse(b64dec(j.content)); } catch (e) { doc = null; }
+  return { doc: doc, sha: j.sha };
+}
+
+export async function writeJson(env, file, doc, sha, message) {
+  const body = {
+    message: message || 'content: update',
+    content: b64enc(JSON.stringify(doc, null, 1)),
+    branch: BRANCH
+  };
+  if (sha) body.sha = sha;
+  const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + file, {
+    method: 'PUT', headers: ghHeaders(env), body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('gh write ' + r.status);
+  return true;
+}

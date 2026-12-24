@@ -1,4 +1,4 @@
-import { json, preflight, clean, readAll, mutate } from './_lib.js';
+import { json, preflight, clean, readAll, mutate, readJson, writeJson } from './_lib.js';
 
 const TTL = 90 * 24 * 3600 * 1000;
 
@@ -110,6 +110,54 @@ async function handle({ request, env }) {
       }, 'reviews: delete');
       if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
       return json({ ok: true, deleted: id }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
+  }
+
+
+  if (action === 'content-get') {
+    try {
+      const { doc } = await readJson(env, 'content.json');
+      return json({ ok: true, v: (doc && doc.v) || 0, doc: (doc && doc.doc) || null, prev: (doc && doc.prev) || null }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'read_failed' }, 503, origin); }
+  }
+
+  if (action === 'content-save' || action === 'content-undo') {
+    try {
+      const cur = await readJson(env, 'content.json');
+      const curDoc = (cur.doc && cur.doc.doc) || null;
+      let next = null;
+      if (action === 'content-save') {
+        const d = b.doc;
+        if (!d || typeof d !== 'object') return json({ ok: false, error: 'bad_doc' }, 400, origin);
+        const banner = d.banner || {};
+        const bks = Array.isArray(d.booklets) ? d.booklets.slice(0, 30) : [];
+        next = {
+          banner: {
+            show: banner.show !== false,
+            title: clean(banner.title, 60),
+            line: clean(banner.line, 140)
+          },
+          booklets: bks.map(function (x) {
+            return {
+              id: clean(x.id, 40).replace(/[^a-zA-Z0-9_-]/g, '') || ('bk' + Date.now()),
+              show: x.show !== false,
+              title: clean(x.title, 90),
+              subtitle: clean(x.subtitle, 60),
+              points: (Array.isArray(x.points) ? x.points : []).slice(0, 12).map(function (p) { return clean(p, 160); }).filter(Boolean),
+              priceWithout: clean(x.priceWithout, 40),
+              priceWith: clean(x.priceWith, 40),
+              cover: clean(x.cover, 300),
+              pdf: clean(x.pdf, 300)
+            };
+          })
+        };
+      } else {
+        if (!cur.doc || !cur.doc.prev) return json({ ok: false, error: 'nothing_to_undo' }, 400, origin);
+        next = cur.doc.prev;
+      }
+      const payload = { v: Date.now(), doc: next, prev: action === 'content-save' ? curDoc : ((cur.doc && cur.doc.doc) || null) };
+      await writeJson(env, 'content.json', payload, cur.sha, action === 'content-save' ? 'content: save' : 'content: undo');
+      return json({ ok: true, v: payload.v, doc: payload.doc }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 

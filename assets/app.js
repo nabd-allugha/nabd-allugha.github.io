@@ -2710,7 +2710,7 @@
       '<p class="crumbs"><a href="#/">الرئيسية</a> / المذكرات</p>' +
       '<h1 class="page-title">المذكرات والامتحانات</h1>' +
       '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
-      cards +
+      '<div data-bk-list>' + cards + '</div>' +
       '<div class="note" style="margin-top:14px">' + ICONS.info +
         '<span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
         '<a href="' + D.links.whatsapp.url + '" rel="noopener">' + esc(D.meta.phone) + '</a></span></div>' +
