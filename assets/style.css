@@ -288,6 +288,9 @@ details.howto ul{margin:8px 0 0;padding-inline-start:18px}
 .site-foot a{color:var(--gold-2)}
 .site-foot .foot-links{font-size:13px;opacity:.95}
 
+/* أقسام تحت الشاشة: المتصفح يرسمها لما تقرب (صفحة الدرس طويلة جدًا) */
+#app section.section{content-visibility:auto;contain-intrinsic-size:auto 600px}
+
 /* ---------- bottom nav ---------- */
 .bottom-nav{
   position:fixed;inset-inline:0;bottom:0;z-index:40;display:none;

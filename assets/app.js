@@ -3875,7 +3875,9 @@
   }
 
   var STATIC_PATH = location.pathname;
+  var FIRST_RENDER = true;
   function render() {
+    var _first = FIRST_RENDER; FIRST_RENDER = false;
     var parts = currentParts();
     /* صفحة نوع لعبة مفتوحة مباشرة (من غير hash): الستاتيك فيه القائمة الجاهزة —
        مبنرسمهاش من جديد لأن محتوى الصفوف مش محمّل هنا فبتطلع فاضية */
@@ -3884,7 +3886,12 @@
        منمسحهاش: بيحافظ على عناصر الصوت، وبيمنع إعادة رسم بمحتوى قديم */
     /* الرسم في المتصفح مطلوب: الاختبارات التفاعلية والألعاب بتتركّب هنا.
        عنصر الصوت بيتحفظ: بنسجّل حالته قبل الاستبدال ونرجّعه بعده. */
+    /* أول رسم على صفحة ستاتيك (درس/اختبار): الصفحة جاهزة من السيرفر —
+       مش بنعيد بناء الـDOM كله، بنسيب المحتوى زي ما هو ونوصّل التفاعل بس.
+       ده بيقلل الـlayout shift وبيخلي الصفحة قابلة للتفاعل أسرع. */
     var keepStatic = false;
+    if (_first && !location.hash && app && app.querySelector('.view') &&
+        (parts[0] === 'lesson' || (parts[0] === 'grade' && parts[2] === 'tests'))) keepStatic = true;
     var audioKeep = [];
     if (app) {
       var _as = app.querySelectorAll('[data-la-audio]');
