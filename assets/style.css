@@ -1344,7 +1344,7 @@ a.icon-btn:hover{text-decoration:none}
 .shsh-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .shsh-b{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:9px 8px;border:1.5px solid rgba(253,242,220,.22);border-radius:14px;background:rgba(255,255,255,.06);color:#FDF2DC;font-family:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .shsh-b:active{background:rgba(255,255,255,.14)}
-.shsh-bm{min-height:40px;flex-direction:row;gap:8px;font-size:13px;padding:6px 8px}
+.shsh-bm{min-height:40px;flex-direction:row;gap:8px;font-size:13px;padding:6px 8px;align-self:end}
 .shsh-i{width:34px;height:34px;border-radius:50%;background:rgba(201,162,39,.20);display:grid;place-items:center;color:#E8C766;flex:0 0 34px}
 .shsh-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .shsh-bm .shsh-i{width:26px;height:26px;flex:0 0 26px}
