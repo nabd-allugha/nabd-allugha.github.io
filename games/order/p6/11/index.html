@@ -151,11 +151,16 @@
     /* التحميل في الخلفية صامت: مفيش شريط تقدّم ولا نسبة أثناء الاستخدام */
     if(bar) bar.hidden=true;
   }
-  navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.nabd==='precache') paint(e.data); });
+  navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.nabd==='precache'){ paint(e.data); if(e.data.ready){ try{clearInterval(PING)}catch(x){} } } });
+  /* نبضة كل ٢٠ ثانية وطول ما التجهيز شغال: بتمنع المتصفح إنه يقفل الـSW
+     في نص التنزيل (كان بيقف عند ~٣٦٩ ملف والساعة تفصل) */
+  var PING=null;
   navigator.serviceWorker.ready.then(function(reg){ var sw=reg.active||navigator.serviceWorker.controller; if(sw) sw.postMessage({nabd:'status'});
     /* نبدأ التنزيل لما الصفحة تبقى فاضية فعلاً — مش بمؤقّت أعمى */
     var fire=function(){ try{ if(sw) sw.postMessage({nabd:'kick'}); }catch(e){} };
     if(window.requestIdleCallback) requestIdleCallback(fire,{timeout:20000}); else setTimeout(fire,15000);
+    if(PING) clearInterval(PING);
+    PING=setInterval(function(){ try{ if(sw) sw.postMessage({nabd:'kick'}); }catch(e){} }, 20000);
   });
 })();
 </script>

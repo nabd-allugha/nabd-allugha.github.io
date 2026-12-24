@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 78068c13cd88 */
-const V = "78068c13cd88";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة aab44d63cb70 */
+const V = "aab44d63cb70";
 const CACHE = 'nabd-full-v2';
 importScripts('/assets/precache.js?v=' + V);
 const P0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
@@ -89,19 +89,26 @@ async function downloadAll() {
   report();
 }
 
+/* التنزيل بيرجع promise — بنعلّقه على waitUntil عشان المتصفح ما يقفلش الـSW
+   في نص التنزيل (ده اللي كان بيوقف التجهيز عند ~٣٦٩ ملف). */
+let downloading = null;
 function kick() {
-  if (state.started) return;
+  if (state.started) return downloading || Promise.resolve();
   state.started = true;
-  try { downloadAll().catch(function () { state.started = false; }); } catch (e) { state.started = false; }
+  try {
+    downloading = downloadAll().catch(function () { state.started = false; }).then(function () { downloading = null; });
+  } catch (e) { state.started = false; downloading = null; }
+  return downloading || Promise.resolve();
 }
 
 let idleTimer = null;
 self.addEventListener('message', function (e) {
-  if (e.data && e.data.nabd === 'kick') { if (!state.started) kick(); return; }
+  if (e.data && e.data.nabd === 'kick') { try { e.waitUntil(kick()); } catch (err) { kick(); } return; }
   if (e.data && e.data.nabd === 'status' && e.source) {
     try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V, bytes: state.bytes, redl: state.redl }); } catch (err) {}
     /* مش بننزّل فورًا: بنستنى ١٢ ثانية بعد فتح الصفحة عشان ما نزاحمش الاستخدام */
     if (!state.started && !idleTimer) idleTimer = setTimeout(function () { idleTimer = null; kick(); }, 12000);
+    try { e.waitUntil(kick()); } catch (err2) {}
   }
 });
 
