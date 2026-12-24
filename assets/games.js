@@ -795,37 +795,38 @@
       var path = (location.pathname || '');
       if (path.indexOf('/games/order/p6/5') !== 0) return lines;
       var PUNCT = '\u061B\u060C.!\u061F:';
-      var MIN = 40, TARGET = 90, MAXCARDS = 14;
-      var items = lines.map(function (t) {
+      var MAXCARDS = 14;
+      var totalChars = lines.reduce(function (a, x) { return a + String(x).length; }, 0);
+      var target = Math.max(90, Math.ceil(totalChars / MAXCARDS));
+      var out = [];
+      lines.forEach(function (t) {
         var s = String(t);
-        if (s.length <= 120) return { raw: s, parts: [s] };
-        var parts = [], cur = '';
+        if (s.length <= target) { out.push(s); return; }
+        var cur = '', parts = [];
         for (var i = 0; i < s.length; i++) {
           var ch = s.charAt(i);
           cur += ch;
-          if (cur.length >= MIN && PUNCT.indexOf(ch) >= 0) { parts.push(cur); cur = ''; }
-          else if (cur.length >= TARGET && ch === ' ') { parts.push(cur); cur = ''; }
+          if (cur.length >= target * 0.75 && PUNCT.indexOf(ch) >= 0) { parts.push(cur); cur = ''; }
+          else if (cur.length >= target && ch === ' ') { parts.push(cur); cur = ''; }
         }
         if (cur.length) parts.push(cur);
-        return { raw: s, parts: parts.length ? parts : [s] };
+        parts.forEach(function (q) { out.push(q.trim()); });
       });
-      var total = items.reduce(function (a, x) { return a + x.parts.length; }, 0);
-      while (total > MAXCARDS) {
-        var bi = -1, bn = 1;
-        items.forEach(function (x, i) { if (x.parts.length > bn) { bn = x.parts.length; bi = i; } });
-        if (bi < 0) break;
-        var p = items[bi].parts, merged = [];
-        for (var j = 0; j < p.length; j += 2) merged.push(p[j] + (p[j + 1] || ''));
-        total -= p.length - merged.length;
-        items[bi].parts = merged;
+      while (out.length > MAXCARDS) {
+        var bi = 0, bl = Infinity;
+        for (var j = 0; j < out.length - 1; j++) {
+          var L = out[j].length + out[j + 1].length;
+          if (L < bl) { bl = L; bi = j; }
+        }
+        out.splice(bi, 2, out[bi] + ' ' + out[bi + 1]);
       }
-      var out = [];
-      items.forEach(function (x) { x.parts.forEach(function (q) { out.push(q.trim()); }); });
       return out;
     }
 
     function drawOrder() {
       var lines = splitOrdLines(Q), order = lines.map(function (x, k) { return k; });
+      var _ix = document.querySelector('[data-idx]');
+      if (_ix && lines.length !== Q.length) _ix.textContent = '1/' + ar(lines.length);
       var pool = shuffle(order), picked = [];
       function paint() {
         stage.innerHTML = '<p class="gq2">رتّب الأبيات/الجُمل بالترتيب الصح:</p>' +
