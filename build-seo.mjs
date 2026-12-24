@@ -635,11 +635,11 @@ const adminBody = `
       .then(function(o){
         lsub.disabled=false;
         if(!o.ok||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
-        settok(o.j.token); lpw.value=''; lmsg.textContent=''; load();
+        settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; load();
       })
       .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
   });
-  document.getElementById('out').addEventListener('click',function(){ settok(''); show(false); });
+  document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} show(false); });
   if(tok()) load();
 })();
 </script>
@@ -932,6 +932,7 @@ for (const g of D.grades) {
     body: '<p class="crumbs"><a href="/">الرئيسية</a> / ' + esc(label) + '</p><h1 class="page-title">' + esc(label) + '</h1><p class="page-sub">' + esc(sub) + '</p>'
   });
   if (slug === 'games') htmlOut = htmlOut.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>');
+  if (slug === 'me') htmlOut = htmlOut.replace('</body>', '<script>(function(){try{if(localStorage.getItem("nabd:adminUnlocked")!=="1")return;var m=document.querySelector("main .view");if(!m)return;var p=document.createElement("p");p.className="admin-link";var a=document.createElement("a");a.href="/admin/";a.textContent="إدارة الآراء";p.appendChild(a);m.appendChild(p);}catch(e){}})();</script></body>');
   fs.writeFileSync(slug + '/index.html', htmlOut);
   urls.push(['/' + slug + '/', '0.4']);
 });
