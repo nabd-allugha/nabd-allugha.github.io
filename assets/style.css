@@ -1310,3 +1310,11 @@ a.icon-btn:hover{text-decoration:none}
 .bookcard .bookcta{margin:10px 0 0}
 .bookcard .book-open{width:100%;justify-content:center}
 .bookform-wrap{margin-top:12px}
+
+/* إصلاح: خلية المثال في «كلماتي الجديدة» تفضل نص متدفّق — الكلمة المظلّلة inline */
+@media (max-width:767px){
+  .ltbl.lvocab>.trow>.vx[data-l]:not([data-l=""]){display:block!important;grid-template-columns:none!important;align-items:initial}
+  .ltbl.lvocab>.trow>.vx[data-l]:not([data-l=""])::before{display:inline!important;margin-inline-end:4px}
+}
+.lvocab .vx .hl-k,.lvocab .vx .hl-e,.lvocab .vx .hl-m,
+.ltbl .tcell .hl-k,.ltbl .tcell .hl-e,.ltbl .tcell .hl-m{display:inline;white-space:normal}
