@@ -795,7 +795,7 @@
       var path = (location.pathname || '');
       if (path.indexOf('/games/order/p6/5') !== 0) return lines;
       var PUNCT = '\u061B\u060C.!\u061F:';
-      var MIN = 40, TARGET = 90, MAXCARDS = 8;
+      var MIN = 40, TARGET = 90, MAXCARDS = 14;
       var items = lines.map(function (t) {
         var s = String(t);
         if (s.length <= 120) return { raw: s, parts: [s] };
