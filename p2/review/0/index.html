@@ -148,10 +148,8 @@
       if(txt) txt.textContent='جاهز أوفلاين ✓'; if(fill) fill.style.width='100%';
       hide(3500); mark(v); return;
     }
-    if(announced || seen(v)) { if(bar) bar.hidden=true; return; }
-    var pct = total ? Math.floor(done*100/total) : 0;
-    if(pct>=100) return;
-    show(); if(txt) txt.textContent='بيتحمّل '+pct+'٪'; if(fill) fill.style.width=pct+'%';
+    /* التحميل في الخلفية صامت: مفيش شريط تقدّم ولا نسبة أثناء الاستخدام */
+    if(bar) bar.hidden=true;
   }
   navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.nabd==='precache') paint(e.data); });
   navigator.serviceWorker.ready.then(function(reg){ var sw=reg.active||navigator.serviceWorker.controller; if(sw) sw.postMessage({nabd:'status'}); });
