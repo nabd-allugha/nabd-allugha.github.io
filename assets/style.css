@@ -63,7 +63,7 @@ a:hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .brand:hover{text-decoration:none}
 .mark{
-  width:42px;height:42px;flex:0 0 42px;border-radius:50%;
+  width:52px;height:52px;flex:0 0 52px;border-radius:50%;
   display:grid;place-items:center;
   background:radial-gradient(circle at 32% 28%,#f4e2a6,var(--gold) 62%,#a9861a 100%);
   color:var(--navy-2);font-family:'NabdNaskh',serif;font-weight:700;font-size:24px;
@@ -281,7 +281,7 @@ details.howto ul{margin:8px 0 0;padding-inline-start:18px}
   border-top:2px solid var(--gold);font-size:13.5px;
 }
 .foot-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 6px}
-.foot-mark{width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:block}
+.foot-mark{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:block}
 .site-foot .foot-brand .sign{margin:0}
 .site-foot .sign{font-family:'NabdNaskh',serif;font-size:16px;color:#fff;margin:0 0 6px}
 .site-foot p{margin:4px 0}
@@ -1184,8 +1184,8 @@ a.icon-btn:hover{text-decoration:none}
   .head-actions{gap:5px}
   .icon-btn{width:34px;height:34px;border-radius:10px}
   .brand{gap:9px;min-width:0}
-  .mark{width:36px;height:36px;flex:0 0 36px;font-size:21px}
-  .foot-mark{width:52px;height:52px;flex:0 0 52px}
+  .mark{width:48px;height:48px;flex:0 0 48px;font-size:21px}
+  .foot-mark{width:56px;height:56px;flex:0 0 56px}
   .brand-text{min-width:0}
   .brand-text strong{font-size:16.5px;white-space:nowrap}
   .brand-text small{font-size:11.5px;white-space:nowrap}
@@ -1194,7 +1194,7 @@ a.icon-btn:hover{text-decoration:none}
   .site-head{gap:6px;padding-left:8px;padding-right:8px}
   .head-actions{gap:4px}
   .icon-btn{width:32px;height:32px}
-  .mark{width:34px;height:34px;flex:0 0 34px;font-size:20px}
+  .mark{width:44px;height:44px;flex:0 0 44px;font-size:20px}
   .brand{gap:8px}
   .brand-text strong{font-size:15.5px}
   .brand-text small{font-size:11px}
