@@ -177,7 +177,7 @@
 
       '<section class="section">' + lessonInfoCard(true) + '</section>' +
 
-      '<section class="section" id="installCard">' +
+      (isStandalone() ? '' : '<section class="section" id="installCard">' +
         '<div class="card install">' +
           '<span class="iicon iicon-brand"><img src="/icons/icon-192.png" alt="" width="40" height="40" decoding="async"></span>' +
           '<div class="itext"><h3>ثبّت التطبيق على موبايلك</h3><p>الموقع بيشتغل كتطبيق: أيقونة على الشاشة الرئيسية، ويفتح من غير إنترنت بعد أول مرة.</p></div>' +
@@ -188,7 +188,7 @@
           '<ul><li><b>أندرويد (كروم):</b> من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>' +
           '<li><b>آيفون (سفاري):</b> زرار المشاركة ⤴️ ثم «إضافة إلى الشاشة الرئيسية».</li></ul>' +
         '</details>' +
-      '</section>' +
+      '</section>') +
 
       '<section class="section">' +
         '<details class="acc home-acc" open>' +
@@ -2324,22 +2324,23 @@
         '<div class="unit-body"><ul class="rowlist">' + rows + '</ul></div></div>';
     });
     var ub = '';
+    var QC = window.NABD_QC || {};
     g.units.forEach(function (u, ui) {
-      var uq = unitQuizItems(g.id, ui);
+      var uqN = QC[g.id + ':unit:' + ui] || 0;
       ub += '<a class="card rcard rlink" href="#/grade/' + g.id + '/tests/unit/' + ui + '">' +
         '<h3 class="cardh">اختبار ' + esc(u.title) + '</h3>' +
-        '<p class="cardsub">' + (uq
+        '<p class="cardsub">' + (uqN
           ? 'أسئلة شاملة على الوحدة كلها، وبعد ما تخلصها بنسبة ٨٠٪ أو أكتر تطلع لك شهادة إتمام الوحدة.'
           : 'اختبار شامل على الوحدة، وبعده شهادة إتمام الوحدة.') + '</p>' +
-        (uq ? '<span class="soon ready">' + ar(uq.length) + ' سؤال</span>' : '<span class="soon">قريب</span>') +
+        (uqN ? '<span class="soon ready">' + ar(uqN) + ' سؤال</span>' : '<span class="soon">قريب</span>') +
         '</a>';
     });
-    var fq = finalQuizItems(g.id);
-    if (fq && fq.length >= 4) {
+    var fqN = QC[g.id + ':final'] || 0;
+    if (fqN >= 4) {
       ub += '<a class="card rcard rlink" href="#/grade/' + g.id + '/tests/final">' +
         '<h3 class="cardh">الاختبار الشامل على المنهج كله</h3>' +
         '<p class="cardsub">أسئلة على وحدات الترم الثلاثة، وبعده شهادة إتمام المنهج.</p>' +
-        '<span class="soon ready">' + ar(fq.length) + ' سؤال</span></a>';
+        '<span class="soon ready">' + ar(fqN) + ' سؤال</span></a>';
     }
     var unitSec = '<section class="section"><div class="section-head"><h2>اختبارات الوحدات</h2>' +
       '<span class="hint">اختبار شامل لكل وحدة، وبعده شهادة إتمام</span></div>' +
@@ -4110,8 +4111,15 @@
   var deferredPrompt = null;
 
   function isStandalone() {
-    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-      window.navigator.standalone === true;
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+      if (window.navigator.standalone === true) return true;
+      if (/; wv/i.test(navigator.userAgent || '')) return true;
+      if ((document.referrer || '').indexOf('android-app://') === 0) return true;
+    } catch (e) {}
+    return false;
   }
 
   function installHelpHtml() {
