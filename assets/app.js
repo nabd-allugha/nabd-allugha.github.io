@@ -4553,6 +4553,12 @@ function closeShareSheet() {
   ov.classList.remove('on');
   setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 180);
 }
+var SH_ICON = {
+  link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 1 0-5.7-5.7l-1.3 1.3"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 1 0 5.7 5.7l1.3-1.3"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6z"/><path d="M8.8 8.6c.3-.6.6-.6.9-.6h.5c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.7 2.2 2 .3.1.4.1.6-.1l.5-.6c.2-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.4 0 .5-.2 1.2-.6 1.5-.4.3-1 .5-1.6.4-1.6-.3-3.2-1.2-4.4-2.5-1-1.1-1.7-2.4-1.9-3.4-.1-.5 0-1 .4-1.7z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4.5 3.6 11.1c-.8.3-.8 1.4 0 1.7l4.2 1.5 1.6 4.8c.2.7 1.1.8 1.5.2l2.3-2.8 4.3 3.1c.6.4 1.4.1 1.6-.6L22.4 5.6c.2-.8-.6-1.4-1.4-1.1z"/><path d="M7.8 14.3 18.6 6.4l-7.9 8.6-.3 3.2"/></svg>',
+  more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>'
+};
 function openShareSheet(url, title) {
   closeShareSheet();
   var enc = encodeURIComponent(url), encT = encodeURIComponent(title);
@@ -4562,10 +4568,10 @@ function openShareSheet(url, title) {
   ov.innerHTML = '<div class="shsh" role="dialog" aria-modal="true" aria-label="مشاركة الدرس">' +
     '<div class="shsh-h"><b>شارك الدرس</b><button type="button" class="shsh-x" aria-label="إغلاق">×</button></div>' +
     '<div class="shsh-g">' +
-    '<button type="button" class="shsh-b" data-sh-copy="1"><span class="shsh-i">🔗</span><span class="shsh-t">نسخ اللينك</span></button>' +
-    '<a class="shsh-b" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">💬</span><span class="shsh-t">واتساب</span></a>' +
-    '<a class="shsh-b" href="https://t.me/share/url?url=' + enc + '&text=' + encT + '" target="_blank" rel="noopener"><span class="shsh-i">✈️</span><span class="shsh-t">تليجرام</span></a>' +
-    (canShare ? '<button type="button" class="shsh-b" data-sh-more="1"><span class="shsh-i">⋯</span><span class="shsh-t">المزيد</span></button>' : '') +
+    '<button type="button" class="shsh-b" data-sh-copy="1"><span class="shsh-i">' + SH_ICON.link + '</span><span class="shsh-t">نسخ اللينك</span></button>' +
+    '<a class="shsh-b" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.wa + '</span><span class="shsh-t">واتساب</span></a>' +
+    '<a class="shsh-b" href="https://t.me/share/url?url=' + enc + '&text=' + encT + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.tg + '</span><span class="shsh-t">تليجرام</span></a>' +
+    (canShare ? '<button type="button" class="shsh-b" data-sh-more="1"><span class="shsh-i">' + SH_ICON.more + '</span><span class="shsh-t">المزيد</span></button>' : '') +
     '</div></div>';
   document.body.appendChild(ov);
   requestAnimationFrame(function () { ov.classList.add('on'); });

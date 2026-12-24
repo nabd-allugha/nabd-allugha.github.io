@@ -1344,7 +1344,8 @@ a.icon-btn:hover{text-decoration:none}
 .shsh-g{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .shsh-b{display:flex;align-items:center;gap:8px;justify-content:center;min-height:46px;padding:10px 8px;border:1.5px solid rgba(32,56,100,.18);border-radius:12px;background:#fff;color:#203864;font-family:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .shsh-b:active{background:#f3f6fb}
-.shsh-i{font-size:17px;line-height:1}
+.shsh-i{width:34px;height:34px;border-radius:50%;background:rgba(212,175,55,.16);display:grid;place-items:center;color:#203864;flex:0 0 34px}
+.shsh-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .shsh-t{white-space:nowrap}
 @media (min-width:420px){.shsh-g{grid-template-columns:repeat(4,1fr)}}
 
