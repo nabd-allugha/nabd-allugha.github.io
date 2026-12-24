@@ -297,7 +297,7 @@ const withExercises = (html, urlPath) => {
 /* sw.js: SW حقيقي بيتولّد مع كل بناء — تنقّل من الشبكة، أصول متفيّمة من الكاش، وترقية ذاتية */
 try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.message); }
 
-function page({ title, desc, urlPath, body, jsonld, noindex }) {
+function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL);
   html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
@@ -316,6 +316,7 @@ function page({ title, desc, urlPath, body, jsonld, noindex }) {
   /* نسخة ملفات الداتا (assets/d/*.js) — عشان تحديث المحتوى يبان فورًا وميتقريش من الكاش */
   html = html.replace('</head>', '<script>window.NABD_DV=' + JSON.stringify(VER.d) + ';</script>\n</head>');
   html = html.replace('</head>', '<script>window.__NABD_BUILD=' + JSON.stringify(BUILD_ID) + ';</script>\n</head>');
+  if (verify) html = html.replace('</head>', '<meta name="google-site-verification" content="' + verify + '" />\n</head>');
   html = html.replace('</head>', blocks.map(function (b) {
     return '<script type="application/ld+json">' + JSON.stringify(b) + '</script>';
   }).join('\n') + '\n' + (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') + '</head>');
@@ -348,6 +349,7 @@ const homeBody =
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
   '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>';
 fs.writeFileSync('index.html', page({
+  verify: 'tVCf2NSXA1VCKOBpUPOrMkKhfZKqUGyh1GN9fVkids0',
   title: 'نبض اللغة العربية — الأستاذ تميم عبدالتواب | شرح وتدريبات اللغة العربية',
   desc: 'شرح وتدريبات اللغة العربية على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ من رابعة ابتدائي لتالتة إعدادي، مع الأستاذ تميم عبدالتواب: شرح كل درس، قواعد نحوية وإملائية، وتدريبات تفاعلية بشهادة تقدير.',
   urlPath: '/', body: homeBody, jsonld: org
