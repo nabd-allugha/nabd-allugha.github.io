@@ -846,6 +846,8 @@ body.search-open{overflow:hidden}
 /* تصميم واحد لكل الشاشات: نفس الشكل، يتصغّر فقط، والجدول يتزحلق أفقيًا لو ضاق المكان */
 /* الجداول تتسع للشاشة وتلتف بدل ما تتقصّ (كانت min-width:480px فبتخرج برة الموبايل) */
 .qopt .qtext{overflow-wrap:anywhere}
+.qopt.qord{padding-inline-start:14px}
+.qopt.qord .qtext{text-align:right}
 @media (max-width:420px){
   /* الكلمة الطويلة تلتف جوّه عمودها بدل ما تعدّي على عمود المعنى */
   .ltbl>.trow>.vw{white-space:normal;overflow-wrap:anywhere}

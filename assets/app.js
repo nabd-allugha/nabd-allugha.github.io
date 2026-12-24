@@ -2194,10 +2194,15 @@
       scoreEl.textContent = idx === 0 ? '' : ar(right) + ' صح';
       var ord = q.o.map(function (t, k) { return k; });
       for (var oi = ord.length - 1; oi > 0; oi--) { var oj = Math.floor(Math.random() * (oi + 1)); var ot = ord[oi]; ord[oi] = ord[oj]; ord[oj] = ot; }
+      /* سؤال ترتيب: خياراته أرقام ترتيب بس — يتكتب «التَّرْتِيب: ٣» ويتشال البَدج الرقمي */
+      var _bare = String(q.q || '').replace(/[\u064B-\u0652\u0670]/g, '');
+      var ordMode = /رقم ورود/.test(_bare) && q.o.length > 1 && q.o.every(function (t) {
+        return /^[\u0660-\u0669\d]+$/.test(String(t).trim());
+      });
       var opts = ord.map(function (k, n) {
-        return '<button type="button" class="qopt" data-nosound data-k="' + k + '">' +
-          '<span class="qkey">' + ar(n + 1) + '</span>' +
-          '<span class="qtext">' + rich(q.o[k]) + '</span></button>';
+        return '<button type="button" class="qopt' + (ordMode ? ' qord' : '') + '" data-nosound data-k="' + k + '">' +
+          (ordMode ? '' : '<span class="qkey">' + ar(n + 1) + '</span>') +
+          '<span class="qtext">' + (ordMode ? 'التَّرْتِيب: ' + rich(q.o[k]) : rich(q.o[k])) + '</span></button>';
       }).join('');
       var _qq = String(q.q || '').replace(/^\s*[٠-٩\d]+\s*[.\-)\u066B]\s*/, '');
       body.innerHTML = '<h3 class="qq">' + rich(_qq) + '</h3>' +
