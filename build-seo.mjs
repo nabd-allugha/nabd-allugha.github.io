@@ -554,6 +554,14 @@ fs.writeFileSync('reviews/index.html', page({
   urlPath: '/reviews/', body: reviewsBody
 }));
 urls.push(['/reviews/', '0.5']);
+/* /araa/ = نفس صفحة الآراء (مسار جديد عشان أي كاش قديم على /reviews/) */
+fs.mkdirSync('araa',{recursive:true});
+fs.writeFileSync('araa/index.html', page({
+  title: 'اكتب رأيك | ' + BRAND,
+  desc: 'اكتب رأيك في تطبيق نبض اللغة العربية واقرأ آراء الطلبة وردود الأستاذ تميم عبدالتواب.',
+  urlPath: '/araa/', body: reviewsBody
+}));
+urls.push(['/araa/', '0.5']);
 
 /* ---------- لوحة الإدارة /admin/ (مش مربوطة في أي قايمة، ومش في sitemap) ---------- */
 fs.mkdirSync('admin',{recursive:true});

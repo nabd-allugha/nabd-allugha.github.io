@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 51c9b4cb9ad8 */
-const V = "51c9b4cb9ad8";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 4d119876d082 */
+const V = "4d119876d082";
 const CACHE = 'nabd-full-' + V;
 importScripts('/assets/precache.js');
 const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
@@ -64,6 +64,12 @@ self.addEventListener('activate', function (e) {
     const old = ks.filter(function (k) { return k !== CACHE; });
     await Promise.all(old.map(function (k) { return caches.delete(k); }));
     try { await self.clients.claim(); } catch (err) {}
+    /* أي رد متخزّن مش 200 (زي 404 قديم) يتشال */
+    try {
+      const c = await caches.open(CACHE);
+      const ks = await c.keys();
+      for (const rq of ks) { try { const r = await c.match(rq); if (!r || r.status !== 200) await c.delete(rq); } catch (e) {} }
+    } catch (e) {}
     if (old.length) {
       try {
         const cs = await self.clients.matchAll({ type: 'window' });

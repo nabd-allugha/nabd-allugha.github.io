@@ -127,6 +127,12 @@ self.addEventListener('activate', function (e) {
     const old = ks.filter(function (k) { return k !== CACHE; });
     await Promise.all(old.map(function (k) { return caches.delete(k); }));
     try { await self.clients.claim(); } catch (err) {}
+    /* أي رد متخزّن مش 200 (زي 404 قديم) يتشال */
+    try {
+      const c = await caches.open(CACHE);
+      const ks = await c.keys();
+      for (const rq of ks) { try { const r = await c.match(rq); if (!r || r.status !== 200) await c.delete(rq); } catch (e) {} }
+    } catch (e) {}
     if (old.length) {
       try {
         const cs = await self.clients.matchAll({ type: 'window' });

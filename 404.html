@@ -18,10 +18,10 @@
 (function(){
   try{
     var p=location.pathname||'/', q=location.search||'';
-    var internal=/^\/(reviews|admin|notes|games|athkar|me|grades|about|contact|book)(\/|$)/.test(p) || /^\/p[1-6](\/|$)/.test(p);
+    var internal=/^\/(araa|reviews|admin|notes|games|athkar|me|grades|about|contact|book)(\/|$)/.test(p) || /^\/p[1-6](\/|$)/.test(p);
     if(!internal) return;
-    if(q.indexOf('_r=1')>-1){ location.replace('/?from404=1'); return; }
-    location.replace(p+'?v='+Date.now()+'&_r=1');
+    if(q.indexOf('from404=1')>-1) return;
+    location.replace('/?from404=1');
   }catch(e){}
 })();
 </script>

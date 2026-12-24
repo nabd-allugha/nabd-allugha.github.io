@@ -3230,7 +3230,7 @@
   function pathToParts(p) {
     var seg = (p || '/').replace(/\/+$/, '').split('/').filter(Boolean);
     if (!seg.length) return [];
-    if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about' || seg[0] === 'athkar' || seg[0] === 'reviews' || seg[0] === 'admin') return [seg[0]];
+    if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about' || seg[0] === 'athkar' || seg[0] === 'reviews' || seg[0] === 'araa' || seg[0] === 'admin') return [seg[0]];
     if (seg[0] === 'games') return ['games'].concat(seg.slice(1, 4));
     if (seg[0] === 'grade' && seg[1]) return ['grade', seg[1]];
     if (/^p[1-6]$/.test(seg[0]) && (seg[1] === 'games' || seg[1] === 'tests' || seg[1] === 'review')) {
@@ -3562,7 +3562,7 @@
     }
     else if ((location.pathname || '').indexOf('/games') === 0) { location.replace('#/games'); html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
     /* صفحات ثابتة بترسم نفسها بجافاسكريبت بتاعها — منمسحهاش */
-    else if (parts[0] === 'reviews' && document.querySelector('[data-reviews-static]')) {
+    else if ((parts[0] === 'reviews' || parts[0] === 'araa') && document.querySelector('[data-reviews-static]')) {
       html = null; nav = 'reviews';
       title = 'اكتب رأيك | ' + BRAND;
       desc = 'اكتب رأيك في تطبيق نبض اللغة العربية واقرأ آراء الطلبة وردود الأستاذ تميم عبدالتواب.';
