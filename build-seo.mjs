@@ -471,6 +471,187 @@ fs.writeFileSync('contact/index.html', page({
   urlPath: '/contact/', body: '<p class="crumbs"><a href="/">الرئيسية</a> / تواصل</p><h1 class="page-title">تواصل</h1><p class="page-sub">واتساب: <a href="https://wa.me/201121212035">01121212035</a> · التليجرام: <a href="' + D.links.telegram.url + '">قناة الأستاذ</a></p>'
 }));
 urls.push(['/contact/', '0.5']);
+/* ---------- صفحة الآراء /reviews/ ---------- */
+fs.mkdirSync('reviews',{recursive:true});
+const reviewsBody = `
+<p class="crumbs"><a href="/">الرئيسية</a> / الآراء</p>
+<h1 class="page-title">اكتب رأيك</h1>
+<p class="page-sub">رأيك في التطبيق يوصل للأستاذ على طول، وبيظهر هنا بعد الإرسال.</p>
+<form id="rf" class="rcard" novalidate>
+  <label class="rlab" for="rname">اسمك (اختياري)</label>
+  <input id="rname" class="rinput" maxlength="40" autocomplete="name" placeholder="طالب">
+  <span class="rlab">تقييمك</span>
+  <div class="rstars" id="rstars" role="radiogroup" aria-label="التقييم من خمس نجوم">
+    <button type="button" class="rstar" data-s="1" aria-label="نجمة واحدة">&#9733;</button>
+    <button type="button" class="rstar" data-s="2" aria-label="نجمتان">&#9733;</button>
+    <button type="button" class="rstar" data-s="3" aria-label="ثلاث نجوم">&#9733;</button>
+    <button type="button" class="rstar" data-s="4" aria-label="أربع نجوم">&#9733;</button>
+    <button type="button" class="rstar" data-s="5" aria-label="خمس نجوم">&#9733;</button>
+  </div>
+  <label class="rlab" for="rtext">رأيك</label>
+  <textarea id="rtext" class="rinput rta" maxlength="600" rows="4" placeholder="اكتب رأيك في التطبيق…"></textarea>
+  <div class="rrow"><button type="submit" class="btn" id="rsub">إرسال الرأي</button><span class="rmsg" id="rmsg"></span></div>
+</form>
+<h2 class="rhead">آراء الطلبة</h2>
+<div id="rlist" class="rlist"><p class="rempty">بنجيب الآراء…</p></div>
+<script>
+(function(){
+  var API='https://nabd-allugha.pages.dev/api/reviews';
+  var stars=0, rs=document.getElementById('rstars'), btns=rs.getElementsByClassName('rstar');
+  function paint(n){ for(var i=0;i<btns.length;i++){ btns[i].className='rstar'+(i<n?' on':''); } }
+  for(var i=0;i<btns.length;i++){ (function(b){ b.addEventListener('click',function(){ stars=parseInt(b.getAttribute('data-s'),10); paint(stars); }); })(btns[i]); }
+  var form=document.getElementById('rf'), msg=document.getElementById('rmsg'), list=document.getElementById('rlist'), sub=document.getElementById('rsub');
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function starsHtml(n){ var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'&#9733;':'&#9734;'); return s; }
+  function fmt(ts){ try{ return new Date(ts).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } }
+  function card(it){
+    var h='<article class="ritem">';
+    h+='<div class="rname">'+esc(it.name||'طالب')+'</div>';
+    h+='<div class="rmeta"><span class="rst">'+starsHtml(it.stars|0)+'</span><span>'+esc(fmt(it.ts))+'</span></div>';
+    h+='<p class="rtext">'+esc(it.text||'')+'</p>';
+    if(it.reply && it.reply.text){ h+='<div class="rreply"><b>ردّ الأستاذ</b><p>'+esc(it.reply.text)+'</p></div>'; }
+    h+='</article>';
+    return h;
+  }
+  function render(items){
+    if(!items || !items.length){ list.innerHTML='<p class="rempty">لسه مفيش آراء — كن أول واحد يكتب رأيه.</p>'; return; }
+    var h=''; for(var i=0;i<items.length;i++) h+=card(items[i]);
+    list.innerHTML=h;
+  }
+  function load(){
+    fetch(API,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ render(j.items||[]); })
+    .catch(function(){ list.innerHTML='<p class="rempty">مش قادرين نجيب الآراء دلوقتي — جرّب تحديث الصفحة.</p>'; });
+  }
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var text=(document.getElementById('rtext').value||'').trim();
+    var name=(document.getElementById('rname').value||'').trim();
+    msg.className='rmsg';
+    if(!stars){ msg.className='rmsg err'; msg.textContent='اختار تقييمك بالنجوم الأول.'; return; }
+    if(text.length<3){ msg.className='rmsg err'; msg.textContent='اكتب رأيك في سطر على الأقل.'; return; }
+    sub.disabled=true; msg.textContent='بنرسل…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,stars:stars,text:text})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(o){
+        sub.disabled=false;
+        if(!o.ok || !o.j.ok){ msg.className='rmsg err'; msg.textContent='الإرسال ماحصلش — جرّب تاني بعد شوية.'; return; }
+        msg.className='rmsg ok'; msg.textContent='تم — شكرًا لرأيك.';
+        document.getElementById('rtext').value=''; document.getElementById('rname').value='';
+        stars=0; paint(0);
+        load();
+      })
+      .catch(function(){ sub.disabled=false; msg.className='rmsg err'; msg.textContent='مشكلة في الاتصال — جرّب تاني.'; });
+  });
+  load();
+})();
+</script>
+`;
+fs.writeFileSync('reviews/index.html', page({
+  title: 'اكتب رأيك | ' + BRAND,
+  desc: 'اكتب رأيك في تطبيق نبض اللغة العربية واقرأ آراء الطلبة وردود الأستاذ تميم عبدالتواب.',
+  urlPath: '/reviews/', body: reviewsBody
+}));
+urls.push(['/reviews/', '0.5']);
+
+/* ---------- لوحة الإدارة /admin/ (مش مربوطة في أي قايمة، ومش في sitemap) ---------- */
+fs.mkdirSync('admin',{recursive:true});
+const adminBody = `
+<p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
+<h1 class="page-title">إدارة الآراء</h1>
+<form id="lf" class="rcard alogin" novalidate>
+  <label class="rlab" for="lpw">كلمة السر</label>
+  <input id="lpw" class="rinput" type="password" autocomplete="current-password">
+  <div class="rrow"><button type="submit" class="btn" id="lsub">دخول</button><span class="rmsg" id="lmsg"></span></div>
+</form>
+<div id="panel" hidden>
+  <div class="arow" style="justify-content:space-between;margin:0 0 12px">
+    <span class="rempty" id="count"></span>
+    <button type="button" class="btn btn-line btn-sm" id="out">خروج</button>
+  </div>
+  <div id="alist" class="rlist"></div>
+</div>
+<script>
+(function(){
+  var API='https://nabd-allugha.pages.dev/api/admin';
+  var KEY='nabd_admin_token';
+  var lf=document.getElementById('lf'), lpw=document.getElementById('lpw'), lmsg=document.getElementById('lmsg'), lsub=document.getElementById('lsub');
+  var panel=document.getElementById('panel'), alist=document.getElementById('alist'), cnt=document.getElementById('count');
+  function tok(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
+  function settok(t){ try{ if(t) localStorage.setItem(KEY,t); else localStorage.removeItem(KEY); }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function starsHtml(n){ var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'&#9733;':'&#9734;'); return s; }
+  function fmt(ts){ try{ return new Date(ts).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } }
+  function call(body){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); });
+  }
+  function item(it){
+    var h='<div class="aitem" data-id="'+esc(it.id)+'">';
+    h+='<div class="rname">'+esc(it.name||'طالب')+'</div>';
+    h+='<div class="rmeta"><span class="rst">'+starsHtml(it.stars|0)+'</span><span>'+esc(fmt(it.ts))+'</span></div>';
+    h+='<p class="rtext">'+esc(it.text||'')+'</p>';
+    h+='<textarea class="rinput rta" rows="2" maxlength="600" placeholder="اكتب ردّك…">'+esc(it.reply&&it.reply.text?it.reply.text:'')+'</textarea>';
+    h+='<div class="arow"><button type="button" class="btn btn-sm js-save">حفظ الردّ</button>';
+    if(it.reply&&it.reply.text) h+='<button type="button" class="btn btn-line btn-sm js-clear">شيل الردّ</button>';
+    h+='<button type="button" class="btn btn-danger btn-sm js-del">مسح الرأي</button><span class="rmsg js-m"></span></div>';
+    h+='</div>';
+    return h;
+  }
+  function render(items){
+    cnt.textContent='عدد الآراء: '+items.length;
+    if(!items.length){ alist.innerHTML='<p class="rempty">مفيش آراء لسه.</p>'; return; }
+    var h=''; for(var i=0;i<items.length;i++) h+=item(items[i]);
+    alist.innerHTML=h;
+    var nodes=alist.getElementsByClassName('aitem');
+    for(var k=0;k<nodes.length;k++){ (function(n){
+      var id=n.getAttribute('data-id'), ta=n.querySelector('textarea'), m=n.querySelector('.js-m');
+      function say(t,err){ m.className='rmsg js-m'+(err?' err':' ok'); m.textContent=t; }
+      n.querySelector('.js-save').addEventListener('click',function(){
+        var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
+        say('بنحفظ…');
+        call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
+          .catch(function(){ say('مشكلة اتصال',1); });
+      });
+      var clr=n.querySelector('.js-clear');
+      if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      n.querySelector('.js-del').addEventListener('click',function(){
+        if(!confirm('متأكد إنك عايز تمسح الرأي ده؟')) return;
+        call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){});
+      });
+    })(nodes[k]); }
+  }
+  function load(){
+    call({action:'list'}).then(function(o){
+      if(!o.ok||!o.j.ok){ if(o.j && o.j.error==='unauthorized'){ settok(''); show(false); } return; }
+      show(true); render(o.j.items||[]);
+    }).catch(function(){});
+  }
+  function show(on){ panel.hidden=!on; lf.hidden=on; }
+  lf.addEventListener('submit',function(e){
+    e.preventDefault();
+    var p=lpw.value||'';
+    if(!p){ lmsg.className='rmsg err'; lmsg.textContent='اكتب كلمة السر'; return; }
+    lsub.disabled=true; lmsg.className='rmsg'; lmsg.textContent='بندخل…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password:p})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(o){
+        lsub.disabled=false;
+        if(!o.ok||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
+        settok(o.j.token); lpw.value=''; lmsg.textContent=''; load();
+      })
+      .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
+  });
+  document.getElementById('out').addEventListener('click',function(){ settok(''); show(false); });
+  if(tok()) load();
+})();
+</script>
+`;
+fs.writeFileSync('admin/index.html', page({
+  title: 'إدارة الآراء | ' + BRAND,
+  desc: 'لوحة إدارة آراء الطلبة.',
+  urlPath: '/admin/', body: adminBody, noindex: true
+}));
+
 
 
 /* النصّ مش بيتكتب في الـHTML: بيتكتب ملف JSON في /listen/ وبيتحمّل بعد ما القفل يتفتح */
@@ -1363,6 +1544,8 @@ function gstage(tid) {
 
 /* ---------- sitemap + robots ---------- */
 /* إزالة تكرار الروابط (نفس الصفحة ممكن تتضاف من أكتر من مكان) — الأولوية الأعلى تفوز */
+/* لوحة الإدارة مش بتتسجل في الـsitemap */
+for (let i = urls.length - 1; i >= 0; i--) if (urls[i][0] === '/admin/') urls.splice(i, 1);
 const uniqUrls = [];
 {
   const seen = new Map();

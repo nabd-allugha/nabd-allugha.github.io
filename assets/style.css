@@ -1110,3 +1110,32 @@ body.search-open{overflow:hidden}
 /* سطر سعر كارت المذكرة: سطرين كاملين تحت بعض (‎.price‎ أصله flex فبنقلبه عمود) */
 .memo-price{flex-direction:column;align-items:flex-start;gap:0}
 .memo-price strong{white-space:nowrap;line-height:1.7}
+
+/* ---------- صفحة الآراء / لوحة الإدارة ---------- */
+.rcard{background:#fff;border:1px solid rgba(32,56,100,.12);border-radius:16px;padding:16px;margin:14px 0 22px;display:flex;flex-direction:column;gap:8px}
+.rlab{font-size:13.5px;color:var(--navy);font-weight:700}
+.rinput{font-family:inherit;font-size:14.5px;padding:10px 12px;border:1px solid rgba(32,56,100,.22);border-radius:10px;background:#fff;color:#203864;width:100%;box-sizing:border-box}
+.rinput:focus{outline:2px solid rgba(184,144,47,.55);outline-offset:1px}
+.rta{resize:vertical;min-height:96px;line-height:1.8}
+.rstars{display:flex;gap:6px;direction:ltr;justify-content:flex-end}
+.rstar{background:none;border:0;padding:0 2px;font-size:26px;line-height:1;color:#d6dbe6;cursor:pointer}
+.rstar.on{color:#B8902F}
+.rrow{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.rmsg{font-size:13px;color:#6b7280}
+.rmsg.err{color:#b3261e}
+.rmsg.ok{color:#1b7f4b}
+.rhead{font-size:17px;color:var(--navy);margin:18px 0 10px}
+.rlist{display:flex;flex-direction:column;gap:12px}
+.ritem{background:#fff;border:1px solid rgba(32,56,100,.12);border-radius:14px;padding:14px}
+.rname{font-weight:700;color:var(--navy);font-size:14.5px}
+.rmeta{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:12px;color:#8a94a6}
+.rst{color:#B8902F;letter-spacing:1px;direction:ltr}
+.rtext{font-size:14px;line-height:1.9;color:#33415c;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rreply{margin-top:10px;background:#FBF3DF;border-right:3px solid #B8902F;border-radius:10px;padding:10px 12px}
+.rreply b{display:block;font-size:12.5px;color:#8a6b16;margin-bottom:3px}
+.rreply p{margin:0;font-size:13.5px;line-height:1.85;color:#3b4a63}
+.rempty{font-size:13.5px;color:#6b7280}
+.alogin{max-width:420px}
+.aitem{border:1px solid rgba(32,56,100,.12);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-danger{background:#b3261e;color:#fff;border-color:#b3261e}
