@@ -353,7 +353,26 @@ function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   html = html.replace('</head>', blocks.map(function (b) {
     return '<script type="application/ld+json">' + JSON.stringify(b) + '</script>';
   }).join('\n') + '\n' + (noindex ? '<meta name="robots" content="noindex,follow">\n' : '') + '</head>');
-  /* بنك الأسئلة مقسّم: صفحة الدرس/الاختبار بتحمّل شريحتها بس (٣–٢٧ كيلو)، وأي صفحة تانية مفيش عندها بنك */
+  /* شريحة الدرس: الصفحة بتحمّل درسها بس بدل ملف الصف كله */
+const LESSON_CHUNKS = (() => {
+  const set = new Set();
+  (D.grades || []).forEach((g) => {
+    let i = 0;
+    (g.units || []).forEach((u) => (u.lessons || []).forEach((l) => {
+      if (l && l.content) set.add(g.id + ':' + i);
+      i++;
+    }));
+  });
+  return set;
+})();
+const _lm = String(urlPath || '').match(/^\/(p[1-6])\/lesson\/(\d+)\/$/);
+if (_lm && LESSON_CHUNKS.has(_lm[1] + ':' + _lm[2])) {
+  const tag = '<script defer src="/assets/d/' + _lm[1] + '-' + _lm[2] + '.min.js?v=' + VER.d + '"></script>\n';
+  if (/<script defer src="\/assets\/app\.min\.js[^"]*"><\/script>/.test(html)) {
+    html = html.replace(/([ \t]*<script defer src="\/assets\/app\.min\.js[^"]*"><\/script>)/, tag + '$1');
+  }
+}
+/* بنك الأسئلة مقسّم: صفحة الدرس/الاختبار بتحمّل شريحتها بس (٣–٢٧ كيلو)، وأي صفحة تانية مفيش عندها بنك */
   const _qs = [...new Set(quizChunksFor(urlPath).map((k) => QM[k]).filter(Boolean))];
   if (_qs.length) {
     html = html.replace(/[ \t]*<script[^>]*src="\/assets\/quiz\.min\.js[^"]*"[^>]*><\/script>/,

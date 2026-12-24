@@ -34,6 +34,50 @@
     };
     document.head.appendChild(el);
   }
+  /* شريحة الدرس: صفحة الدرس بتحمّل درسها بس (٥٦ كيلو في المتوسط) بدل ملف الصف كله (٥١١–٧٧٨) */
+  var LLOAD = {};
+  function lessonAt(gid, idx) {
+    var g = byId(D.grades, gid);
+    if (!g) return null;
+    var x = flatLessons(g)[+idx];
+    return x ? x.l : null;
+  }
+  function lessonReady(gid, idx) {
+    var l = lessonAt(gid, idx);
+    if (!l) return true;
+    if (!l.c) return true;          /* الدرس أصلاً ملهوش محتوى */
+    return !!l.content;
+  }
+  function loadLesson(gid, idx, cb) {
+    var key = gid + ':' + idx;
+    if (lessonReady(gid, idx)) { cb(); return; }
+    if (LLOAD[key]) { LLOAD[key].push(cb); return; }
+    LLOAD[key] = [cb];
+    var el = document.createElement('script');
+    el.src = '/assets/d/' + gid + '-' + idx + '.min.js' + (window.NABD_DV ? '?v=' + window.NABD_DV : '');
+    el.defer = true;
+    el.onload = el.onerror = function () {
+      var pack = (window.NABD_L || {})[key];
+      if (pack && pack.l) {
+        var g = byId(D.grades, gid);
+        if (g) {
+          var n = 0, done = false;
+          for (var i = 0; i < g.units.length && !done; i++) {
+            var us = g.units[i].lessons || [];
+            for (var j = 0; j < us.length; j++) {
+              if (n === +idx) { us[j] = pack.l; done = true; break; }
+              n++;
+            }
+          }
+        }
+      }
+      var q = LLOAD[key] || [];
+      LLOAD[key] = null;
+      for (var k = 0; k < q.length; k++) { try { q[k](); } catch (e) {} }
+    };
+    document.head.appendChild(el);
+  }
+
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
   function ar(n) {
@@ -300,6 +344,69 @@
       '<button type="button" class="btn btn-sm" data-namesave>حفظ</button></div>' +
       '<p class="nerr" data-nameerr hidden>اكتب الاسم ثنائي على الأقل.</p></div>';
   }
+
+  /* ---------- شاشة أول تشغيل (مرة واحدة) ---------- */
+  var GRADES_ONB = [['p4', 'رابعة ابتدائي'], ['p5', 'خامسة ابتدائي'], ['p6', 'سادسة ابتدائي'],
+    ['p1', 'أولى إعدادي'], ['p2', 'تانية إعدادي'], ['p3', 'تالتة إعدادي'], ['parent', 'ولي أمر']];
+  function onboardDone() { try { return localStorage.getItem('nabd:onboard') === '1'; } catch (e) { return true; } }
+  function showOnboard(nameOnly) {
+    if (document.getElementById('onbBox')) return;
+    var cur = '';
+    try { cur = localStorage.getItem('nabd:student') || ''; } catch (e) {}
+    var gsel = '';
+    try { gsel = localStorage.getItem('nabd:grade') || ''; } catch (e) {}
+    var gbtns = GRADES_ONB.map(function (x) {
+      return '<button type="button" class="onb-g' + (gsel === x[0] ? ' on' : '') + '" data-g="' + x[0] + '">' + x[1] + '</button>';
+    }).join('');
+    var box = document.createElement('div');
+    box.id = 'onbBox';
+    box.className = 'onb' + (nameOnly ? ' onb-mini' : '');
+    box.innerHTML =
+      '<div class="onb-card" role="dialog" aria-modal="true" aria-labelledby="onbT">' +
+        '<p class="onb-eyebrow">نبض اللغة العربية</p>' +
+        '<h2 id="onbT">' + (nameOnly ? 'اسمك للشهادة' : 'أهلًا بيك 👋') + '</h2>' +
+        '<p class="onb-sub">' + (nameOnly ? 'الشهادة لازم تطلع باسمك — اكتب الاسم الثنائي أو الثلاثي.' : 'اكتب اسمك واختار صفك، وهنحفظهم على جهازك. تقدر تعدّلهم من «حسابي» في أي وقت.') + '</p>' +
+        '<label class="onb-lab" for="onbName">اسم الطالب</label>' +
+        '<input id="onbName" class="onb-in" type="text" maxlength="40" autocomplete="name" placeholder="الاسم الثلاثي أو الثنائي" value="' + esc(cur) + '">' +
+        (nameOnly ? '' : '<p class="onb-lab">الصف</p><div class="onb-grid">' + gbtns + '</div>') +
+        '<p class="onb-err" id="onbErr" hidden>اكتب الاسم ثنائي على الأقل.</p>' +
+        '<div class="onb-row"><button type="button" class="btn onb-go" id="onbGo">يلا نبدأ</button>' +
+        (nameOnly ? '' : '<button type="button" class="onb-skip" id="onbSkip">تخطي</button>') + '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    document.body.classList.add('onb-open');
+    var inp = box.querySelector('#onbName'), err = box.querySelector('#onbErr');
+    var chosen = gsel;
+    var gs = box.querySelectorAll('.onb-g');
+    for (var i = 0; i < gs.length; i++) gs[i].addEventListener('click', function () {
+      chosen = this.getAttribute('data-g');
+      for (var k = 0; k < gs.length; k++) gs[k].className = 'onb-g' + (gs[k] === this ? ' on' : '');
+    });
+    function close() {
+      try { document.body.classList.remove('onb-open'); } catch (e) {}
+      if (box.parentNode) box.parentNode.removeChild(box);
+    }
+    function save() {
+      var v = (inp.value || '').trim().replace(/\s+/g, ' ');
+      if (v.length < 2) { err.hidden = false; inp.focus(); return; }
+      try { localStorage.setItem('nabd:student', v); localStorage.setItem('nabd:onboard', '1'); } catch (e) {}
+      if (chosen) { try { localStorage.setItem('nabd:grade', chosen); } catch (e2) {} }
+      close();
+      try { window.dispatchEvent(new Event('nabd:name')); } catch (e3) {}
+      render();
+    }
+    box.querySelector('#onbGo').addEventListener('click', save);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    var sk = box.querySelector('#onbSkip');
+    if (sk) sk.addEventListener('click', function () {
+      try { localStorage.setItem('nabd:onboard', '1'); } catch (e) {}
+      if (chosen) { try { localStorage.setItem('nabd:grade', chosen); } catch (e2) {} }
+      close();
+      render();
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
+  }
+  window.NABD_showOnboard = showOnboard;
 
   function wireMeProfile() {
     var box = document.querySelector('[data-meprof]');
@@ -1675,7 +1782,7 @@
     var store = window.__nabdBQ || [];
     for (var k = 0; k < boxes.length; k++) {
       var its = store[parseInt(boxes[k].getAttribute('data-bq'), 10)];
-      if (its && its.length) mountQuiz(boxes[k], its, { cert: false });
+      if (its && its.length) mountQuiz(boxes[k], its, { cert: false, inline: true });
     }
   }
 
@@ -1922,7 +2029,7 @@
     function setName(v) { try { localStorage.setItem('nabd:student', v); } catch (e) {} }
 
     function openQuiz() {
-      if (whoEl) whoEl.textContent = getName();
+      if (whoEl) whoEl.textContent = getName() || 'ضيف';
       if (gate) gate.hidden = true;
       if (wrap) wrap.hidden = false;
       if (!body.innerHTML) draw();
@@ -1951,7 +2058,8 @@
     var chg = box.querySelector('[data-qchange]');
     if (chg) chg.addEventListener('click', showGate);
 
-    if (getName()) openQuiz(); else showGate();
+    /* مفيش خانة اسم جوه الدروس: الاسم من البروفايل، واللي ملهوش اسم بيدخل كضيف */
+    openQuiz();
 
     function draw() {
       answered = false;
@@ -3121,7 +3229,14 @@
     return null;
   }
 
+  function needName() {
+    if (studentName()) return false;
+    showOnboard(true);
+    return true;
+  }
+
   function openLessonCert(c) {
+    if (needName()) return;
     var m = document.querySelector('[data-lcert]');
     if (!m) {
       m = document.createElement('div');
@@ -3776,11 +3891,13 @@
         if (_as[_i].currentTime > 0 || !_as[_i].paused) audioKeep.push({ src: _as[_i].getAttribute('src'), t: _as[_i].currentTime, playing: !_as[_i].paused });
       }
     }
-    var needG = (parts[0] === 'grade' || parts[0] === 'lesson') ? parts[1]
-      : (parts[0] === 'games' && parts[2] ? parts[2] : null);   /* صفحة لعبة: لازم محتوى الصف قبل الرسم */
-    if (needG) {
-      var g0 = byId(D.grades, needG);
-      if (g0 && !g0.__noload && !gradeFull(g0)) { loadGrade(needG, render); return; }
+    /* صفحة درس أو لعبة: بنحمّل شريحة الدرس بس. صفحة الصف مش محتاجة محتوى الدروس */
+    var needL = (parts[0] === 'lesson' && parts[1] && parts[2] != null) ? [parts[1], parts[2]]
+      : (parts[0] === 'games' && parts[2] && parts[3] != null ? [parts[2], parts[3]] : null);
+    if (needL && !lessonReady(needL[0], needL[1])) {
+      if (app && !app.querySelector('.q-loading')) app.innerHTML = '<div class="view q-loading"><p class="page-sub">بنجهّز الدرس…</p></div>';
+      loadLesson(needL[0], needL[1], render);
+      return;
     }
     /* بنك الأسئلة مقسّم: بنحمّل شريحة الصفحة قبل الرسم (زي بيانات الصف بالظبط) */
     var _miss = quizChunkNeeded(parts);
@@ -4088,6 +4205,8 @@
   window.addEventListener('popstate', render);
   if (document.readyState === 'complete') render();
   else window.addEventListener('load', render);
+  /* شاشة أول تشغيل: مرة واحدة بس على الجهاز */
+  setTimeout(function () { if (!onboardDone()) showOnboard(false); }, 600);
 
   /* service worker حقيقي: التنقّل من الشبكة دايمًا، والأصول المتفيّمة من الكاش، والتحديث بيفتح لوحده. */
   if ('serviceWorker' in navigator) {

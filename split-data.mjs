@@ -66,13 +66,29 @@ fs.writeFileSync('assets/data-core.js',
   'window.NABD_QM = ' + JSON.stringify(QM) + ';\n');
 
 fs.mkdirSync('assets/d', { recursive: true });
+/* مسح شرائح الدروس القديمة عشان مفيش ملف يتيم */
+for (const f of fs.readdirSync('assets/d')) if (/^p[1-6]-\d+\.min\.js$/.test(f)) fs.unlinkSync('assets/d/' + f);
+const lessonSizes = [];
 D.grades.forEach((g) => {
   fs.writeFileSync('assets/d/' + g.id + '.js',
     'window.NABD_G = window.NABD_G || {}; window.NABD_G[' + JSON.stringify(g.id) + '] = ' + JSON.stringify(g) + ';\n');
+  /* شريحة لكل درس: صفحة الدرس بتحمّل درسها بس بدل ملف الصف كله */
+  let idx = 0;
+  (g.units || []).forEach((u) => (u.lessons || []).forEach((l) => {
+    if (l.content) {
+      const body = 'window.NABD_L=window.NABD_L||{};window.NABD_L[' + JSON.stringify(g.id + ':' + idx) + ']=' +
+        JSON.stringify({ gid: g.id, idx: idx, l: l }) + ';\n';
+      fs.writeFileSync('assets/d/' + g.id + '-' + idx + '.min.js', body);
+      lessonSizes.push(Buffer.byteLength(body));
+    }
+    idx++;
+  }));
 });
 
 const kb = (p) => Math.round(fs.statSync(p).size / 1024) + 'K';
 console.log('core ' + kb('assets/data-core.js') + ' · ' + D.grades.map((g) => g.id + ' ' + kb('assets/d/' + g.id + '.js')).join(' · '));
 const qsizes = [...chunks.keys()].map((s) => fs.statSync('assets/q/' + s + '.min.js').size);
+console.log('دروس: ' + lessonSizes.length + ' شريحة · المتوسط ' + Math.round(lessonSizes.reduce((a, b) => a + b, 0) / lessonSizes.length / 1024) +
+  'K · الأكبر ' + Math.round(Math.max(...lessonSizes) / 1024) + 'K');
 console.log('quiz: ' + chunks.size + ' شرائح · ' + kb('assets/quiz.js') + ' اتقسّمت · أكبر شريحة ' +
   Math.round(Math.max(...qsizes) / 1024) + 'K · المتوسط ' + Math.round(qsizes.reduce((a, b) => a + b, 0) / qsizes.length / 1024) + 'K');
