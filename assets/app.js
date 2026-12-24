@@ -1642,27 +1642,6 @@
           '<span class="acc-ic" aria-hidden="true"></span></summary>' +
           x.body + '</details></section>';
       });
-      window.__nabdBQ = bqStore;
-      if (unassigned.length) out += quizSection(g.id, i);
-      out += gameSection(l);
-    }
-
-    out += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
-      '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
-      '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
-    out += '<div class="lessonnav">' +
-      (prev ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i - 1) + '">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
-      (next ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i + 1) + '">' + esc(next.l.title) + ' ›</a>' : '<span></span>') +
-      '</div>';
-
-    out += '<section class="section"><div class="card">' +
-      '<h3 class="cardh">هل تريد التدرب أكثر على هذا الدرس؟</h3>' +
-      '<p class="cardsub">تواصل مع الأستاذ على واتساب، أو أرسل سؤالك في جروب ' + esc(g.short) + '.</p>' +
-      '<div class="btnrow">' +
-        '<a class="btn btn-sm" href="' + D.links.whatsapp.url + '" rel="noopener">' + ICONS.wa + ' واتساب</a>' +
-        '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
-      '</div></div></section>';
-
     /* «الخطوة اللي بعد كده»: ٦ كروت في عمودين (أيقونة + عنوان + سطر صغير) */
     var _nsGs = (typeof gamesFor === 'function') ? gamesFor(l) : [];
     var _nsGN = _nsGs.length;
@@ -1690,6 +1669,27 @@
     _nsCards += _nsc(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
     out += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div>' +
       '<div class="nsgrid">' + _nsCards + '</div></section>';
+
+      window.__nabdBQ = bqStore;
+      if (unassigned.length) out += quizSection(g.id, i);
+      out += gameSection(l);
+    }
+
+    out += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
+      '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
+      '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
+    out += '<div class="lessonnav">' +
+      (prev ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i - 1) + '">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
+      (next ? '<a class="btn btn-line btn-sm" href="#/lesson/' + g.id + '/' + (i + 1) + '">' + esc(next.l.title) + ' ›</a>' : '<span></span>') +
+      '</div>';
+
+    out += '<section class="section"><div class="card">' +
+      '<h3 class="cardh">هل تريد التدرب أكثر على هذا الدرس؟</h3>' +
+      '<p class="cardsub">تواصل مع الأستاذ على واتساب، أو أرسل سؤالك في جروب ' + esc(g.short) + '.</p>' +
+      '<div class="btnrow">' +
+        '<a class="btn btn-sm" href="' + D.links.whatsapp.url + '" rel="noopener">' + ICONS.wa + ' واتساب</a>' +
+        '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
+      '</div></div></section>';
 
     out += '</div>';
     return out;

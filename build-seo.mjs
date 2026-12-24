@@ -1165,23 +1165,6 @@ for (const g of D.grades) {
       body += isScript ? '</div></details></section>' : '</div></section>';
     });
     const items = Q[g.id + ':' + i] || [];
-    if (items.length) {
-      body += '<section class="section"><div class="section-head"><h2>تدريب على الدرس (' + arCount(items.length,'question') + ')</h2></div><div class="card lsec">' +
-        items.map((it, k) => '<div class="sq"><p><strong>' + ar(k + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +
-          it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul></div>').join('') +
-        '</div></section>' +
-        /* حاوية التدريب التفاعلي — app.js بيركّب فيها الأسئلة من البنك */
-        '<section class="section" id="quiz"><div class="section-head"><h2>تدريب تفاعلي</h2><span class="hint">' + arCount(items.length, 'question') + '</span></div>' +
-        '<div class="card quiz" data-total="' + items.length + '"></div></section>';
-    }
-    const prev = i > 0 ? all[i - 1] : null, next = i < all.length - 1 ? all[i + 1] : null;
-    body += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
-      '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
-      '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
-    body += '<div class="lessonnav">' +
-      (prev && prev.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i - 1) + '/">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
-      (next && next.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i + 1) + '/">' + esc(next.l.title) + ' ›</a>' : '<span></span>') + '</div>';
-
     /* «الخطوة اللي بعد كده»: ٦ كروت في عمودين (نفس اللي في app.js) */
     {
       const ui = (g.units || []).indexOf(cur.unit);
@@ -1202,6 +1185,23 @@ for (const g of D.grades) {
       cards += card(SEOI.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
       body += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div><div class="nsgrid">' + cards + '</div></section>';
     }
+
+    if (items.length) {
+      body += '<section class="section"><div class="section-head"><h2>تدريب على الدرس (' + arCount(items.length,'question') + ')</h2></div><div class="card lsec">' +
+        items.map((it, k) => '<div class="sq"><p><strong>' + ar(k + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +
+          it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul></div>').join('') +
+        '</div></section>' +
+        /* حاوية التدريب التفاعلي — app.js بيركّب فيها الأسئلة من البنك */
+        '<section class="section" id="quiz"><div class="section-head"><h2>تدريب تفاعلي</h2><span class="hint">' + arCount(items.length, 'question') + '</span></div>' +
+        '<div class="card quiz" data-total="' + items.length + '"></div></section>';
+    }
+    const prev = i > 0 ? all[i - 1] : null, next = i < all.length - 1 ? all[i + 1] : null;
+    body += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
+      '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
+      '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
+    body += '<div class="lessonnav">' +
+      (prev && prev.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i - 1) + '/">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
+      (next && next.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i + 1) + '/">' + esc(next.l.title) + ' ›</a>' : '<span></span>') + '</div>';
 
     const dir = g.id + '/lesson/' + i;
     fs.mkdirSync(dir, { recursive: true });
