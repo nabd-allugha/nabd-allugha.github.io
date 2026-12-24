@@ -1,4 +1,15 @@
 {
- "items": [],
+ "items": [
+  {
+   "id": "my1jj6i86r2yux",
+   "teacher": true,
+   "name": "الأستاذ تميم عبدالتواب",
+   "stars": 5,
+   "text": "اختبار تعليق الأستاذ — النص ده مؤقت.",
+   "ts": 1798115483312,
+   "approved": true,
+   "reply": null
+  }
+ ],
  "archive": []
 }
