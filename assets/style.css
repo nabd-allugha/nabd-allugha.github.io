@@ -3,7 +3,7 @@
 @font-face{font-family:'NabdNaskh';src:url('fonts/NotoNaskhArabic-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'NabdNaskh';src:url('fonts/NotoNaskhArabic-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 
-@font-face{font-family:'Cairo';src:url('fonts/Cairo-Variable.ttf') format('truetype');font-weight:200 900;font-display:swap}
+
 
 :root{
   --navy:#203864;
