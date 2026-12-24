@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة f9f2b302ce84 */
-const V = "f9f2b302ce84";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة d45775dd8fa3 */
+const V = "d45775dd8fa3";
 const CACHE = 'nabd-full-' + V;
 importScripts('/assets/precache.js');
 const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
@@ -88,6 +88,25 @@ self.addEventListener('fetch', function (e) {
   if (u.origin !== self.location.origin) return;
   if (AUDIO_RE.test(u.pathname) || u.pathname.indexOf('/audio/') === 0) return; /* الصوت: نت بس */
   if (u.pathname === '/version.json' || u.pathname === '/sw.js') return;
+
+  /* التنقّل: الشبكة الأول (بلا كاش) والكاش احتياطي وقت الأوفلاين بس — عشان أي 404 قديم متخزّن مايتخدمش */
+  if (req.mode === 'navigate') {
+    e.respondWith((async function () {
+      try {
+        const res = await fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }));
+        if (res && res.status === 200) { try { const c = await caches.open(CACHE); await c.put(norm(u), res.clone()); } catch (err) {} }
+        return res;
+      } catch (err) {
+        try {
+          const c = await caches.open(CACHE);
+          const hit = (await c.match(norm(u))) || (await c.match(req, { ignoreSearch: true })) || (await c.match('/'));
+          if (hit) return hit;
+        } catch (err2) {}
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
+    })());
+    return;
+  }
 
   e.respondWith((async function () {
     const key = norm(u);

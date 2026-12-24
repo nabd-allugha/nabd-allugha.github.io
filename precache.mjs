@@ -152,6 +152,25 @@ self.addEventListener('fetch', function (e) {
   if (AUDIO_RE.test(u.pathname) || u.pathname.indexOf('/audio/') === 0) return; /* الصوت: نت بس */
   if (u.pathname === '/version.json' || u.pathname === '/sw.js') return;
 
+  /* التنقّل: الشبكة الأول (بلا كاش) والكاش احتياطي وقت الأوفلاين بس — عشان أي 404 قديم متخزّن مايتخدمش */
+  if (req.mode === 'navigate') {
+    e.respondWith((async function () {
+      try {
+        const res = await fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }));
+        if (res && res.status === 200) { try { const c = await caches.open(CACHE); await c.put(norm(u), res.clone()); } catch (err) {} }
+        return res;
+      } catch (err) {
+        try {
+          const c = await caches.open(CACHE);
+          const hit = (await c.match(norm(u))) || (await c.match(req, { ignoreSearch: true })) || (await c.match('/'));
+          if (hit) return hit;
+        } catch (err2) {}
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
+    })());
+    return;
+  }
+
   e.respondWith((async function () {
     const key = norm(u);
     const c = await caches.open(CACHE);

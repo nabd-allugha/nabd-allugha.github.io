@@ -299,6 +299,7 @@ try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.me
 
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL);
+  html = html.replace(/@@BUILD_ID@@/g, BUILD_ID);
   html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/,
@@ -515,8 +516,13 @@ const reviewsBody = `
     list.innerHTML=h;
   }
   function load(){
-    fetch(API,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ render(j.items||[]); })
-    .catch(function(){ list.innerHTML='<p class="rempty">مش قادرين نجيب الآراء دلوقتي — جرّب تحديث الصفحة.</p>'; });
+    list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
+    fetch(API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ render(j.items||[]); })
+    .catch(function(){
+      list.innerHTML='<p class="rempty">مش قادرين نجيب الآراء دلوقتي.</p>'+
+        '<p style="text-align:center"><button type="button" class="btn btn-line btn-sm" id="rretry">حاول تاني</button></p>';
+      var b=document.getElementById('rretry'); if(b) b.addEventListener('click',load);
+    });
   }
   form.addEventListener('submit',function(e){
     e.preventDefault();
