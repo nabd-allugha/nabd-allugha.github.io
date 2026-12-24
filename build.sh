@@ -15,5 +15,6 @@ node check-approved.mjs
 rm -rf games listen   # صفحات الألعاب/الاستماع بتتولّد من جديد — من غير مسح بتفضل نسخ قديمة
 node build-seo.mjs
 node precache.mjs
+node gen-manifest.mjs
 cp index.html 200.html
 echo "✅ البناء تم (الفحص + الصفحات + 200.html + الملفات المضغوطة)"
