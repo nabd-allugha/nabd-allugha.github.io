@@ -1,5 +1,6 @@
 {
- "items": [
+ "items": [],
+ "archive": [
   {
    "id": "my1i3vz25u0whz",
    "name": "طالب تجريبي",
@@ -7,8 +8,8 @@
    "text": "رأي تجريبي للتأكد من قسم الآراء المميزة — هيتمسح بعد الاختبار.",
    "ts": 1798113090206,
    "approved": true,
-   "reply": null
+   "reply": null,
+   "deletedAt": 1798113260823
   }
- ],
- "archive": []
+ ]
 }
