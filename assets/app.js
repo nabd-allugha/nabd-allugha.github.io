@@ -2103,7 +2103,8 @@
           '<span class="qkey">' + ar(n + 1) + '</span>' +
           '<span class="qtext">' + rich(q.o[k]) + '</span></button>';
       }).join('');
-      body.innerHTML = '<h3 class="qq">' + rich(q.q) + '</h3>' +
+      var _qq = String(q.q || '').replace(/^\s*[٠-٩\d]+\s*[.\-)\u066B]\s*/, '');
+      body.innerHTML = '<h3 class="qq">' + rich(_qq) + '</h3>' +
         '<div class="qopts">' + opts + '</div>' +
         '<div class="qwhy" hidden></div>' +
         '<div class="qnav"><button type="button" class="btn btn-sm" data-qnext hidden>' +
@@ -2530,7 +2531,7 @@
         e.texts.map(function (t) {
           return '<div class="rvitem"><p class="rvq"><strong class="rvn">' + esc(t.title) + '</strong>' +
             ((t.type || t.pages) ? ' <span class="hint">' + esc([t.type, t.pages].filter(Boolean).join(' · ')) + '</span>' : '') + '</p>' +
-            (t.main ? '<p>' + rich(t.main) + '</p>' : '') +
+            (t.main ? mdBlocks(t.main) : '') +
             ((t.beauties && t.beauties.length) ? '<p class="hint">مواضع الجمال</p><ul>' + t.beauties.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
         }).join('') + '</div></section>';
     }

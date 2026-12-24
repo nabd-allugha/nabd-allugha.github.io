@@ -28,6 +28,10 @@ const SEOI = {
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg>',
   medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg>'
 };
+const mdP = (t) => {
+  const x = String(t == null ? '' : t).trim();
+  return /^#{2,4}\s/.test(x) ? '<h3 class="mh3">' + rich(x.replace(/^#{2,4}\s*/, '')) + '</h3>' : '<p>' + rich(t) + '</p>';
+};
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
@@ -1096,7 +1100,7 @@ for (const g of D.grades) {
           }
         });
       } else {
-        (sec.paras || []).forEach((t) => { body += '<p>' + rich(t) + '</p>'; });
+        (sec.paras || []).forEach((t) => { body += mdP(t); });
       }
       if (sec.list && sec.list.length) body += '<ul>' + sec.list.flatMap(liParts).map((t) => '<li>' + rich(t) + '</li>').join('') + '</ul>';
       if (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) {
@@ -1250,14 +1254,14 @@ D.grades.forEach(function (g) {
         r.texts.map(function (t) {
           return '<div class="rvitem"><p class="rvq"><strong>' + esc(t.title) + '</strong>' +
             ((t.type || t.pages) ? ' <span class="hint">' + esc([t.type, t.pages].filter(Boolean).join(' · ')) + '</span>' : '') + '</p>' +
-            (t.main ? '<p>' + rich(t.main) + '</p>' : '') +
+            (t.main ? ('<p>' + rich(t.main).replace(/^#{2,4}\s*/, '') + '</p>') : '') +
             ((t.beauties && t.beauties.length) ? '<p class="hint">مواضع الجمال</p><ul>' + t.beauties.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
         }).join('') + '</div></section>';
     }
     if (r.rules && r.rules.length) {
       let inner = '';
       r.rules.forEach(function (ru) {
-        (ru.paras || []).forEach(function (t) { inner += '<p>' + rich(t) + '</p>'; });
+        (ru.paras || []).forEach(function (t) { inner += mdP(t); });
         if (ru.list) inner += '<ul>' + ru.list.flatMap(liParts).map(function (t) { return '<li>' + rich(t) + '</li>'; }).join('') + '</ul>';
       });
       body += '<section class="section"><div class="section-head"><h2>القواعد</h2></div><div class="card lsec">' + inner + '</div></section>';
@@ -1273,7 +1277,7 @@ D.grades.forEach(function (g) {
     }
     (r.exam || []).forEach(function (sec) {
       let exHtml = '';
-      (sec.paras || []).forEach(function (t) { exHtml += '<p>' + rich(t) + '</p>'; });
+      (sec.paras || []).forEach(function (t) { exHtml += mdP(t); });
       if (sec.note) exHtml += '<p class="hint">' + esc(sec.note) + '</p>';
       (sec.items || []).forEach(function (it, n) {
         exHtml += '<div class="rvitem"><p class="rvq"><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p>' +
