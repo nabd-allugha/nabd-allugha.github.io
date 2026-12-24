@@ -1171,7 +1171,7 @@ for (const g of D.grades) {
     body: '<p class="crumbs"><a href="/">الرئيسية</a> / ' + esc(label) + '</p><h1 class="page-title">' + esc(label) + '</h1><p class="page-sub">' + esc(sub) + '</p>'
   });
   if (slug === 'games') htmlOut = htmlOut.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>');
-  if (slug === 'me') htmlOut = htmlOut.replace('</body>', '<script>(function(){function add(){try{if(localStorage.getItem("nabd:adminUnlocked")!=="1")return;if(document.querySelector(".admin-link"))return;var m=document.querySelector("main .view");if(!m)return;var p=document.createElement("p");p.className="admin-link";var a=document.createElement("a");a.href="/admin/";a.textContent="إدارة الآراء";p.appendChild(a);m.appendChild(p);}catch(e){}}setTimeout(add,700);setTimeout(add,1600);window.addEventListener("load",function(){setTimeout(add,700)});window.addEventListener("hashchange",function(){setTimeout(add,700)});})();</script></body>');
+  if (slug === 'me') htmlOut = htmlOut.replace('</body>', '<script>(function(){function add(){try{if(document.querySelector(".admin-link"))return;var m=document.querySelector("main .view");if(!m)return;var p=document.createElement("p");p.className="admin-link";var a=document.createElement("a");a.href="/admin/";a.textContent="إدارة الآراء";p.appendChild(a);m.appendChild(p);}catch(e){}}setTimeout(add,700);setTimeout(add,1600);window.addEventListener("load",function(){setTimeout(add,700)});window.addEventListener("hashchange",function(){setTimeout(add,700)});})();</script></body>');
   fs.writeFileSync(slug + '/index.html', htmlOut);
   urls.push(['/' + slug + '/', '0.4']);
 });

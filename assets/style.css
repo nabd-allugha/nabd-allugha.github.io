@@ -280,8 +280,8 @@ details.howto ul{margin:8px 0 0;padding-inline-start:18px}
   color:#dfe3ef;text-align:center;padding:22px 16px calc(80px + env(safe-area-inset-bottom));
   border-top:2px solid var(--gold);font-size:13.5px;
 }
-.foot-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 6px}
-.foot-mark{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:block}
+.foot-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 6px}
+.foot-mark{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:block}
 .site-foot .foot-brand .sign{margin:0}
 .site-foot .sign{font-family:'NabdNaskh',serif;font-size:16px;color:#fff;margin:0 0 6px}
 .site-foot p{margin:4px 0}
@@ -1185,7 +1185,7 @@ a.icon-btn:hover{text-decoration:none}
   .icon-btn{width:34px;height:34px;border-radius:10px}
   .brand{gap:9px;min-width:0}
   .mark{width:48px;height:48px;flex:0 0 48px;font-size:21px}
-  .foot-mark{width:56px;height:56px;flex:0 0 56px}
+  .foot-mark{width:44px;height:44px;flex:0 0 44px}
   .brand-text{min-width:0}
   .brand-text strong{font-size:16.5px;white-space:nowrap}
   .brand-text small{font-size:11.5px;white-space:nowrap}
