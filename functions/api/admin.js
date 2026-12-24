@@ -43,7 +43,10 @@ async function auth(request, env) {
 
 export async function onRequestOptions({ request }) { return preflight(request.headers.get('Origin')); }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  try { return await handle(ctx); } catch (e) { return new Response(JSON.stringify({ok:false,error:'server_error'}), {status:500, headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':ctx.request.headers.get('Origin')||'*'}}); }
+}
+async function handle({ request, env }) {
   const origin = request.headers.get('Origin');
   let b;
   try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400, origin); }

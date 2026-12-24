@@ -115,6 +115,28 @@
   </a>
 </nav>
 
+<div id="offBar" class="off-bar" hidden aria-live="polite">
+  <span class="off-txt">بيتحمّل…</span>
+  <span class="off-fill"></span>
+</div>
+<script>
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var bar=document.getElementById('offBar'), txt=bar?bar.querySelector('.off-txt'):null, fill=bar?bar.querySelector('.off-fill'):null;
+  var hideT=null, readyShown=false;
+  function show(){ if(!bar) return; if(hideT){clearTimeout(hideT);hideT=null;} bar.hidden=false; requestAnimationFrame(function(){bar.classList.add('on')}); }
+  function hide(ms){ if(!bar) return; hideT=setTimeout(function(){ bar.classList.remove('on'); setTimeout(function(){ if(!bar.classList.contains('on')) bar.hidden=true; },350); }, ms||0); }
+  function paint(d){
+    var done=d.done||0, total=d.total||0;
+    if(d.ready){ if(readyShown) return; readyShown=true; show(); if(txt) txt.textContent='جاهز أوفلاين ✓'; if(fill) fill.style.width='100%'; hide(4500); return; }
+    if(readyShown) return;
+    var pct = total ? Math.floor(done*100/total) : 0;
+    show(); if(txt) txt.textContent='بيتحمّل '+pct+'٪'; if(fill) fill.style.width=pct+'%';
+  }
+  navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.nabd==='precache') paint(e.data); });
+  navigator.serviceWorker.ready.then(function(reg){ var sw=reg.active||navigator.serviceWorker.controller; if(sw) sw.postMessage({nabd:'status'}); });
+})();
+</script>
 <script defer src="/assets/data-core.min.js"></script>
 <script defer src="/assets/listen.min.js"></script>
 <script defer src="/assets/sound.min.js"></script>
