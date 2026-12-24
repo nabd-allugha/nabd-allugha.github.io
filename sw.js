@@ -6,9 +6,12 @@ const P = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
 const A = (self.NABD_PRECACHE && self.NABD_PRECACHE.assets) || [];
 const AUDIO_RE = /\.(mp3|m4a|ogg|wav|aac|apk)$/i;
 
-/* تحميل كامل بتوازي + إعادة محاولة + استكمال بعد القفل + بلاغ تقدّم للصفحة */
+/* install خفيف (الأساسيات بس) → تفعيل فوري → تنزيل باقي المحتوى في الخلفية */
 const CONC = 7;
-const state = { done: 0, total: 0, ready: false };
+const state = { done: 0, total: 0, ready: false, started: false };
+const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
+const HEAVY = /^/assets/d//;
+const CORE_ASSETS = A.filter(function (u) { return !HEAVY.test(u) && !/quiz.min.js/.test(u); });
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
@@ -16,11 +19,13 @@ function report() {
   }).catch(function () {});
 }
 
-self.addEventListener('message', function (e) {
-  if (e.data && e.data.nabd === 'status' && e.source) {
-    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (err) {}
+async function cacheCore() {
+  const c = await caches.open(CACHE);
+  const list = CORE_PAGES.concat(CORE_ASSETS);
+  for (const u of list) {
+    try { const r = await fetch(new Request(u, { cache: 'reload' })); if (r && r.ok) await c.put(u, r.clone()); } catch (e) {}
   }
-});
+}
 
 async function downloadAll() {
   const c = await caches.open(CACHE);
@@ -55,7 +60,25 @@ async function downloadAll() {
   report();
 }
 
-self.addEventListener('install', function (e) { self.skipWaiting(); });
+function kick() {
+  if (state.started) return;
+  state.started = true;
+  try { downloadAll().catch(function () { state.started = false; }); } catch (e) { state.started = false; }
+}
+
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.nabd === 'status' && e.source) {
+    try { e.source.postMessage({ nabd: 'precache', done: state.done, total: state.total, ready: state.ready, v: V }); } catch (err) {}
+    kick();
+  }
+});
+
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    try { await cacheCore(); } catch (err) {}
+    await self.skipWaiting();
+  })());
+});
 
 self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {
@@ -67,16 +90,16 @@ self.addEventListener('activate', function (e) {
     /* أي رد متخزّن مش 200 (زي 404 قديم) يتشال */
     try {
       const c = await caches.open(CACHE);
-      const ks = await c.keys();
-      for (const rq of ks) { try { const r = await c.match(rq); if (!r || r.status !== 200) await c.delete(rq); } catch (e) {} }
-    } catch (e) {}
+      const kk = await c.keys();
+      for (const rq of kk) { try { const r = await c.match(rq); if (!r || r.status !== 200) await c.delete(rq); } catch (err) {} }
+    } catch (err) {}
     if (old.length) {
       try {
         const cs = await self.clients.matchAll({ type: 'window' });
         for (const cl of cs) { try { cl.navigate(cl.url); } catch (err) {} }
       } catch (err) {}
     }
-    try { await downloadAll(); } catch (err) {}
+    setTimeout(kick, 300);
   })());
 });
 
