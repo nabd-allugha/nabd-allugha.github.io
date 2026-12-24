@@ -6,8 +6,9 @@
    "stars": 5,
    "text": "رأي تجريبي للاختبار — بيتمسح فورًا.",
    "ts": 1798112488598,
-   "approved": true,
-   "reply": null
+   "approved": false,
+   "reply": null,
+   "hiddenAt": 1798112492247
   }
  ],
  "archive": []
