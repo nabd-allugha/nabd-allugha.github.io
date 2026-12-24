@@ -1600,10 +1600,6 @@
             '<audio class="sharh-audio" preload="metadata" src="' + esc(sec.audio) + '" hidden></audio>' +
             '</div>';
         }
-        if (sec.verses) inner += '<div class="lpoem">' + sec.verses.map(function (v) {
-          return '<div class="vpair"><span class="vhalf">' + esc(v[0]) + '</span>' +
-            (v[1] ? '<span class="vhalf">' + esc(v[1]) + '</span>' : '') + '</div>';
-        }).join('') + '</div>';
         if (sec.blocks && sec.blocks.length) {
           /* كتل مرتّبة: فقرة/جدول/صورة بترتيبها زي الكتاب */
           sec.blocks.forEach(function (B) {
@@ -1615,17 +1611,12 @@
               inner += '<img src="' + esc(B.src) + '" alt="' + esc(B.alt || '') + '" loading="lazy" style="display:block;width:100%;max-width:100%;height:auto;margin:12px auto 0">';
             }
           });
-        } else if (sec.paras) {
-          var _pv = sec.paras.filter(function (t) { return String(t).indexOf('\u06DE') > -1; });
-          if (_pv.length) {
-            inner += '<div class="lpoem">' + sec.paras.map(function (t) {
-              var parts = String(t).split('\u06DE');
-              if (parts.length === 1) return '<div class="vpair"><span class="vhalf">' + rich(parts[0], isNahw) + '</span></div>';
-              return '<div class="vpair"><span class="vhalf">' + rich(parts[0].trim(), isNahw) + '</span>' +
-                (parts[1].trim() ? '<span class="vhalf">' + rich(parts[1].trim(), isNahw) + '</span>' : '') + '</div>';
-            }).join('') + '</div>';
-          } else sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
-        }
+        } else if (sec.paras) sec.paras.forEach(function (t) { inner += '<p' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</p>'; });
+        /* الأبيات بعد السطر الإرشادي وأسماء الشعراء، وبترسم الشطرين من الداتا زي ما هما */
+        if (sec.verses) inner += '<div class="lpoem">' + sec.verses.map(function (v) {
+          return '<div class="vpair"><span class="vhalf">' + rich(v[0], isNahw) + '</span>' +
+            (v[1] ? '<span class="vhalf">' + rich(v[1], isNahw) + '</span>' : '') + '</div>';
+        }).join('') + '</div>';
         var _rubHead = /^(أقيّم|أقيم|أطوّر أدائي|أطور أدائي)/.test((sec.h || '').trim());
         var _rub = (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) ? sec.rubric : ((_rubHead && sec.list) ? { rows: sec.list } : null);
         if (sec.list && sec.list.length && !_rub) inner += '<ul>' + sec.list.map(liParts).reduce(function (a, b) { return a.concat(b); }, []).map(function (t) { return '<li' + (isNahw ? ' class="np"' : '') + '>' + rich(t, isNahw) + '</li>'; }).join('') + '</ul>';
@@ -4308,16 +4299,27 @@
 
   /* كل بيت في سطر واحد: لو أعرض من المساحة، صغّر خط البيت بدل ما يلف */
   function fitVerses(root) {
-    var pairs = (root || document).querySelectorAll('.vpair');
-    [].forEach.call(pairs, function (p) {
-      p.style.fontSize = '';
-      var base = parseFloat(getComputedStyle(p).fontSize) || 18;
-      var avail = p.clientWidth;
+    /* مقاس خط واحد لكل قصيدة: نحسب أصغر مقاس يخلّي كل الأبيات في سطر واحد (أرضية ١٠px) */
+    var poems = (root || document).querySelectorAll('.lpoem');
+    [].forEach.call(poems, function (poem) {
+      var pairs = [].slice.call(poem.querySelectorAll('.vpair'));
+      if (!pairs.length) return;
+      pairs.forEach(function (p) { p.style.fontSize = ''; });
+      var avail = pairs[0].clientWidth || poem.clientWidth;
       if (!avail) return;
-      var size = base, guard = 0;
-      while (p.scrollWidth > avail + 1 && size > 6.5 && guard < 90) {
-        size = Math.max(6.5, size - Math.max(0.4, size * 0.05));
-        p.style.fontSize = size.toFixed(2) + 'px';
+      var need = 1;
+      pairs.forEach(function (p) {
+        var w = p.scrollWidth;
+        if (w > avail + 1) need = Math.min(need, avail / w);
+      });
+      var base = parseFloat(getComputedStyle(pairs[0]).fontSize) || 18;
+      var size = Math.max(10, Math.min(base, base * need * 0.99));
+      var guard = 0;
+      while (guard < 40) {
+        pairs.forEach(function (p) { p.style.fontSize = size.toFixed(2) + 'px'; });
+        var over = pairs.some(function (p) { return p.scrollWidth > (p.clientWidth || avail) + 1; });
+        if (!over || size <= 10) break;
+        size = Math.max(10, size - 0.3);
         guard++;
       }
     });
