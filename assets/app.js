@@ -731,8 +731,8 @@
       return '<button type="button" class="gchip-btn' + (k === 0 ? ' on' : '') + '" data-gpick="' + k + '">' +
         gameIcon(g.type) + esc(gameLabel(g.type)) + (n ? ' <span class="gcnt">' + numWord(n) + '</span>' : '') + '</button>';
     }).join('');
-    return '<section class="section" id="game"><div class="section-head"><h2>العب على الدرس</h2>' +
-      '<span class="hint">' + gamesCountWords(gs.length) + ' على الدرس</span></div>' +
+    return '<section class="section" id="game"><details class="acc"><summary class="section-head"><h2>العب على الدرس</h2>' +
+      '<span class="hint">' + gamesCountWords(gs.length) + ' على الدرس</span><span class="acc-ic" aria-hidden="true"></span></summary>' +
       '<div class="gpicks">' + chips + '</div>' +
       '<div class="card game" data-game>' +
       '<div class="gstart" data-gstart>' +
@@ -745,7 +745,7 @@
         '<div data-gstage></div>' +
         '<div class="gwhy" data-gwhy hidden></div>' +
         '<div class="gend" data-gend hidden></div>' +
-      '</div></div></section>';
+      '</div></div></details></section>';
   }
 
   function wireGame() {
@@ -1794,10 +1794,10 @@
   function quizSection(gid, i) {
     var items = quizItems(gid, i);
     if (!items) return '';
-    return '<section class="section" id="quiz"><div class="section-head"><h2>تدريب تفاعلي</h2>' +
-      '<span class="hint">' + ar(items.length) + ' أسئلة</span></div>' +
+    return '<section class="section" id="quiz"><details class="acc"><summary class="section-head"><h2>تدريب تفاعلي</h2>' +
+      '<span class="hint">' + ar(items.length) + ' أسئلة</span><span class="acc-ic" aria-hidden="true"></span></summary>' +
       '<div class="card quiz" data-total="' + items.length + '">' + quizShell() +
-      '</div></section>';
+      '</div></details></section>';
   }
 
   function wireQuiz(gid, i) {
