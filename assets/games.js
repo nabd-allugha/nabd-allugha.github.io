@@ -494,7 +494,7 @@
     else if (tid === 'order') Q = (orderLines(l) || (verseSection(l) || { paras: [] }).paras).slice(0, 6);
     else {
       var gd = gameData(l, tid);
-      if (!gd) { box.innerHTML = '<p class="page-sub">اللعبة دي مش موجودة في الدرس.</p>'; return; }
+      if (!gd) { __seed = 0; return []; }
       if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'wordrel') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1] }; });
       if (tid === 'speed' && !Q.length && (gd.items || []).length) Q = gd.items.filter(function (it) { return it && it.q && it.o && it.o.length >= 2; }).map(function (it) { return { q: it.q, a: it.o[it.a], opts: it.o, why: it.w || '' }; });
       if (tid === 'sort') Q = (gd.items || []).map(function (it) { return { q: it[0], a: gd.buckets[it[1]], why: it[2] }; });
@@ -531,12 +531,28 @@
     };
     document.head.appendChild(s);
   }
+  /* جاهزية اللعبة: المحرّك موجود؟ وبنك الأسئلة (لو اللعبة محتاجاه) اتحمّل؟ */
+  window.NABD_gamesReady = function (tid, gid, idx) {
+    if (typeof window.NABD_gamesRun !== 'function') return { ok: false, why: 'script' };
+    if (QUIZ_NEEDED[tid] && !(window.NABD_QUIZ && window.NABD_QUIZ[gid + ':' + idx]) && quizSlug(gid, idx)) return { ok: false, why: 'quiz' };
+    return { ok: true };
+  };
+  window.NABD_gamesPreload = function (tid, gid, idx, cb) {
+    if (QUIZ_NEEDED[tid] && !(window.NABD_QUIZ && window.NABD_QUIZ[gid + ':' + idx]) && quizSlug(gid, idx)) {
+      ensureQuiz(gid, idx, function () { try { cb(); } catch (e) {} });
+      return;
+    }
+    try { cb(); } catch (e) {}
+  };
   window.NABD_gamesRun = function (box) {
     var tid = box.getAttribute('data-tid'), gid = box.getAttribute('data-gid'), idx = +box.getAttribute('data-idx');
-    if (QUIZ_NEEDED[tid] && !(window.NABD_QUIZ && window.NABD_QUIZ[gid + ':' + idx])) {
-      box.innerHTML = '<p class="page-sub">بنجهّز اللعبة…</p>';
-      ensureQuiz(gid, idx, function () { window.NABD_gamesRun(box); });
-      return;
+    if (QUIZ_NEEDED[tid] && !(window.NABD_QUIZ && window.NABD_QUIZ[gid + ':' + idx]) && !box.getAttribute('data-waiting')) {
+      if (quizSlug(gid, idx)) {
+        box.setAttribute('data-waiting', '1');
+        box.innerHTML = '<p class="page-sub">بنجهّز اللعبة…</p>';
+        ensureQuiz(gid, idx, function () { box.removeAttribute('data-waiting'); window.NABD_gamesRun(box); });
+        return;
+      }
     }
     var t = typeById(tid);
     var g = null;
@@ -551,7 +567,17 @@
     box.innerHTML = head;
     var stage = box.querySelector('[data-stage]'), scEl = box.querySelector('[data-sc]'), ixEl = box.querySelector('[data-idx]');
     var score = 0, i = 0;
-    function setScore(n) { score = n; scEl.textContent = String(n); tQuiet = Date.now() + 900; }
+    /* الكارت الخارجي بياخد نفس الأرقام من هنا — عداد واحد مش اتنين */
+    function sync() {
+      var h = window.__nabdGameHost; if (!h) return;
+      try {
+        if (h.total) h.total(Q.length);
+        if (h.score) h.score(score);
+        if (h.time) h.time(tid === 'speed' ? tLeft : 0);
+      } catch (e) {}
+    }
+    function setScore(n) { score = n; scEl.textContent = String(n); tQuiet = Date.now() + 900; sync(); }
+    sync();
 
     /* عداد وقت — في «تحدي السرعة» بس */
     var tId = null, tLeft = 0, tQuiet = 0, tEl = null;
@@ -568,6 +594,7 @@
         tLeft--;
         if (tLeft < 0) tLeft = 0;
         if (tEl) tEl.textContent = 'الوقت: ' + ar(tLeft) + ' ث';
+        sync();
         var S = window.NABD_SOUND;
         if (tLeft > 0 && tLeft <= 10) {
           if (tEl) tEl.classList.add('low');
@@ -579,7 +606,7 @@
           stopTimer();
           if (S) S.timeUp();
           if (tEl) tEl.textContent = 'خلص الوقت';
-          stage.innerHTML = '<div class="gdone"><b>خلص الوقت! مجموعك ' + ar(score) + ' من ' + ar(Q.length) + '</b>' +
+          stage.innerHTML = '<div class="gdone"><b>خلص الوقت! مجموعك ' + ar(score) + ' من ' + ar(Q.length * 10) + '</b>' +
             '<a class="btn btn-sm" href="/games/' + tid + '/">العاب تانية من نفس النوع</a></div>';
         }
       }, 1000);
@@ -588,7 +615,7 @@
 
     function finishLine() {
       stopTimer();
-      stage.innerHTML = '<div class="gdone"><b>خلصت! مجموعك ' + ar(score) + ' من ' + ar(Q.length) + '</b>' +
+      stage.innerHTML = '<div class="gdone"><b>خلصت! مجموعك ' + ar(score) + ' من ' + ar(Q.length * 10) + '</b>' +
         '<a class="btn btn-sm" href="/games/' + tid + '/">العاب تانية من نفس النوع</a></div>';
     }
 
@@ -609,7 +636,7 @@
           if (!ok) stage.querySelector('.gopt[data-k="' + right + '"]').classList.add('ok');
           fb.className = 'gfb ' + (ok ? 'ok' : 'bad');
           fb.innerHTML = (ok ? 'صح ✔ ' : 'مش دي ✘ ') + esc(q.why || ('الصح: ' + q.opts[right])) + (q.src ? ' <span class="gsrc">' + esc(q.src) + '</span>' : '');
-          if (ok) setScore(score + 1);
+          if (ok) setScore(score + 10);
           setTimeout(function () { if (next()) drawMcq(); else finishLine(); }, ok ? 900 : 1800);
         };
       });
@@ -627,7 +654,7 @@
           stage.querySelectorAll('[data-v]').forEach(function (x) { x.disabled = true; });
           fb.className = 'gfb ' + (ok ? 'ok' : 'bad');
           fb.textContent = (ok ? 'صح ✔ ' : 'غلط ✘ ') + (q.why || '');
-          if (ok) setScore(score + 1);
+          if (ok) setScore(score + 10);
           setTimeout(function () { if (next()) drawTf(); else finishLine(); }, ok ? 900 : 1800);
         };
       });
@@ -658,7 +685,7 @@
           b.classList.add(ok ? 'ok' : 'bad');
           fb.className = 'gfb ' + (ok ? 'ok' : 'bad');
           fb.textContent = (ok ? 'صح ✔ ' : 'مش دي ✘ ') + q.a;
-          if (ok) setScore(score + 1);
+          if (ok) setScore(score + 10);
           setTimeout(function () { if (next()) drawChoose(); else finishLine(); }, ok ? 900 : 1600);
         };
       });
@@ -711,7 +738,7 @@
         var fb = stage.querySelector('[data-fb]');
         fb.className = 'gfb ' + (ok ? 'ok' : 'bad');
         fb.textContent = fbMsg.t;
-        if (ok) setScore(score + 1);
+        if (ok) setScore(score + 10);
         setTimeout(function () { if (next()) { picked = []; letters = shuffle(word.split('')); drawSpell(); } else finishLine(); }, ok ? 1000 : 1700);
       }
       paint();
@@ -753,7 +780,7 @@
             built += b.textContent;
             var hit = null;
             words.forEach(function (w) { if (!found[w] && (built === w || built.slice(-w.length) === w)) hit = w; });
-            if (hit) { found[hit] = 1; built = ''; setScore(score + 1); paint(); if (Object.keys(found).length === words.length) finishLine(); return; }
+            if (hit) { found[hit] = 1; built = ''; setScore(score + 10); paint(); if (Object.keys(found).length === words.length) finishLine(); return; }
             if (built.length > 9) built = built.slice(-9);
             paint();
           };

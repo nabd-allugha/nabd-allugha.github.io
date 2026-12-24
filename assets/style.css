@@ -405,9 +405,6 @@ details.howto ul{margin:8px 0 0;padding-inline-start:18px}
 .lsec ul{margin:0;padding-right:20px;display:grid;gap:9px}
 .lsec li{font-size:15px;line-height:1.85}
 .lvocab{display:grid;gap:8px}
-.vhead{display:grid;grid-template-columns:minmax(84px,30%) 1fr;gap:2px 10px;padding:2px 12px 0;font-size:16px;font-weight:700;color:#5a6478}
-.vhead .vhx{grid-column:1/-1;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(32,56,100,.16)}
-.vrow{display:grid;grid-template-columns:minmax(84px,30%) 1fr;gap:2px 10px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.045);border:1px solid rgba(32,56,100,.08)}
 .vw{font-weight:700;color:#c9a227;font-size:clamp(17px,4.4vw,23px);line-height:1.85;overflow-wrap:anywhere;min-width:0}
 .vm{font-size:21px;line-height:2}
 .vx{grid-column:1/-1;font-size:19.5px;line-height:2.05;color:#3f4759;margin-top:6px;padding-top:6px;border-top:1px solid rgba(32,56,100,.09)}
@@ -830,18 +827,7 @@ body.search-open{overflow:hidden}
 /* تظليل المصطلح المهم (ذهبي) والاستثناء (أحمر) */
 /* التلوين بلون النصّ وحده: من غير أي شريط خلف الحروف عشان القراءة تفضل مريحة والتشكيل يبان */
 
-/* ---- جداول متعددة الأعمدة (شبكة أفقية ثابتة) ---- */
-.ltbl{display:grid;gap:6px;max-width:100%}
-.trow{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px;align-items:start;
-  padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.045);border:1px solid rgba(32,56,100,.08)}
-.trow.head{background:rgba(32,56,100,.12);border-color:rgba(32,56,100,.16)}
-.trow.head .tcell{font-weight:700;color:var(--navy)}
-.tcell{font-size:clamp(13.5px,3.6vw,16px);line-height:1.9;color:var(--ink);overflow-wrap:anywhere;min-width:0}
-@media (max-width:480px){
-  .ltbl{gap:5px}
-  .trow{padding:9px 8px;gap:4px;border-radius:10px}
-  .tcell{font-size:14.5px;line-height:1.85}
-}
+/* ---- الجداول: النمط الموحّد في آخر الملف (قسم «الجداول: نمط واحد») ---- */
 
 /* شهاداتي: نافذة عرض الشهادة */
 .cmodal{position:fixed;inset:0;background:rgba(8,20,32,.6);display:grid;place-items:center;z-index:70;padding:12px}
@@ -859,17 +845,10 @@ body.search-open{overflow:hidden}
 /* ---------- الموبايل: عمود واحد للمفردات والجداول ---------- */
 /* تصميم واحد لكل الشاشات: نفس الشكل، يتصغّر فقط، والجدول يتزحلق أفقيًا لو ضاق المكان */
 /* الجداول تتسع للشاشة وتلتف بدل ما تتقصّ (كانت min-width:480px فبتخرج برة الموبايل) */
-.ltbl{overflow-x:visible;max-width:100%}
-.ltbl .trow{min-width:0;width:100%}
-.ltbl .tcell{min-width:0;overflow-wrap:anywhere;word-break:break-word}
-.vrow,.vhead{grid-template-columns:max-content minmax(0,1fr)}
-.vrow>*,.vhead>*{min-width:0;overflow-wrap:normal;word-break:normal}
-.vrow .vw,.vhead .vhw{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .qopt .qtext{overflow-wrap:anywhere}
 @media (max-width:420px){
-  .vrow,.vhead{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:2px 10px}
   /* الكلمة الطويلة تلتف جوّه عمودها بدل ما تعدّي على عمود المعنى */
-  .vrow .vw{white-space:normal;overflow-wrap:anywhere}
+  .ltbl>.trow>.vw{white-space:normal;overflow-wrap:anywhere}
   .vw{font-size:clamp(15px,4.1vw,19px);line-height:1.65}
   .vm{font-size:16.5px}
   .vx{font-size:16px}
@@ -897,16 +876,6 @@ body.search-open{overflow:hidden}
 .mpair .mk{font-size:13px;font-weight:700;color:#4a5b7a;letter-spacing:.2px}
 .mpair .mv{font-size:clamp(15px,3.9vw,16.5px);line-height:1.85;color:var(--ink);overflow-wrap:anywhere}
 
-/* جدول المنهج في ملخص المراجعة: جدول حقيقي زي الكمبيوتر، بيتزحلق بالعرض لو الشاشة ضاقت */
-.rtbl{display:block;overflow-x:visible;max-width:100%;
-  padding-bottom:2px;margin:10px 0}
-.rtbl .rtrow{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px 10px;
-  padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.045);border:1px solid rgba(32,56,100,.08);
-  margin-bottom:6px;width:100%;min-width:0}
-.rtbl .rtrow.head{background:rgba(32,56,100,.12);border-color:rgba(32,56,100,.16)}
-.rtbl .rtrow.head .tcell{font-weight:700;color:var(--navy)}
-.rtbl .tcell{font-size:clamp(13.5px,3.6vw,16px);line-height:1.9;color:var(--ink);overflow-wrap:anywhere;
-  min-width:0;max-width:none}
 
 /* أرقام بنود المراجعة: أرقام عربية واضحة — خطّ نسخ وأكبر شوية عشان ٢ و٧ يتفرّقوا */
 .rvq .rvn{font-family:'NabdNaskh',serif;unicode-bidi:isolate;display:inline-block;
@@ -931,17 +900,6 @@ body.search-open{overflow:hidden}
 .bfree-ans{margin-top:9px;padding:10px 12px;border-radius:10px;background:rgba(32,56,100,.06);border-inline-start:3px solid #203864;font-size:13.5px;line-height:1.9;color:#3a352b}
 .bfree-ans-t{display:block;font-weight:700;color:#203864;font-size:12.5px;margin-bottom:3px}
 
-/* جدول المفردات بثلاثة أعمدة لما يكون فيه «مثال» */
-.lvocab.lv3 .vhead,.lvocab.lv3 .vrow{grid-template-columns:max-content minmax(0,38%) minmax(0,1fr)}
-.lvocab.lv3 .vhead .vhx{grid-column:auto;margin-top:0;padding-top:0;border-top:0}
-
-/* الشاشات الضيقة: جدول المفردات بثلاثة أعمدة يرجع لعمودين والمثال تحتهم، نفس شكل باقي الدروس،
-   والعمود التالت كان فاضي وبياخد مساحة على الفاضي فيخلي الجدول أوسع من الشاشة */
-@media (max-width:767px){
-  .lvocab.lv3 .vhead,.lvocab.lv3 .vrow{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
-  .lvocab.lv3 .vhead .vhx{grid-column:1/-1;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(32,56,100,.16)}
-  .lvocab.lv3 .vrow .vw{white-space:normal;overflow-wrap:anywhere}
-}
 .vxh{display:inline-block;margin-inline-end:7px;padding:1px 7px;border-radius:7px;background:rgba(201,162,39,.16);color:#8a6d12;font-size:12.5px;font-weight:700;vertical-align:middle}
 
 /* تقييم ذاتي — مكوّن واحد لكل «أقيّم ذاتي / أقيّم كتابتي / أطوّر أدائي» */
@@ -980,11 +938,9 @@ body.search-open{overflow:hidden}
   src:url('/assets/fonts/aref-ruqaa-arabic.woff2') format('woff2');
   unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
 }
-.khatt .vrow .vm,.khatt .tcell:nth-child(2){font-family:'Aref Ruqaa','Segoe UI',serif;font-size:1.45em;line-height:2.3}
-.khatt .vrow .vw{font-family:'Noto Naskh Arabic','Traditional Arabic','Amiri','Times New Roman',serif;font-size:1.05em;line-height:2.1}
+.khatt>.trow>.vm,.khatt>.trow>.tcell:nth-child(2){font-family:'Aref Ruqaa','Segoe UI',serif;font-size:1.45em;line-height:2.3}
+.khatt>.trow>.vw{font-family:'Noto Naskh Arabic','Traditional Arabic','Amiri','Times New Roman',serif;font-size:1.05em;line-height:2.1}
 /* «أحسّن خطّي»: زي الكتاب — صندوقين بدون عناوين */
-.khatt .vhead{display:none}
-.khatt .vrow{grid-template-columns:1fr 1fr}
 
 /* utility: نصّ لقارئ الشاشة بس */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -1099,31 +1055,6 @@ body.search-open{overflow:hidden}
 /* نخفي عنصر الصوت الأصلي بتاع المتصفح — التحكم كله من مشغّلنا */
 .laudio [data-la-audio]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;clip-path:inset(50%);border:0;margin:-1px;padding:0}
 
-/* ---------- الموبايل: جداول ٣ أعمدة أو أكتر تتحوّل كروت متراكبة ---------- */
-@media (max-width:480px){
-  .ltbl[style*="--cols:3"] .trow, .ltbl[style*="--cols:4"] .trow, .ltbl[style*="--cols:5"] .trow, .ltbl[style*="--cols:6"] .trow,
-  .rtbl[style*="--cols:3"] .rtrow, .rtbl[style*="--cols:4"] .rtrow, .rtbl[style*="--cols:5"] .rtrow, .rtbl[style*="--cols:6"] .rtrow{
-    display:block;width:100%;min-width:0}
-  .ltbl[style*="--cols:3"] .trow > .tcell, .ltbl[style*="--cols:4"] .trow > .tcell, .ltbl[style*="--cols:5"] .trow > .tcell, .ltbl[style*="--cols:6"] .trow > .tcell,
-  .rtbl[style*="--cols:3"] .rtrow > .tcell, .rtbl[style*="--cols:4"] .rtrow > .tcell, .rtbl[style*="--cols:5"] .rtrow > .tcell, .rtbl[style*="--cols:6"] .rtrow > .tcell{
-    display:block;width:100%;min-width:0;max-width:none;padding:2px 0}
-  .ltbl[style*="--cols:3"] .trow > .tcell + .tcell, .ltbl[style*="--cols:4"] .trow > .tcell + .tcell, .ltbl[style*="--cols:5"] .trow > .tcell + .tcell, .ltbl[style*="--cols:6"] .trow > .tcell + .tcell,
-  .rtbl[style*="--cols:3"] .rtrow > .tcell + .tcell, .rtbl[style*="--cols:4"] .rtrow > .tcell + .tcell, .rtbl[style*="--cols:5"] .rtrow > .tcell + .tcell, .rtbl[style*="--cols:6"] .rtrow > .tcell + .tcell{
-    margin-top:6px;padding-top:6px;border-top:1px dashed rgba(32,56,100,.13)}
-  .ltbl[style*="--cols:3"] .trow > .tcell[data-l]:not([data-l=""]), .rtbl[style*="--cols:3"] .rtrow > .tcell[data-l]:not([data-l=""]){display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 8px;align-items:baseline}
-  .ltbl[style*="--cols:3"] .tcell[data-l]:not([data-l=""])::before, .rtbl[style*="--cols:3"] .tcell[data-l]:not([data-l=""])::before{
-    content:attr(data-l);font-weight:700;color:var(--navy);font-size:12.5px;white-space:nowrap}
-}
-/* ---------- الموبايل: الجداول العريضة تتفتح بعرض الشاشة بدل ما تتقصّ ---------- */
-@media (max-width:480px){
-  .ltbl.hashead{overflow-x:visible}
-  .ltbl.hashead .trow{min-width:0}
-  .ltbl.hashead .trow:not(.head){display:block}
-  .ltbl.hashead .trow:not(.head) .tcell{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 8px;align-items:baseline}
-  .ltbl.hashead .trow:not(.head) .tcell + .tcell{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(32,56,100,.13)}
-  .ltbl.hashead .trow:not(.head) .tcell[data-l]:not([data-l=""])::before{content:attr(data-l);font-weight:700;color:var(--navy);font-size:12.5px;white-space:nowrap}
-  .ltbl.hashead .trow.head{display:grid}
-}
 
 /* كارت مذكرة المراجعة: قائمة نقاط مضغوطة عشان الكارت ميبقاش أطول من كروت المذكرات */
 .memo-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}
@@ -1297,15 +1228,6 @@ a.icon-btn:hover{text-decoration:none}
 .vx{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .ltoc-list{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .toc-chip{max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:start}
-@media (max-width:420px){
-  .vrow,.vhead{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
-}
-/* الأعمدة الثلاثة (lv3): من غير max-content على الموبايل — الكلمة الطويلة كانت بتوسّع الصف */
-@media (max-width:420px){
-  .lvocab.lv3 .vhead,.lvocab.lv3 .vrow{grid-template-columns:minmax(0,30%) minmax(0,32%) minmax(0,1fr)}
-  .lvocab.lv3 .vw,.lvocab.lv3 .vm,.lvocab.lv3 .vx{white-space:normal;overflow-wrap:anywhere;min-width:0}
-  .lvocab{width:100%}
-}
 
 /* كارت الحجز في صفحة تواصل */
 .bookcard{padding:18px 16px 16px;text-align:center}
@@ -1319,32 +1241,6 @@ a.icon-btn:hover{text-decoration:none}
 .booksum::-webkit-details-marker{display:none}
 .bookacc .binfo-list{margin:6px 0 10px}
 
-/* ---- جداول المفردات على الموبايل: كل صف كارت (كلمة + معنى جنب بعض، والمثال تحت) ---- */
-@media (max-width:600px){
-  .lvocab.lv3 .vhead{display:none}
-  .lvocab.lv3 .vrow{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:2px 10px;align-items:baseline;
-    border:1px solid rgba(32,56,100,.14);border-radius:12px;padding:10px 12px;background:#fff;margin:0 0 8px}
-  .lvocab.lv3 .vrow .vw{font-weight:700;color:var(--navy);white-space:normal;overflow-wrap:break-word;min-width:0;word-break:normal}
-  .lvocab.lv3 .vrow .vm{color:var(--ink);min-width:0;overflow-wrap:anywhere}
-  .lvocab.lv3 .vrow .vx{grid-column:1/-1;margin-top:5px;padding-top:6px;border-top:1px solid rgba(32,56,100,.10);
-    font-size:13px;line-height:1.85;color:var(--muted)}
-  .lvocab.lv3 .vrow .vx::before{content:'مثال: ';font-weight:700;color:#8a6d14}
-  .lvocab.lv3 .vrow .vx .vxh{display:inline-block;font-weight:700;color:#8a6d14;margin-left:4px}
-  /* جداول المحتوى: كارت لكل صف، ومن غير خطوط متقطعة */
-  .ltbl .trow:not(.head){display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:4px 10px;
-    border:1px solid rgba(32,56,100,.14);border-radius:12px;padding:10px 12px;background:#fff;margin:0 0 8px}
-  .ltbl .trow:not(.head) .tcell{display:block;border:0!important;margin:0!important;padding:0!important;min-width:0}
-  .ltbl .trow:not(.head) .tcell + .tcell{border-top:0}
-  .ltbl .trow.head{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:4px 10px;
-    background:transparent;border:0;padding:0 4px 4px;margin:0}
-  .ltbl .trow.head .tcell{font-size:12.5px;color:var(--muted);font-weight:700}
-}
-
-@media (max-width:767px){
-  .lvocab .vrow > *, .ltbl .trow > .tcell{border-top:0!important;border-bottom:0!important}
-  .lvocab .vrow > *:empty:not(input):not(textarea):not(select), .ltbl .trow > .tcell:empty{display:none!important}
-  .lvocab.lv3 .vrow > .vx{border-top:1px solid rgba(32,56,100,.10)!important}
-}
 
 /* «الخطوة اللي بعد كده» — ٦ كروت في عمودين */
 .nsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1361,28 +1257,56 @@ a.icon-btn:hover{text-decoration:none}
 .nscard .nst small{display:block;font-size:11.5px;line-height:1.35;color:#6b7280;margin-top:2px}
 .nsgrid .nscard:last-child:nth-child(odd){grid-column:1 / -1}
 
-/* الموبايل: صف العناوين يفضل أفقي في الجداول المتعددة الأعمدة، والقيم تاخد عنوانها */
-@media (max-width:480px){
-  .rtbl[style*="--cols:3"] .rtrow.head,.rtbl[style*="--cols:4"] .rtrow.head,.rtbl[style*="--cols:5"] .rtrow.head,.rtbl[style*="--cols:6"] .rtrow.head,
-  .ltbl[style*="--cols:3"] .trow.head,.ltbl[style*="--cols:4"] .trow.head,.ltbl[style*="--cols:5"] .trow.head,.ltbl[style*="--cols:6"] .trow.head{
-    display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:4px 8px}
-  .rtbl[style*="--cols:3"] .rtrow.head > .tcell,.rtbl[style*="--cols:4"] .rtrow.head > .tcell,.rtbl[style*="--cols:5"] .rtrow.head > .tcell,.rtbl[style*="--cols:6"] .rtrow.head > .tcell,
-  .ltbl[style*="--cols:3"] .trow.head > .tcell,.ltbl[style*="--cols:4"] .trow.head > .tcell,.ltbl[style*="--cols:5"] .trow.head > .tcell,.ltbl[style*="--cols:6"] .trow.head > .tcell{
-    display:block;width:auto;padding:0;margin-top:0;border-top:0;font-size:11.5px;line-height:1.4;text-align:center;color:var(--navy);font-weight:700}
-  .rtbl[style*="--cols:4"] .rtrow:not(.head) > .tcell[data-l]:not([data-l=""]),.rtbl[style*="--cols:5"] .rtrow:not(.head) > .tcell[data-l]:not([data-l=""]),.rtbl[style*="--cols:6"] .rtrow:not(.head) > .tcell[data-l]:not([data-l=""]),
-  .ltbl[style*="--cols:4"] .trow:not(.head) > .tcell[data-l]:not([data-l=""]),.ltbl[style*="--cols:5"] .trow:not(.head) > .tcell[data-l]:not([data-l=""]),.ltbl[style*="--cols:6"] .trow:not(.head) > .tcell[data-l]:not([data-l=""]){
-    display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 8px;align-items:baseline}
-  .rtbl[style*="--cols:4"] .tcell[data-l]:not([data-l=""])::before,.rtbl[style*="--cols:5"] .tcell[data-l]:not([data-l=""])::before,.rtbl[style*="--cols:6"] .tcell[data-l]:not([data-l=""])::before,
-  .ltbl[style*="--cols:4"] .tcell[data-l]:not([data-l=""])::before,.ltbl[style*="--cols:5"] .tcell[data-l]:not([data-l=""])::before,.ltbl[style*="--cols:6"] .tcell[data-l]:not([data-l=""])::before{
-    content:attr(data-l);font-weight:700;color:var(--navy);font-size:12px;white-space:nowrap}
-}
-/* جدول «العبارة / ........»: العبارة تاخد العرض والباقي ضيق */
-.lvocab.lvdots .vrow{grid-template-columns:minmax(0,1fr) 84px}
-.lvocab.lvdots .vhead{grid-template-columns:minmax(0,1fr) 84px}
-@media (max-width:480px){.lvocab.lvdots .vrow,.lvocab.lvdots .vhead{grid-template-columns:minmax(0,1fr) 84px}}
 
-/* الموبايل: في الجداول ٤+ أعمدة كل قيمة بقت معاها عنوانها، فصف العناوين المكرر يتخفي */
-@media (max-width:480px){
-  .ltbl[style*="--cols:4"] .trow.head,.ltbl[style*="--cols:5"] .trow.head,.ltbl[style*="--cols:6"] .trow.head,
-  .rtbl[style*="--cols:4"] .rtrow.head,.rtbl[style*="--cols:5"] .rtrow.head,.rtbl[style*="--cols:6"] .rtrow.head{display:none}
+/* ================= الجداول: نمط واحد لكل جداول الموقع ================= */
+/* صف عناوين حقيقي (.vhead) فوق صفوف (.trow)، وكل خلية معاها اسم عمودها في data-l:
+   الديسكتوب بيوري صف العناوين بخلفية ولون، والموبايل بيحوّل كل صف كارت والاسم جوّاه. */
+.ltbl{display:grid;gap:6px;max-width:100%;width:100%;box-sizing:border-box;overflow-x:visible}
+.ltbl>.vhead{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px 10px;align-items:center;
+  padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.12);border:1px solid rgba(32,56,100,.16);
+  font-weight:700;color:var(--navy);min-height:46px;box-sizing:border-box}
+.ltbl>.vhead>.tcell{font-size:clamp(13.5px,3.4vw,16px);line-height:1.9;font-weight:700;color:var(--navy);
+  min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.ltbl>.trow{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px 10px;align-items:start;
+  padding:10px 12px;border-radius:12px;background:rgba(32,56,100,.045);border:1px solid rgba(32,56,100,.08);
+  min-width:0;width:100%;box-sizing:border-box}
+.ltbl>.trow>.tcell{font-size:clamp(13.5px,3.6vw,16px);line-height:1.9;color:var(--ink);
+  min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.ltbl>.trow>.vw,.ltbl>.trow>.vm,.ltbl>.trow>.vx{min-width:0;overflow-wrap:anywhere}
+/* «أحسّن خطّي»: صندوقين كتابة من غير صف عناوين */
+.ltbl.khatt>.vhead{display:none}
+.ltbl.khatt>.trow{grid-template-columns:1fr 1fr}
+/* جدول «العبارة / ........»: العبارة تاخد العرض والباقي ضيق */
+.ltbl.lvdots>.vhead,.ltbl.lvdots>.trow{grid-template-columns:minmax(0,1fr) 84px}
+/* الموبايل: صف العناوين يختفي (الاسم بقى جوّه كل خلية)، وكل صف كارت */
+@media (max-width:600px){
+  .ltbl{gap:8px}
+  .ltbl>.vhead{display:none}
+  .ltbl>.trow{display:block;padding:10px 12px;background:#fff;border:1px solid rgba(32,56,100,.14);border-radius:12px}
+  .ltbl:not(.lvocab)>.trow>.tcell{display:block;padding:0;font-size:15px;line-height:1.9}
+  .ltbl:not(.lvocab)>.trow>.tcell+.tcell{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(32,56,100,.13)}
+  .ltbl>.trow>.tcell[data-l]:not([data-l=""]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
+  .ltbl>.trow>.tcell[data-l]:not([data-l=""])::before{content:attr(data-l);font-weight:700;color:var(--navy);font-size:12.5px;line-height:1.9}
+  /* المفردات: الكلمة والمعنى جنب بعض زي تصميم الأستاذ، والمثال تحتهم بعنوانه */
+  .ltbl.lvocab>.trow{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:2px 10px;align-items:baseline}
+  .ltbl.lvocab>.trow>.vw{display:block;font-weight:700;color:var(--navy);white-space:normal;word-break:normal}
+  .ltbl.lvocab>.trow>.vm{display:block;color:var(--ink)}
+  .ltbl.lvocab>.trow>.vx{display:block;grid-column:1/-1;margin-top:5px;padding-top:6px;
+    border-top:1px solid rgba(32,56,100,.10);font-size:13px;line-height:1.85;color:var(--muted)}
+  .ltbl.lvocab>.trow>.vx[data-l]:not([data-l=""]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
+  .ltbl.lvocab>.trow>.vx[data-l]:not([data-l=""])::before{content:attr(data-l) ":";font-weight:700;color:#8a6d14;font-size:12.5px;line-height:1.85}
+  .ltbl>.trow>.tcell:empty{display:none!important}
+  .ltbl.lvdots>.trow{display:grid;grid-template-columns:minmax(0,1fr) 84px}
+  .ltbl.khatt>.trow{display:grid;grid-template-columns:1fr 1fr}
+  /* «أصنع قاموسي»: صف العناوين يفضل فوق الخانات عشان الطالب يعرف يكتب إيه */
+  .ltbl.dict>.vhead{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:2px 10px;
+    padding:0 12px 2px;background:transparent;border:0;min-height:0}
+  .ltbl.dict>.vhead>.tcell{font-size:12.5px;color:var(--navy)}
+  .ltbl.dict>.trow{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:2px 10px}
 }
+
+/* كارت الحجز: شارة أوضح + فورم مخفي لحد الدوس */
+.bookcard .bookbadge{font-size:13px;font-weight:700;letter-spacing:.2px;background:var(--navy);color:var(--gold-2);border:1px solid var(--gold);padding:5px 12px;border-radius:999px;display:inline-block}
+.bookcard .bookcta{margin:10px 0 0}
+.bookcard .book-open{width:100%;justify-content:center}
+.bookform-wrap{margin-top:12px}
