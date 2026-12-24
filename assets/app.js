@@ -3548,9 +3548,17 @@
     /* خانة البحث في الرئيسية: بتفتح نفس اللوحة وبتستخدم نفس الفهرس (بيتحمّل أول لمسة) */
     /* خانة الرئيسية: نتايج inline تحت الخانة، من غير لوحة */
     var GRADES = { p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي' };
-    function gradeOf(u) {
+    function gradeOf(u, title) {
       var m = String(u || '').match(/^\/(p[1-6])\//);
-      return m ? (GRADES[m[1]] || '') : '';
+      if (m) return GRADES[m[1]] || '';
+      /* المذكرات وصفحات مش مربوطة بصف: الصف من العنوان بعد آخر شرطة */
+      var t = String(title || '');
+      var i = t.lastIndexOf('—');
+      if (i > -1) {
+        var tail = t.slice(i + 1).trim();
+        for (var k in GRADES) if (GRADES[k] && tail.indexOf(GRADES[k]) > -1) return GRADES[k];
+      }
+      return '';
     }
     function typeOf(u) {
       var t = String(u || '');
@@ -3576,7 +3584,7 @@
       if (!res.length) { box.hidden = false; box.innerHTML = '<p class="hres-empty">مفيش نتيجة. جرّب كلمة تانية.</p>'; return; }
       var h = '<div class="hres-count">' + ar(res.length) + ' نتيجة</div>';
       for (var i = 0; i < res.length; i++) {
-        var r = res[i], sub = [gradeOf(r.u), typeOf(r.u)].filter(Boolean).join(' · ');
+        var r = res[i], sub = [gradeOf(r.u, r.t), typeOf(r.u)].filter(Boolean).join(' · ');
         h += '<a class="hres-item" href="' + r.u + '">' +
           '<span class="hres-body"><span class="hres-t">' + esc(r.t) + '</span>' +
           (sub ? '<span class="hres-s">' + esc(sub) + '</span>' : '') +
