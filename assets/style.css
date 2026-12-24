@@ -1226,3 +1226,6 @@ a.icon-btn:hover{text-decoration:none}
 .twhead{margin:0 0 10px;font-weight:700;font-size:16.5px;color:var(--navy);text-align:center}
 .twbody{margin:0;font-size:15.5px;line-height:2;color:#3a3325;text-align:center}
 @media (max-width:400px){.twbody{font-size:15px;line-height:1.95}}
+
+/* حجز مساحة لصفحات بتركّب محتواها بعد الرسم (الألعاب/أذكار) عشان الفوتر ما ينطش */
+#gamesHost, [data-athkar-slot]{min-height:72vh}
