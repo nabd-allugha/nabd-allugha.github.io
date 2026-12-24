@@ -1344,3 +1344,17 @@ a.icon-btn:hover{text-decoration:none}
   .lvocab .vrow > *:empty, .ltbl .trow > .tcell:empty{display:none!important}
   .lvocab.lv3 .vrow > .vx{border-top:1px solid rgba(32,56,100,.10)!important}
 }
+
+/* «الخطوة اللي بعد كده» — ٦ كروت في عمودين */
+.nsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:400px){.nsgrid{grid-template-columns:1fr 1fr;gap:8px}}
+.nscard{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(32,56,100,.14);
+ border-radius:14px;padding:11px 12px;text-decoration:none;color:var(--navy);text-align:right;
+ font:inherit;cursor:pointer;width:100%;box-shadow:0 1px 2px rgba(32,56,100,.05)}
+.nscard:hover,.nscard:active{border-color:var(--gold)}
+.nscard .nsi{flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:var(--navy);color:var(--gold-2);
+ display:grid;place-items:center}
+.nscard .nsi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nscard .nst{min-width:0}
+.nscard .nst b{display:block;font-size:14px;line-height:1.35;font-weight:700}
+.nscard .nst small{display:block;font-size:11.5px;line-height:1.35;color:#6b7280;margin-top:2px}

@@ -20,6 +20,14 @@ const RV = ctx.window.NABD_REVIEWS || {};
 /* نصّ عنوان العمود — للموبايل: كل خانة بتعرض عنوانها */
 function lblOf(x) { return String(x == null ? '' : x).replace(/##/g, '').replace(/<[^>]*>/g, '').trim(); }
 
+const SEOI = {
+  game: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3M15.5 11h.01M17.5 13h.01"/></svg>',
+  rate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5V5.5"/></svg>',
+  share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg>',
+  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg>'
+};
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
@@ -1161,12 +1169,33 @@ for (const g of D.grades) {
         '<div class="card quiz" data-total="' + items.length + '"></div></section>';
     }
     const prev = i > 0 ? all[i - 1] : null, next = i < all.length - 1 ? all[i + 1] : null;
-    body += '<a class="certcard" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
+    body += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
       '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
       '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
     body += '<div class="lessonnav">' +
       (prev && prev.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i - 1) + '/">‹ ' + esc(prev.l.title) + '</a>' : '<span></span>') +
       (next && next.l.content ? '<a class="btn btn-line btn-sm" href="/' + g.id + '/lesson/' + (i + 1) + '/">' + esc(next.l.title) + ' ›</a>' : '<span></span>') + '</div>';
+
+    /* «الخطوة اللي بعد كده»: ٦ كروت في عمودين (نفس اللي في app.js) */
+    {
+      const ui = (g.units || []).indexOf(cur.unit);
+      const unitTitle = (cur.unit && cur.unit.title) ? cur.unit.title : '';
+      const exN = (function () { try { const E = (gctx.window.NABD_EX || {})[g.id + ':' + i]; return E ? E.length : 0; } catch (e) { return 0; } })();
+      const card = (icon, t, sub, attrs) => {
+        const tag = attrs.href ? 'a' : 'button type="button"';
+        return '<' + tag + ' class="nscard' + (attrs.sec ? ' nsbtn' : '') + '"' +
+          (attrs.href ? ' href="' + attrs.href + '"' : '') + (attrs.sec ? ' data-sec="' + attrs.sec + '"' : '') +
+          (attrs.share ? ' data-sharelesson="1"' : '') + '>' +
+          '<span class="nsi">' + icon + '</span><span class="nst"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></' + (attrs.href ? 'a' : 'button') + '>';
+      };
+      let cards = card(SEOI.game, 'الألعاب', '', { sec: 'game' });
+      if (items && items.length) cards += card(SEOI.rate, 'اختبار الدرس', items.length + ' أسئلة', { sec: 'quiz' });
+      if (exN) cards += card(SEOI.pen, 'أسئلة الدرس', exN + ' أسئلة على الدرس', { sec: 'exs' });
+      if (ui > -1) cards += card(SEOI.book, 'اختبارات الوحدة', unitTitle, { href: '/#/grade/' + g.id + '/tests/unit/' + ui });
+      cards += card(SEOI.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
+      cards += card(SEOI.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/' });
+      body += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div><div class="nsgrid">' + cards + '</div></section>';
+    }
 
     const dir = g.id + '/lesson/' + i;
     fs.mkdirSync(dir, { recursive: true });

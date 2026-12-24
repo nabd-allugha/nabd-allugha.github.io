@@ -123,6 +123,8 @@
   }
 
   var ICONS = {
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg>',
+    medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg>',
     wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 12 20a8 8 0 0 1-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>',
     tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.5 10.8l4.6 1.6L10 19l3-3.4 4.4 2z"/><path d="m8.1 12.4 8.2-5.6-6 7.4"/></svg>',
     yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><path d"m10.5 9.5 4 2.5-4 2.5z"/></svg>',
@@ -1641,7 +1643,7 @@
       out += gameSection(l);
     }
 
-    out += '<a class="certcard" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
+    out += '<a class="certcard" id="cert" href="/' + g.id + '/tests/' + i + '/" data-ccg="' + esc(g.id) + '" data-cci="' + i + '">' +
       '<span class="cc-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg></span>' +
       '<span class="cc-txt"><b data-cctitle>شهادة الدرس</b><small data-ccsub>بعد ما تخلص الدرس</small></span></a>';
     out += '<div class="lessonnav">' +
@@ -1656,6 +1658,31 @@
         '<a class="btn btn-sm" href="' + D.links.whatsapp.url + '" rel="noopener">' + ICONS.wa + ' واتساب</a>' +
         '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
       '</div></div></section>';
+
+    /* «الخطوة اللي بعد كده»: ٦ كروت في عمودين (أيقونة + عنوان + سطر صغير) */
+    var _nsGs = (typeof gamesFor === 'function') ? gamesFor(l) : [];
+    var _nsGN = _nsGs.length;
+    var _nsQ = quizItems(g.id, i);
+    var _nsEx = (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) || null;
+    var _nsExN = _nsEx ? (_nsEx.length || 0) : 0;
+    var _nsUi = (g.units || []).indexOf(cur.unit);
+    var _nsUnit = (cur.unit && cur.unit.title) ? cur.unit.title : '';
+    var _nsc = function (icon, t, sub, attrs) {
+      return '<' + (attrs.href ? 'a' : 'button type="button"') + ' class="nscard' + (attrs.sec ? ' nsbtn' : '') + '"' +
+        (attrs.href ? ' href="' + attrs.href + '"' : '') + (attrs.sec ? ' data-sec="' + attrs.sec + '"' : '') +
+        (attrs.share ? ' data-sharelesson="1"' : '') + '>' +
+        '<span class="nsi">' + icon + '</span>' +
+        '<span class="nst"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></' + (attrs.href ? 'a' : 'button') + '>';
+    };
+    var _nsCards = '';
+    if (_nsGN) _nsCards += _nsc(ICONS.game, 'الألعاب', _nsGN + ' ألعاب على الدرس', { sec: 'game' });
+    if (_nsQ) _nsCards += _nsc(ICONS.rate, 'اختبار الدرس', _nsQ.length + ' أسئلة', { sec: 'quiz' });
+    if (_nsExN) _nsCards += _nsc(ICONS.pen, 'أسئلة الدرس', _nsExN + ' أسئلة على الدرس', { sec: 'exs' });
+    if (_nsUi > -1) _nsCards += _nsc(ICONS.book, 'اختبارات الوحدة', _nsUnit, { href: '#/grade/' + g.id + '/tests/unit/' + _nsUi });
+    _nsCards += _nsc(ICONS.share, 'شارك الدرس', 'ابعت لينك الدرس لحد', { share: 1 });
+    _nsCards += _nsc(ICONS.medal, 'شهادة الدرس', 'بعد ما تخلص الدرس', { href: '/' + g.id + '/tests/' + i + '/' });
+    out += '<section class="section nextstep"><div class="section-head"><h2>الخطوة اللي بعد كده</h2></div>' +
+      '<div class="nsgrid">' + _nsCards + '</div></section>';
 
     out += '</div>';
     return out;
@@ -3490,7 +3517,7 @@
   }
 
   function wireToc() {
-    var chips = document.querySelectorAll('.toc-chip');
+    var chips = document.querySelectorAll('.toc-chip,.nsbtn[data-sec]');
     for (var i = 0; i < chips.length; i++) {
       chips[i].addEventListener('click', function () {
         var id = this.getAttribute('data-sec');
@@ -4303,3 +4330,17 @@ window.__nabdOpenEx = (function () {
   window.addEventListener('popstate', function () { setTimeout(run, 120); });
   return run;
 })();
+
+/* مشاركة الدرس */
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-sharelesson]') : null;
+  if (!b) return;
+  var url = location.origin + location.pathname;
+  var m = (location.hash || '').match(/^#\/lesson\/(p\d)\/(\d+)/);
+  if (m) url = location.origin + '/' + m[1] + '/lesson/' + m[2] + '/';
+  var title = document.title || 'نبض اللغة العربية';
+  if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+  var done = function () { var t = b.textContent; b.textContent = 'اتنسخ اللينك ✅'; setTimeout(function () { b.textContent = t; }, 2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('انسخ اللينك:', url); }); }
+  else { window.prompt('انسخ اللينك:', url); }
+});
