@@ -137,6 +137,15 @@
     return { bare: out, map: map };
   }
   /* نص السؤال للعرض: من غير علامات التنسيق (** و~~) اللي بتتفسّر في الصفحات */
+  /* نصّ بيتعرض مع التلوين: نفس علامات الصفحات (** __ ## @@ ~~) بدل ما تطلع خام */
+  function gmd(s) {
+    return esc(String(s == null ? '' : s))
+      .replace(/\*\*([^*]+)\*\*/g, '<span class="hl-k">$1</span>')
+      .replace(/__([^_]+)__/g, '<span class="hl-e">$1</span>')
+      .replace(/##([^#]+)##/g, '<span class="hl-m">$1</span>')
+      .replace(/@@([^@]+)@@/g, '<span class="plbl">$1</span>')
+      .replace(/~~([^~]+)~~/g, '<span class="jm-tag">$1</span>');
+  }
   function plainQ(s) { return String(s).replace(/\*\*/g, '').replace(/~~/g, '').replace(/\s+/g, ' ').trim(); }
   function blankItems(l, n) {
     var v = vocab(l), ps = parasOf(l), out = [];
@@ -678,9 +687,9 @@
       var pool = shuffle(order), picked = [];
       function paint() {
         stage.innerHTML = '<p class="gq2">رتّب الأبيات/الجُمل بالترتيب الصح:</p>' +
-          '<div class="gord-picked">' + (picked.length ? picked.map(function (k) { return '<p class="gord-l">' + esc(lines[k]) + '</p>'; }).join('') : '<span class="gsp-hint">دوس على الأول فالأول</span>') + '</div>' +
+          '<div class="gord-picked">' + (picked.length ? picked.map(function (k) { return '<p class="gord-l">' + gmd(lines[k]) + '</p>'; }).join('') : '<span class="gsp-hint">دوس على الأول فالأول</span>') + '</div>' +
           '<div class="gord-pool">' + pool.map(function (k) {
-            return picked.indexOf(k) >= 0 ? '' : '<button type="button" class="gord-b" data-k="' + k + '">' + esc(lines[k]) + '</button>';
+            return picked.indexOf(k) >= 0 ? '' : '<button type="button" class="gord-b" data-k="' + k + '">' + gmd(lines[k]) + '</button>';
           }).join('') + '</div>';
         stage.querySelectorAll('.gord-b').forEach(function (b) {
           b.onclick = function () {
