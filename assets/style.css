@@ -1379,3 +1379,9 @@ a.icon-btn:hover{text-decoration:none}
 .lvocab.lvdots .vrow{grid-template-columns:minmax(0,1fr) 84px}
 .lvocab.lvdots .vhead{grid-template-columns:minmax(0,1fr) 84px}
 @media (max-width:480px){.lvocab.lvdots .vrow,.lvocab.lvdots .vhead{grid-template-columns:minmax(0,1fr) 84px}}
+
+/* الموبايل: في الجداول ٤+ أعمدة كل قيمة بقت معاها عنوانها، فصف العناوين المكرر يتخفي */
+@media (max-width:480px){
+  .ltbl[style*="--cols:4"] .trow.head,.ltbl[style*="--cols:5"] .trow.head,.ltbl[style*="--cols:6"] .trow.head,
+  .rtbl[style*="--cols:4"] .rtrow.head,.rtbl[style*="--cols:5"] .rtrow.head,.rtbl[style*="--cols:6"] .rtrow.head{display:none}
+}
