@@ -125,8 +125,8 @@
   var ICONS = {
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg>',
     medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg>',
-    wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 12 20a8 8 0 0 1-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>',
-    tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.5 10.8l4.6 1.6L10 19l3-3.4 4.4 2z"/><path d="m8.1 12.4 8.2-5.6-6 7.4"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C7 3.5 3.5 7 3.5 11.6c0 2.3 1.2 4.4 3.1 5.7L6 21l3.3-1.5c.85.2 1.75.3 2.7.3 5 0 8.5-3.5 8.5-8.1S17 3.5 12 3.5Z"/><path transform="translate(6.25,5.5) scale(0.5)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.5 10.8l4.6 1.6L10 19l3-3.4 4.4 2z"/><path d="m8.1 12.4 8.2-5.6-6 7.4"/></svg>',
     yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><path d"m10.5 9.5 4 2.5-4 2.5z"/></svg>',
     fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 8.5H17V5h-2.5A3.5 3.5 0 0 0 11 8.5V11H8.5v3.5H11V21h3.5v-6.5H17L17.5 11h-3V9a.5.5 0 0 1 .5-.5z"/></svg>',
     waCh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a2 2 0 0 1 2-2h1l1-2h8l1 2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/></svg>',
@@ -4566,12 +4566,12 @@ function openShareSheet(url, title) {
   var ov = document.createElement('div');
   ov.className = 'shsh-ov';
   ov.innerHTML = '<div class="shsh" role="dialog" aria-modal="true" aria-label="مشاركة الدرس">' +
-    '<div class="shsh-h"><b>شارك الدرس</b><button type="button" class="shsh-x" aria-label="إغلاق">×</button></div>' +
+    '<div class="shsh-h"><b class="shsh-title">شارك الدرس</b><button type="button" class="shsh-x" aria-label="إغلاق">×</button></div>' +
     '<div class="shsh-g">' +
     '<button type="button" class="shsh-b" data-sh-copy="1"><span class="shsh-i">' + SH_ICON.link + '</span><span class="shsh-t">نسخ اللينك</span></button>' +
     '<a class="shsh-b" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.wa + '</span><span class="shsh-t">واتساب</span></a>' +
     '<a class="shsh-b" href="https://t.me/share/url?url=' + enc + '&text=' + encT + '" target="_blank" rel="noopener"><span class="shsh-i">' + SH_ICON.tg + '</span><span class="shsh-t">تليجرام</span></a>' +
-    (canShare ? '<button type="button" class="shsh-b" data-sh-more="1"><span class="shsh-i">' + SH_ICON.more + '</span><span class="shsh-t">المزيد</span></button>' : '') +
+    (canShare ? '<button type="button" class="shsh-b shsh-bm" data-sh-more="1"><span class="shsh-i">' + SH_ICON.more + '</span><span class="shsh-t">المزيد</span></button>' : '') +
     '</div></div>';
   document.body.appendChild(ov);
   requestAnimationFrame(function () { ov.classList.add('on'); });
