@@ -3320,19 +3320,10 @@
   }
 
 
-  /* ---------------- إحصاءات (بدون حساب) ---------------- */
-  var STATS_NS = 'nabd-allugha-v1';
-  var STATS_ON = !(window.NABD_STATS === false);
-
-  function statHit(key) {
-    if (!STATS_ON || !key) return;
-    try {
-      if (location.search.indexOf('nostats') >= 0) return;
-      var url = 'https://abacus.jasoncameron.dev/hit/' + STATS_NS + '/' + encodeURIComponent(key);
-      if (window.fetch) { fetch(url, { mode: 'cors', keepalive: true, cache: 'no-store' }).catch(function () {}); }
-      else { var im = new Image(); im.src = url; }
-    } catch (e) {}
-  }
+  /* ---------------- إحصاءات: متوقفة بقرار الأستاذ ----------------
+     العدّاد الخارجي اتشال بالكامل (مفيش أي طلب لموقع تالت).
+     statHit فاضية عن قصد عشان نداءاتها القديمة مكسرش حاجة. */
+  function statHit() {}
 
   function deviceId() {
     try {
