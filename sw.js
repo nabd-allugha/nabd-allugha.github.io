@@ -10,8 +10,8 @@ const AUDIO_RE = /\.(mp3|m4a|ogg|wav|aac|apk)$/i;
 const CONC = 7;
 const state = { done: 0, total: 0, ready: false, started: false };
 const CORE_PAGES = ['/', '/araa/', '/notes/', '/games/', '/athkar/', '/me/', '/about/', '/contact/'];
-const HEAVY = /^/assets/d//;
-const CORE_ASSETS = A.filter(function (u) { return !HEAVY.test(u) && !/quiz.min.js/.test(u); });
+const HEAVY = function (u) { return u.indexOf('/assets/d/') === 0; };
+const CORE_ASSETS = A.filter(function (u) { return !HEAVY(u) && !/quiz.min.js/.test(u); });
 
 function report() {
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
