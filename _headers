@@ -14,6 +14,16 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json
 
+# صفحات HTML: تتقرأ من الشبكة كل مرة (الـSW بيعمل fallback للكاش لما النت يقطع)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/me/
+  Cache-Control: no-cache
+/me/index.html
+  Cache-Control: no-cache
+
 # ملف النسخة: يتقرأ من الشبكة كل مرة
 /version.json
   Cache-Control: no-store, no-cache, must-revalidate

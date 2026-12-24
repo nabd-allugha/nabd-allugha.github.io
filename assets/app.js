@@ -3088,6 +3088,7 @@
       '<span>التقدم بيتحفظ على الجهاز ده بس. لو مسحت بيانات المتصفح أو غيّرت الموبايل، التقدم بيبدأ من الأول.</span></div>' +
       '<div class="btnrow"><button type="button" class="btn btn-line btn-sm" data-mereset>مسح التقدم من الجهاز</button></div>' +
       '</div>';
+    out += '<p class="admin-link"><a href="/admin/">إدارة الآراء</a></p>';
     return out;
   }
 
@@ -3429,40 +3430,90 @@
     el.onerror = fallback;
     document.head.appendChild(el);
   }
+  /* مطابقة كلمة كاملة (أو بادئة ٤ حروف للصرف: مفعول/المفعول) — مش indexOf جوه الكلمة */
+  function wHit(token, w) {
+    if (token === w) return true;
+    if (w.length < 4) return false;
+    return token.length >= 4 && token.slice(0, 4) === w.slice(0, 4);
+  }
+  function tokensOf(it) {
+    if (!it.tk) {
+      var seen = {}, out = [];
+      var ws = String(it.x || '').split(' ');
+      for (var i = 0; i < ws.length; i++) if (ws[i] && !seen[ws[i]]) { seen[ws[i]] = 1; out.push(ws[i]); }
+      it.tk = out;
+    }
+    return it.tk;
+  }
   function runSearch(q) {
     if (!SEARCH_INDEX || !SEARCH_INDEX.length) return [];
     var n = normAr(q);
     if (!n) return [];
-    var words = n.split(' ').filter(Boolean);
-    var N = SEARCH_INDEX.length, df = {}, i, w;
-    /* الكلمات اللي في صفحات قليلة بترجّح نتيجتها — «المفعول» أهم من «فيه» */
-    for (i = 0; i < words.length; i++) {
-      df[words[i]] = 0;
-      for (var k = 0; k < N; k++) if (SEARCH_INDEX[k].x.indexOf(words[i]) > -1) df[words[i]]++;
-    }
-    var rarity = 0, known = 0;
-    for (i = 0; i < words.length; i++) if (df[words[i]]) { known++; rarity += 1 - df[words[i]] / N; }
-    rarity = known ? rarity / known : 0;
-    var hits = [];
-    SEARCH_INDEX.forEach(function (it) {
-      var title = normAr(it.t), score = 0;
-      if (title.indexOf(n) === 0) score = 100;
-      else if (title.indexOf(n) > -1) score = 80;
-      else if (it.x.indexOf(n) > -1) score = 60;
-      else {
-        var all = true, any = false;
-        for (var j = 0; j < words.length; j++) {
-          if (!df[words[j]]) continue;          /* كلمة مش في الفهرس أصلاً: متتحسبش */
-          any = true;
-          if (it.x.indexOf(words[j]) === -1) { all = false; break; }
-        }
-        if (any && all) score = 40 + Math.round(20 * rarity);
+    var qw = n.split(' ').filter(Boolean);
+    if (!qw.length) return [];
+    var N = SEARCH_INDEX.length, i, j, k;
+    /* df: في كام صفحة الكلمة دي موجودة (كلمة كاملة أو بادئة) */
+    var df = {};
+    for (i = 0; i < qw.length; i++) {
+      if (df[qw[i]] !== undefined) continue;
+      var c = 0;
+      for (k = 0; k < N; k++) {
+        var tk = tokensOf(SEARCH_INDEX[k]);
+        for (j = 0; j < tk.length; j++) if (wHit(tk[j], qw[i])) { c++; break; }
       }
-      if (score) hits.push({ it: it, score: score });
+      df[qw[i]] = c;
+    }
+    /* الكلمات الشائعة (أكتر من ٤٠٪ من الصفحات) مش شرط إلزامي — بتزود الدرجة بس */
+    var need = qw.filter(function (w) { return df[w] > 0 && df[w] / N <= 0.4; });
+    var hits = [];
+    for (k = 0; k < N; k++) {
+      var it = SEARCH_INDEX[k], tk = tokensOf(it), okAll = true, matched = 0, idf = 0;
+      for (i = 0; i < need.length; i++) {
+        var found = false;
+        for (j = 0; j < tk.length; j++) if (wHit(tk[j], need[i])) { found = true; break; }
+        if (!found) { okAll = false; break; }
+      }
+      if (!okAll) continue;
+      for (i = 0; i < qw.length; i++) {
+        for (j = 0; j < tk.length; j++) if (wHit(tk[j], qw[i])) { matched++; idf += (1 - df[qw[i]] / N); break; }
+      }
+      if (!matched) continue;
+      /* عدد مرات ظهور الجملة كاملة (وزن عالي) */
+      var phrase = 0, from = 0, pos;
+      while (phrase < 3 && (pos = String(it.x).indexOf(n, from)) > -1) { phrase++; from = pos + n.length; }
+      /* مطابقة العنوان (أعلى وزن) */
+      var nt = normAr(it.t), titleScore = 0;
+      if (nt.indexOf(n) === 0) titleScore = 120;
+      else if (nt.indexOf(n) > -1) titleScore = 90;
+      else {
+        var allT = true;
+        for (i = 0; i < need.length; i++) if (nt.indexOf(need[i]) === -1) { allT = false; break; }
+        if (allT && need.length) titleScore = 60;
+      }
+      var score = phrase * 100 + titleScore + Math.round(idf * 25) + matched;
+      hits.push({ it: it, score: score, len: String(it.x).length });
+    }
+    /* ترتيب: الدرجة، وعند التعادل الصفحة الأقصر الأول */
+    hits.sort(function (a, b) { return (b.score - a.score) || (a.len - b.len); });
+    return hits.slice(0, 12).map(function (h) {
+      var it = h.it;
+      it.why = snippet(it.x, n);
+      return it;
     });
-    hits.sort(function (a, b) { return b.score - a.score; });
-    return hits.slice(0, 12).map(function (h) { return h.it; });
   }
+  /* مقتطف: ٢٠ حرف قبل الكلمة و٢٠ بعدها عشان تعرف النتيجة طلعت ليه */
+  function snippet(x, n) {
+    var t = String(x || '');
+    var i = t.indexOf(n);
+    if (i < 0) {
+      var w = n.split(' ')[0];
+      i = t.indexOf(w);
+      if (i < 0) return '';
+    }
+    var a = Math.max(0, i - 20), b = Math.min(t.length, i + n.length + 20);
+    return (a > 0 ? '…' : '') + t.slice(a, b).trim() + (b < t.length ? '…' : '');
+  }
+
   function wireSearch() {
     var btn = document.getElementById('searchBtn');
     var panel = document.getElementById('searchPanel');
@@ -3489,7 +3540,8 @@
         return;
       }
       list.innerHTML = res.map(function (r) {
-        return '<li><a class="sp-hit" href="' + r.u + '"><strong>' + esc(r.t) + '</strong><span>' + esc(r.k) + '</span></a></li>';
+        return '<li><a class="sp-hit" href="' + r.u + '"><strong>' + esc(r.t) + '</strong><span>' + esc(r.k) + '</span>' +
+          (r.why ? '<em class="sp-why">' + esc(r.why) + '</em>' : '') + '</a></li>';
       }).join('');
     }
     /* خانة البحث في الرئيسية: بتفتح نفس اللوحة وبتستخدم نفس الفهرس (بيتحمّل أول لمسة) */
@@ -3994,11 +4046,12 @@
   /* service worker حقيقي: التنقّل من الشبكة دايمًا، والأصول المتفيّمة من الكاش، والتحديث بيفتح لوحده. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      var hadController = !!navigator.serviceWorker.controller;
       var key = 'nabd:swreload:' + (window.__NABD_BUILD || '');
+      /* أول ما نسخة جديدة تمسك الكنترول: reload مرة واحدة عشان الصفحة تشوف الجديد */
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (!hadController) return;
+        if (window.__nabdReloaded) return;
         try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+        window.__nabdReloaded = 1;
         location.reload();
       });
       try {
