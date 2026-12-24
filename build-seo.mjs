@@ -474,6 +474,7 @@ urls.push(['/contact/', '0.5']);
 /* ---------- صفحة الآراء /reviews/ ---------- */
 fs.mkdirSync('reviews',{recursive:true});
 const reviewsBody = `
+<div data-reviews-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الآراء</p>
 <h1 class="page-title">اكتب رأيك</h1>
 <p class="page-sub">رأيك في التطبيق يوصل للأستاذ على طول، وبيظهر هنا بعد الإرسال.</p>
@@ -494,6 +495,7 @@ const reviewsBody = `
 </form>
 <h2 class="rhead">آراء الطلبة</h2>
 <div id="rlist" class="rlist"><p class="rempty">بنجيب الآراء…</p></div>
+</div>
 <script>
 (function(){
   var API='https://nabd-allugha.pages.dev/api/reviews';
@@ -556,6 +558,7 @@ urls.push(['/reviews/', '0.5']);
 /* ---------- لوحة الإدارة /admin/ (مش مربوطة في أي قايمة، ومش في sitemap) ---------- */
 fs.mkdirSync('admin',{recursive:true});
 const adminBody = `
+<div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
 <h1 class="page-title">إدارة الآراء</h1>
 <form id="lf" class="rcard alogin" novalidate>
@@ -569,6 +572,7 @@ const adminBody = `
     <button type="button" class="btn btn-line btn-sm" id="out">خروج</button>
   </div>
   <div id="alist" class="rlist"></div>
+</div>
 </div>
 <script>
 (function(){

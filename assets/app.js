@@ -3513,6 +3513,17 @@
       desc = 'ألعاب تعليمية على محتوى دروس اللغة العربية: توصيل، ذاكرة، تصنيف، اختار الصح، صح ولا غلط، عجلة الحظ، والسلم والثعبان — لكل لعبة هدف تعليمي مكتوب.';
     }
     else if ((location.pathname || '').indexOf('/games') === 0) { location.replace('#/games'); html = '<div id="gamesHost" class="view"></div>'; nav = 'games'; }
+    /* صفحات ثابتة بترسم نفسها بجافاسكريبت بتاعها — منمسحهاش */
+    else if (parts[0] === 'reviews' && document.querySelector('[data-reviews-static]')) {
+      html = null; nav = 'reviews';
+      title = 'اكتب رأيك | ' + BRAND;
+      desc = 'اكتب رأيك في تطبيق نبض اللغة العربية واقرأ آراء الطلبة وردود الأستاذ تميم عبدالتواب.';
+    }
+    else if (parts[0] === 'admin' && document.querySelector('[data-admin-static]')) {
+      html = null; nav = '';
+      title = 'إدارة الآراء | ' + BRAND;
+      desc = 'لوحة إدارة آراء الطلبة.';
+    }
     else { html = notFound(); }
 
     if (!keepStatic && html) app.innerHTML = html;

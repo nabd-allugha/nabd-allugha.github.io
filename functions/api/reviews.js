@@ -1,0 +1,41 @@
+import { json, preflight, clean, newId, readAll, mutate, MAX_ITEMS } from './_lib.js';
+
+export async function onRequestOptions({ request }) {
+  return preflight(request.headers.get('Origin'));
+}
+
+export async function onRequestGet({ request, env }) {
+  const origin = request.headers.get('Origin');
+  try {
+    const { items } = await readAll(env);
+    const pub = items
+      .filter((x) => x && x.approved !== false)
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+      .map((x) => ({ id: x.id, name: x.name || '', stars: x.stars | 0, text: x.text || '', ts: x.ts || 0, reply: x.reply || null }));
+    return json({ ok: true, count: pub.length, items: pub }, 200, origin);
+  } catch (e) {
+    return json({ ok: false, error: 'read_failed' }, 503, origin);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get('Origin');
+  let b;
+  try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400, origin); }
+  const name = clean(b.name, 40);
+  const text = clean(b.text, 600);
+  const stars = parseInt(b.stars, 10);
+  if (!text || text.length < 3) return json({ ok: false, error: 'text_short' }, 400, origin);
+  if (!(stars >= 1 && stars <= 5)) return json({ ok: false, error: 'stars_range' }, 400, origin);
+  if (b.hp) return json({ ok: false, error: 'rejected' }, 400, origin);
+  const item = { id: newId(), name: name || 'طالب', stars: stars, text: text, ts: Date.now(), approved: true, reply: null };
+  try {
+    await mutate(env, (items) => {
+      const next = [item].concat(items).slice(0, MAX_ITEMS);
+      return { items: next, item: item };
+    }, 'reviews: add');
+    return json({ ok: true, item: item }, 201, origin);
+  } catch (e) {
+    return json({ ok: false, error: 'write_failed' }, 503, origin);
+  }
+}

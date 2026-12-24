@@ -1139,3 +1139,6 @@ body.search-open{overflow:hidden}
 .aitem{border:1px solid rgba(32,56,100,.12);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
 .arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn-danger{background:#b3261e;color:#fff;border-color:#b3261e}
+
+a.icon-btn{text-decoration:none}
+a.icon-btn:hover{text-decoration:none}
