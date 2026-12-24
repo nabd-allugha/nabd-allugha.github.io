@@ -137,7 +137,8 @@
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
     game: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 12h4M9 10v4"/><circle cx="16" cy="11" r=".8"/><circle cx="18" cy="13.6" r=".8"/></svg>',
     pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h4M10 17h4"/></svg>',
-    rate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/></svg>'
+    rate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/></svg>',
+    cast: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 3.4a5.9 5.9 0 0 1 5 5.4"/><path d="M9.9 4.3a7.2 7.2 0 0 0-5.1 12.2L3.6 20.6l4.3-1.1a7.2 7.2 0 1 0 2-15.2z" style="fill:#203864"/><path d="M7.4 9.3c0 2.9 2.4 5.3 5.3 5.3"/></svg>'
   };
 
   function unitCount(u) { return u.lessons.length; }
@@ -1432,6 +1433,7 @@
       var bqStore = [];
       var droppedSec = {};   /* أقسام «تدريبات» بقت كارت فاضي: أسئلتها البنكية تروح للتدريب التفاعلي */
       var allQ = quizItems(g.id, i) || [];
+      var _exMounted = false;
       var inlineQ = allQ.filter(function (x) { return x.si !== undefined; });
       c.sections.forEach(function (sec, k) {
         if (introLines && sec === c.sections[0]) return;
@@ -1446,6 +1448,7 @@
         if ((sec.h || '').trim() === 'تدريبات') {
           if (window.NABD_EX && window.NABD_EX[g.id + ':' + i]) {
             /* الدرس ليه محرّك تمارين تفاعلية: بنسيب كارت فاضي والمحرّك بيركّب فيه، والقسم بيتفتح لوحده */
+            _exMounted = true;
             secs.push({ id: 's' + k, h: 'تدريبات', open: false, body: '<div class="card lsec"></div>' });
             return;
           }
@@ -1613,6 +1616,10 @@
       }
       secs.push({ id: 's' + k, h: secH, page: secPage, open: sec.open === false ? false : true, body: inner });
       });
+      /* درس ليه بيانات في محرّك التمارين ومفيهوش قسم «تدريبات»: نضيفه آخر الصفحة عشان المحرّك يركّب فيه */
+      if (!_exMounted && window.NABD_EX && window.NABD_EX[g.id + ':' + i]) {
+        secs.push({ id: 'exs', h: 'تدريبات', open: false, body: '<div class="card lsec"></div>' });
+      }
 
       var unassigned = allQ.filter(function (x) { return x.si === undefined || droppedSec[x.si]; });
       var qn = unassigned.length ? quizCount(g.id, i) : 0;
@@ -3001,7 +3008,25 @@
       '<p class="crumbs"><a href="#/">الرئيسية</a> / تواصل</p>' +
       '<h1 class="page-title">تواصل وحجز</h1>' +
       '<p class="page-sub">للحجز والاستفسار: واتساب مباشرة. وكل الجديد على القنوات.</p>' +
-      (BOOKING_OPEN ? '<p class="bookcta"><a class="btn" href="#/book">' + ICONS.wa + ' احجز حصتك على واتساب</a></p>' : '') +
+
+      '<section class="section booksec">' +
+        '<div class="card bookcard">' +
+          '<span class="bookbadge">حجز ومتابعة</span>' +
+          '<h2 class="booktitle">احجز درسك أونلاين</h2>' +
+          '<p class="booklead">تواصل مع أستاذ تميم عبدالتواب<br>للمرحلة الابتدائية والإعدادية</p>' +
+          '<p class="bookcta"><a class="btn" href="' + D.links.whatsapp.url + '" rel="noopener">' + ICONS.wa + ' احجز على واتساب</a></p>' +
+          '<details class="acc bookacc">' +
+            '<summary class="booksum"><span>تفاصيل الحصة</span><span class="acc-ic" aria-hidden="true"></span></summary>' +
+            '<ul class="binfo-list">' +
+              '<li><span class="bi">' + ICONS.pen + '</span><span>شرح الدرس وحل التدريبات والتطبيقات أثناء الحصة.</span></li>' +
+              '<li><span class="bi">' + ICONS.pen + '</span><span>حصص تفاعلية مع المدرس تضمن مشاركة الطلاب وتركيزهم.</span></li>' +
+              '<li><span class="bi">' + ICONS.pen + '</span><span>اختبارات وامتحانات دورية لقياس المستوى ومتابعة التحصيل.</span></li>' +
+              '<li><span class="bi">' + ICONS.pen + '</span><span>متابعة مستمرة لمستوى الطلاب بالتواصل مع أولياء الأمور.</span></li>' +
+            '</ul>' +
+            '<div class="note">' + ICONS.info + '<span>ملاحظة: الحصص تُعقد مباشرةً عبر تطبيق Zoom، وليست مسجلة أو على منصة تعليمية.</span></div>' +
+            '<p class="small paynote">للتواصل: <a href="' + D.links.whatsapp.url + '" rel="noopener" dir="ltr">' + esc(D.meta.phone) + '</a></p>' +
+          '</details>' +
+        '</div></section>' +
 
       '<section class="section"><div class="section-head"><h2>تابع أستاذ تميم عبدالتواب</h2></div>' +
       '<ul class="contact-list"><li><a class="tap" href="/araa/">' +
@@ -3009,21 +3034,21 @@
         '<span class="ctext"><strong>تقييمات الطلبة</strong><span>آراء اللي بيستخدموا التطبيق</span></span>' +
         '<span class="ext" aria-hidden="true">‹</span></a></li></ul></section>' +
 
-      '<section class="section"><div class="section-head"><h2>تواصل مباشر</h2></div>' +
-      '<ul class="contact-list">' +
-        row(ICONS.wa, 'واتساب — استفسار', D.meta.phone, D.links.whatsapp.url) +
-      '</ul></section>' +
-
       '<section class="section"><div class="section-head"><h2>القنوات</h2></div>' +
       '<ul class="contact-list">' +
-        row(ICONS.tg, D.links.telegram.label, D.links.telegram.handle, D.links.telegram.url) +
         row(ICONS.yt, D.links.youtube.label, D.links.youtube.handle, D.links.youtube.url) +
-        row(ICONS.waCh, D.links.whatsappChannel.label, D.links.whatsappChannel.handle, D.links.whatsappChannel.url) +
         row(ICONS.fb, D.links.facebook.label, D.links.facebook.handle, D.links.facebook.url) +
+        row(ICONS.tg, D.links.telegram.label, D.links.telegram.handle, D.links.telegram.url) +
+        row(ICONS.cast, D.links.whatsappChannel.label, D.links.whatsappChannel.handle, D.links.whatsappChannel.url) +
       '</ul></section>' +
 
       '<section class="section"><div class="section-head"><h2>جروبات الواتساب</h2><span class="hint">جروب لكل صف</span></div>' +
       '<ul class="contact-list">' + groups + '</ul></section>' +
+
+      '<section class="section"><div class="section-head"><h2>تواصل مباشر</h2></div>' +
+      '<ul class="contact-list">' +
+        row(ICONS.wa, 'واتساب — استفسار', D.meta.phone, D.links.whatsapp.url) +
+      '</ul></section>' +
 
       '<div class="note" style="margin-top:14px">' + ICONS.info +
         '<span>التواصل مباشر مع الأستاذ، ومفيش إعلانات ولا رسايل مزعجة على القنوات.</span></div>' +
