@@ -136,7 +136,8 @@
     install: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/></svg>',
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
     game: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 12h4M9 10v4"/><circle cx="16" cy="11" r=".8"/><circle cx="18" cy="13.6" r=".8"/></svg>',
-    pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h4M10 17h4"/></svg>'
+    pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h4M10 17h4"/></svg>',
+    rate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/></svg>'
   };
 
   function unitCount(u) { return u.lessons.length; }
@@ -3001,6 +3002,12 @@
       '<h1 class="page-title">تواصل وحجز</h1>' +
       '<p class="page-sub">للحجز والاستفسار: واتساب مباشرة. وكل الجديد على القنوات.</p>' +
       (BOOKING_OPEN ? '<p class="bookcta"><a class="btn" href="#/book">' + ICONS.wa + ' احجز حصتك على واتساب</a></p>' : '') +
+
+      '<section class="section"><div class="section-head"><h2>تابع أستاذ تميم عبدالتواب</h2></div>' +
+      '<ul class="contact-list"><li><a class="tap" href="/araa/">' +
+        '<span class="cicon">' + ICONS.rate + '</span>' +
+        '<span class="ctext"><strong>تقييمات الطلبة</strong><span>آراء اللي بيستخدموا التطبيق</span></span>' +
+        '<span class="ext" aria-hidden="true">‹</span></a></li></ul></section>' +
 
       '<section class="section"><div class="section-head"><h2>تواصل مباشر</h2></div>' +
       '<ul class="contact-list">' +

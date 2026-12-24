@@ -546,12 +546,12 @@
     var Q = buildQ(tid, gid, idx);
     if (!Q.length) { box.innerHTML = '<p class="page-sub">مفيش محتوى كفاية للعبة دي.</p>'; return; }
     var head = '<div class="ghead"><div><b>' + esc(t ? t.name : '') + '</b><span>' + esc(l.title) + '</span></div>' +
-      '<div class="gscorebox"><span>النقاط</span><b data-sc>٠</b><span data-idx>١/' + ar(Q.length) + '</span></div></div>' +
+      '<div class="gscorebox"><span>النقاط</span><b data-sc>0</b><span data-idx>1/' + Q.length + '</span></div></div>' +
       '<div class="gstage2" data-stage></div>';
     box.innerHTML = head;
     var stage = box.querySelector('[data-stage]'), scEl = box.querySelector('[data-sc]'), ixEl = box.querySelector('[data-idx]');
     var score = 0, i = 0;
-    function setScore(n) { score = n; scEl.textContent = ar(n); tQuiet = Date.now() + 900; }
+    function setScore(n) { score = n; scEl.textContent = String(n); tQuiet = Date.now() + 900; }
 
     /* عداد وقت — في «تحدي السرعة» بس */
     var tId = null, tLeft = 0, tQuiet = 0, tEl = null;
@@ -584,7 +584,7 @@
         }
       }, 1000);
     }
-    function next() { i++; if (i < Q.length) ixEl.textContent = ar(i + 1) + '/' + ar(Q.length); return i < Q.length; }
+    function next() { i++; if (i < Q.length) ixEl.textContent = (i + 1) + '/' + Q.length; return i < Q.length; }
 
     function finishLine() {
       stopTimer();

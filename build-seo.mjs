@@ -523,7 +523,12 @@ fs.mkdirSync('contact',{recursive:true});
 fs.writeFileSync('contact/index.html', page({
   title: 'تواصل وجروبات الصفوف | ' + BRAND,
   desc: 'تواصل مع الأستاذ تميم عبدالتواب على واتساب والتليجرام، وجروبات الواتساب لكل صف.',
-  urlPath: '/contact/', body: '<p class="crumbs"><a href="/">الرئيسية</a> / تواصل</p><h1 class="page-title">تواصل</h1><p class="page-sub">واتساب: <a href="https://wa.me/201121212035">01121212035</a> · التليجرام: <a href="' + D.links.telegram.url + '">قناة الأستاذ</a></p>'
+  urlPath: '/contact/', body: '<p class="crumbs"><a href="/">الرئيسية</a> / تواصل</p><h1 class="page-title">تواصل</h1><p class="page-sub">واتساب: <a href="https://wa.me/201121212035">01121212035</a> · التليجرام: <a href="' + D.links.telegram.url + '">قناة الأستاذ</a></p>' +
+    '<section class="section"><div class="section-head"><h2>تابع أستاذ تميم عبدالتواب</h2></div>' +
+    '<ul class="contact-list"><li><a class="tap" href="/araa/">' +
+    '<span class="cicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/></svg></span>' +
+    '<span class="ctext"><strong>تقييمات الطلبة</strong><span>آراء اللي بيستخدموا التطبيق</span></span>' +
+    '<span class="ext" aria-hidden="true">‹</span></a></li></ul></section>'
 }));
 urls.push(['/contact/', '0.5']);
 /* ---------- صفحة الآراء /reviews/ ---------- */
