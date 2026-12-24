@@ -2631,7 +2631,9 @@
     var cards = D.booklets.map(function (b) {
       var pts = (b.points && b.points.length)
         ? '<ul class="memo-list">' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
-      var price = (typeof b.price === 'number')
+      var price = b.priceText
+        ? '<p class="price"><strong>' + esc(b.priceText.main) + '</strong><span class="small">' + esc(b.priceText.rest) + '</span></p>'
+        : (typeof b.price === 'number')
         ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
           '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
       var desc = b.desc ? '<p>' + esc(b.desc) + '</p>' : '';

@@ -377,7 +377,9 @@ const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذ
   '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
   (D.booklets || []).map((b) => {
     const pts = (b.points && b.points.length) ? '<ul class="memo-list">' + b.points.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
-    const price = (typeof b.price === 'number')
+    const price = b.priceText
+      ? '<p class="price"><strong>' + esc(b.priceText.main) + '</strong><span class="small">' + esc(b.priceText.rest) + '</span></p>'
+      : (typeof b.price === 'number')
       ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
         '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
     const desc = b.desc ? '<p>' + esc(b.desc) + '</p>' : '';
