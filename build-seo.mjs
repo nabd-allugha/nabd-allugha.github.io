@@ -382,6 +382,10 @@ const homeBody =
   '<section class="hero"><span class="eyebrow">نبض اللغة العربية</span>' +
   '<h1>الأستاذ تميم عبدالتواب</h1>' +
   '<p class="lead">شرح النحو والصرف وقراءة النصوص، على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ — من رابعة ابتدائي لتالتة إعدادي.</p></section>' +
+  '<section class="section" id="homeSearchSec"><form class="card hsearch" id="homeSearch" role="search" onsubmit="return false">' +
+  '<label class="hsearch-l" for="homeSearchInput">ابحث عن درس أو كلمة</label>' +
+  '<div class="hsearch-row"><input id="homeSearchInput" class="hsearch-in" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="ابحث عن درس أو كلمة" aria-label="ابحث عن درس أو كلمة">' +
+  '<button type="button" class="hsearch-x" data-hclear aria-label="مسح البحث" hidden>&times;</button></div></form></section>' +
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
   '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
   '<section class="section" data-home-banner><div class="memo-banner">' +

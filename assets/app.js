@@ -135,7 +135,7 @@
 
       '<section class="section" id="installCard">' +
         '<div class="card install">' +
-          '<span class="iicon">' + ICONS.install + '</span>' +
+          '<span class="iicon iicon-brand"><img src="/icons/icon-192.png" alt="" width="40" height="40" decoding="async"></span>' +
           '<div class="itext"><h3>ثبّت التطبيق على موبايلك</h3><p>الموقع بيشتغل كتطبيق: أيقونة على الشاشة الرئيسية، ويفتح من غير إنترنت بعد أول مرة.</p></div>' +
           '<button class="btn btn-navy btn-sm" id="installBtn2" type="button">تثبيت</button>' +
         '</div>' +
@@ -158,6 +158,15 @@
         '</details>' +
       '</section>' +
 
+      '<section class="section" id="homeSearchSec">' +
+        '<form class="card hsearch" id="homeSearch" role="search" onsubmit="return false">' +
+          '<label class="hsearch-l" for="homeSearchInput">ابحث عن درس أو كلمة</label>' +
+          '<div class="hsearch-row">' +
+            '<input id="homeSearchInput" class="hsearch-in" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="ابحث عن درس أو كلمة" aria-label="ابحث عن درس أو كلمة">' +
+            '<button type="button" class="hsearch-x" data-hclear aria-label="مسح البحث" hidden>&times;</button>' +
+          '</div>' +
+        '</form>' +
+      '</section>' +
       '<section class="section">' +
         '<div class="section-head"><h2>اختار صفك</h2><span class="hint">٦ صفوف</span></div>' +
         '<div class="grid grid-2">' + gradeCards + '</div>' +
@@ -3483,6 +3492,36 @@
         return '<li><a class="sp-hit" href="' + r.u + '"><strong>' + esc(r.t) + '</strong><span>' + esc(r.k) + '</span></a></li>';
       }).join('');
     }
+    /* خانة البحث في الرئيسية: بتفتح نفس اللوحة وبتستخدم نفس الفهرس (بيتحمّل أول لمسة) */
+    /* خانة الرئيسية: تفويض على مستوى المستند عشان تفضل شغالة بعد أي إعادة رسم */
+    function hgo(el) {
+      var hin = document.getElementById('homeSearchInput');
+      if (!hin) return;
+      var hx = document.querySelector('[data-hclear]');
+      var v = hin.value;
+      if (panel.hidden) { panel.hidden = false; document.body.classList.add('search-open'); }
+      if (hx) hx.hidden = !v.length;
+      searchReady(function () {});
+      input.value = v;
+      if (v.trim().length >= 2) { try { input.dispatchEvent(new Event('input')); } catch (e) {} }
+    }
+    document.addEventListener('focusin', function (e) {
+      if (e.target && e.target.id === 'homeSearchInput') hgo();
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'homeSearchInput') hgo();
+    });
+    document.addEventListener('click', function (e) {
+      var tapIn = e.target && e.target.closest ? e.target.closest('#homeSearchInput') : null;
+      if (tapIn) { hgo(); return; }
+      var b = e.target && e.target.closest ? e.target.closest('[data-hclear]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var hin = document.getElementById('homeSearchInput');
+      if (hin) { hin.value = ''; hin.focus(); }
+      input.value = ''; list.innerHTML = '';
+      b.hidden = true;
+    });
     btn.addEventListener('click', function () { if (panel.hidden) open(); else shut(); });
     if (close) close.addEventListener('click', shut);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) shut(); });
