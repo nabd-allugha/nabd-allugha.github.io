@@ -3604,8 +3604,11 @@
       title = 'عن الأستاذ تميم عبدالتواب | ' + BRAND;
       desc = 'الأستاذ تميم عبدالتواب، معلم اللغة العربية: خبرة في تدريس اللغة العربية للطلاب المصريين وغير المصريين، ورسالته في بناء الإنسان قبل نقل المعرفة.';
     }
-    else if (parts[0] === 'athkar' && document.querySelector('[data-athkar-static]')) {
-      html = null; nav = 'athkar';
+    else if (parts[0] === 'athkar') {
+      /* تنقّل جوّه التطبيق: لو الصفحة الحالية مش صفحة الأذكار، بنجيب محتواها وبنركّبه
+         بدل إعادة تحميل المستند كله */
+      html = document.querySelector('[data-athkar-static]') ? null : '<div class="view" data-athkar-slot><p class="page-sub">بنجهّز الأذكار…</p></div>';
+      nav = 'athkar';
       title = 'أذكار الصباح والمساء | ' + BRAND;
       desc = 'أذكار الصباح والمساء الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.';
     }
@@ -3659,6 +3662,18 @@
     /* قسم فيه تمارين تفاعلية جديدة: يتفتح عشان الطالب يشوفها */
     try { if (window.__nabdOpenEx) window.__nabdOpenEx(); } catch (e) {}
 
+    if (parts[0] === 'athkar' && document.querySelector('[data-athkar-slot]')) {
+      var _aslot = document.querySelector('[data-athkar-slot]');
+      fetch('/athkar/', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+        var mm = h.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+        if (!mm) throw new Error('no main');
+        _aslot.outerHTML = mm[1];
+        ensureScript('NABD_athkarInit', '/assets/athkar.min.js', function () {
+          try { if (window.NABD_athkarInit) window.NABD_athkarInit(); } catch (eA) {}
+          fixHashLinks(app);
+        });
+      }).catch(function () { try { location.assign('/athkar/'); } catch (eB) {} });
+    }
     if (parts[0] === 'games') {
       var _gh = document.querySelector('[data-games-static]') || document.getElementById('gamesHost');
       /* أعداد الألعاب لازم تكون موجودة قبل الرسم — من غيرها كل كارت بيطلع «قريب» */
@@ -3791,6 +3806,7 @@
     var href = a.getAttribute('href') || '';
     /* أي مسار تحت /games/ صفحة ستاتيكية — تنقّل كامل، مش إعادة رسم بالجافاسكريبت */
     if (href.indexOf('/games/') === 0 && href !== '/games/') return;
+    if (href.indexOf('/athkar/') === 0 && href !== '/athkar/') return;
     if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;
     var url;
     try { url = new URL(a.href, location.origin); } catch (err) { return; }
