@@ -1,4 +1,4 @@
-import { json, preflight, clean, readAll, mutate, readJson, writeJson, MAX_ITEMS } from './_lib.js';
+import { json, preflight, clean, newId, readAll, mutate, readJson, writeJson, MAX_ITEMS } from './_lib.js';
 
 const TTL = 90 * 24 * 3600 * 1000;
 const HIST_MAX = 10;
@@ -162,6 +162,27 @@ async function handle({ request, env }) {
       }, 'reviews: purge');
       if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
       return json({ ok: true, purged: id }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
+  }
+
+  if (action === 'comment-save') {
+    /* تعليق مباشر من الأستاذ: بيتحفظ كعنصر في نفس reviews.json بعلامة teacher */
+    const text = clean(b.text, 600);
+    const id = clean(b.id, 40);
+    if (!text || text.length < 3) return json({ ok: false, error: 'text_short' }, 400, origin);
+    try {
+      const out = await mutate(env, (items, archive) => {
+        if (id) {
+          const it = items.find((x) => x.id === id && x.teacher === true);
+          if (!it) return { done: false };
+          it.text = text; it.ts = Date.now();
+          return { items: items, archive: archive, item: it };
+        }
+        const it = { id: newId(), teacher: true, name: 'الأستاذ تميم عبدالتواب', stars: 5, text: text, ts: Date.now(), approved: true, reply: null };
+        return { items: [it].concat(items), archive: archive, item: it };
+      }, 'reviews: comment');
+      if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
+      return json({ ok: true, item: out.item }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 
