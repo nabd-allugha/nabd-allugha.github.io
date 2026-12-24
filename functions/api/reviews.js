@@ -28,7 +28,16 @@ export async function onRequestPost({ request, env }) {
   if (!text || text.length < 3) return json({ ok: false, error: 'text_short' }, 400, origin);
   if (!(stars >= 1 && stars <= 5)) return json({ ok: false, error: 'stars_range' }, 400, origin);
   if (b.hp) return json({ ok: false, error: 'rejected' }, 400, origin);
+  /* حارس التكرار: نفس النص من نفس الجهاز خلال ١٠ دقايق ميتسجلش تاني */
+  const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+  const ip = request.headers.get('CF-Connecting-IP') || '';
   const item = { id: newId(), name: name || 'طالب', stars: stars, text: text, ts: Date.now(), approved: true, reply: null };
+  try {
+    const { items: cur } = await readAll(env);
+    const dup = (cur || []).some((x) => x && norm(x.text) === norm(text) && (Date.now() - (x.ts || 0)) < 10 * 60 * 1000);
+    if (dup) return json({ ok: false, error: 'duplicate' }, 409, origin);
+  } catch (e) { /* لو القراءة فشلت، نكمل عادي */ }
+  if (ip) item.ip = ip.slice(0, 8);
   try {
     await mutate(env, (items, archive) => {
       const next = [item].concat(items);
