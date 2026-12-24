@@ -1181,12 +1181,10 @@ a.icon-btn:hover{text-decoration:none}
   .memo-banner .mb-btn{width:100%;text-align:center}
 }
 
-/* شريط تقدّم التحميل للأوفلاين */
-.off-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;
-  background:rgba(32,56,100,.97);color:#fff;border:1px solid rgba(184,144,47,.5);border-radius:12px;
-  padding:9px 12px 11px;font-size:12.5px;text-align:center;overflow:hidden;
-  box-shadow:0 12px 26px -16px rgba(0,0,0,.6);opacity:0;transform:translateY(8px);
-  transition:opacity .3s,transform .3s;pointer-events:none}
-.off-bar.on{opacity:1;transform:none}
-.off-bar .off-txt{display:block;line-height:1.4}
+/* شريط تقدّم التحميل للأوفلاين — تحت الهيدر */
+.off-bar{position:relative;z-index:39;background:linear-gradient(180deg,#203864,#2b4a7d);color:#fff;
+  border-bottom:2px solid rgba(184,144,47,.55);padding:7px 12px 9px;font-size:12.5px;text-align:center;
+  overflow:hidden;line-height:1.4}
+.off-bar.ok{background:linear-gradient(180deg,#1b6b45,#217a4f);border-bottom-color:rgba(184,144,47,.35)}
+.off-bar .off-txt{display:block}
 .off-bar .off-fill{position:absolute;inset-inline-start:0;bottom:0;height:3px;width:0;background:var(--gold);transition:width .35s}
