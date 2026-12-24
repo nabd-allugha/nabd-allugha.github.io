@@ -1321,3 +1321,7 @@ a.icon-btn:hover{text-decoration:none}
 
 /* الكلمة المظلّلة جوه «كلماتي الجديدة» بنفس لون كلمة الصف — الذهبي باقي بره .lvocab */
 .lvocab .vx .hl-k,.lvocab .vx .hl-e,.lvocab .vx .hl-m{color:rgb(32,56,100)}
+
+/* خانة الإكمال في صفحات المراجعة: ارتفاع يكفي الكتابة والقراءة */
+.rvrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rvrow .rvin{flex:1 1 220px;min-width:0;height:42px;min-height:42px;padding:8px 10px;font:inherit;font-size:15px;line-height:1.6;border:1px solid rgba(32,56,100,.28);border-radius:10px;background:#fff;box-sizing:border-box;color:#1f2430}
