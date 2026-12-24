@@ -3572,6 +3572,11 @@
       title = 'إدارة الآراء | ' + BRAND;
       desc = 'لوحة إدارة آراء الطلبة.';
     }
+    /* صفحات ثابتة بترسم نفسها: لو اتفتحت من داخل التطبيق (SPA) نعمل تنقّل حقيقي بدل «مش موجودة» */
+    else if (parts[0] === 'reviews' || parts[0] === 'araa' || parts[0] === 'admin') {
+      try { location.assign(location.pathname + location.search); } catch (e) {}
+      html = '<div class="view"><p class="page-sub">جارٍ التحميل…</p></div>'; nav = '';
+    }
     else { html = notFound(); }
 
     if (!keepStatic && html) app.innerHTML = html;
