@@ -526,6 +526,7 @@ const reviewsBody = `
   <textarea id="rtext" class="rinput rta" maxlength="600" rows="4" placeholder="اكتب رأيك في التطبيق…"></textarea>
   <div class="rrow"><button type="submit" class="btn" id="rsub">إرسال الرأي</button><span class="rmsg" id="rmsg"></span></div>
 </form>
+<div id="rfeat" class="rfeatbox" hidden></div>
 <h2 class="rhead">آراء الطلبة</h2>
 <div id="rlist" class="rlist"><p class="rempty">بنجيب الآراء…</p></div>
 </div>
@@ -613,6 +614,9 @@ const adminBody = `
     h+=hid
       ? '<button type="button" class="btn btn-line btn-sm js-show">إظهار على الموقع</button>'
       : '<button type="button" class="btn btn-line btn-sm js-hide">إخفاء من الموقع</button>';
+    h+=it.featured
+      ? '<button type="button" class="btn btn-sm js-feat">★ مميز — الغِ التمييز</button>'
+      : '<button type="button" class="btn btn-line btn-sm js-feat">☆ خلّيه مميز</button>';
     h+='<button type="button" class="btn btn-danger btn-sm js-del">مسح الرأي</button><span class="rmsg js-m"></span></div>';
     h+='</div>';
     return h;
@@ -638,6 +642,7 @@ const adminBody = `
       var nodes=alist.getElementsByClassName('aitem');
       for(var k=0;k<nodes.length;k++){ (function(n){
         var id=n.getAttribute('data-id'), ta=n.querySelector('textarea'), m=n.querySelector('.js-m');
+        function items_cur_feat(x){ for(var q=0;q<items.length;q++) if(items[q].id===x) return !!items[q].featured; return false; }
         function say(t,err){ m.className='rmsg js-m'+(err?' err':' ok'); m.textContent=t; }
         n.querySelector('.js-save').addEventListener('click',function(){
           var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
@@ -649,6 +654,8 @@ const adminBody = `
         if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
         var hb=n.querySelector('.js-hide');
         if(hb) hb.addEventListener('click',function(){ call({action:'approve',id:id,approved:false}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+        var fb=n.querySelector('.js-feat');
+        if(fb) fb.addEventListener('click',function(){ call({action:'featured',id:id,featured:!items_cur_feat(id)}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
         var sb=n.querySelector('.js-show');
         if(sb) sb.addEventListener('click',function(){ call({action:'approve',id:id,approved:true}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
         n.querySelector('.js-del').addEventListener('click',function(){
