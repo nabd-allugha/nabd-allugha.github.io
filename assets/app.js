@@ -333,16 +333,11 @@
   }
 
   function nameBlock() {
+    /* مفيش خانة اسم جوه الدرس: الاسم بييجي من البروفايل (شاشة أول تشغيل / حسابي) */
     var n = studentName();
-    if (n) {
-      return '<div class="nbar"><span class="ntext">الطالب: <strong>' + esc(n) + '</strong></span>' +
-        '<button type="button" class="nchange" data-namechange>تغيير</button></div>';
-    }
-    return '<div class="nbar nbar-ask">' +
-      '<label class="nlabel" for="topName">اكتب اسم الطالب ثلاثي أو ثنائي</label>' +
-      '<div class="nrow"><input id="topName" class="ninput" type="text" maxlength="40" placeholder="الاسم الثلاثي أو الثنائي" autocomplete="name">' +
-      '<button type="button" class="btn btn-sm" data-namesave>حفظ</button></div>' +
-      '<p class="nerr" data-nameerr hidden>اكتب الاسم ثنائي على الأقل.</p></div>';
+    if (!n) return '';
+    return '<div class="nbar"><span class="ntext">الطالب: <strong>' + esc(n) + '</strong></span>' +
+      '<button type="button" class="nchange" data-namechange>تغيير</button></div>';
   }
 
   /* ---------- شاشة أول تشغيل (مرة واحدة) ---------- */

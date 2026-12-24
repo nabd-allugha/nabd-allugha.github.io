@@ -993,12 +993,7 @@ for (const g of D.grades) {
     let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
-    /* شريط الاسم ستاتيك من أول رسمة عشان ظهوره ميزقش زرار التشغيل */
-    body += '<div class="nbar nbar-ask" data-nbar-ask>' +
-      '<label class="nlabel" for="topName">اكتب اسمك الأول، عشان يتحفظ ويتكتب في الشهادة</label>' +
-      '<div class="nrow"><input id="topName" class="ninput" type="text" maxlength="40" placeholder="اسم الطالب" autocomplete="name">' +
-      '<button type="button" class="btn btn-sm" data-namesave>حفظ</button></div>' +
-      '<p class="nerr" data-nameerr hidden>اكتب اسمك الأول على الأقل.</p></div>';
+    /* مفيش خانة اسم جوه الدرس: الاسم بييجي من البروفايل */
     if (c.goals && c.goals.length) {
       body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +
         c.goals.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></div></section>';
