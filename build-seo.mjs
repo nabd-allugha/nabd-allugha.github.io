@@ -386,7 +386,8 @@ const homeBody =
   '<section class="section" id="homeSearchSec"><form class="card hsearch" id="homeSearch" role="search" onsubmit="return false">' +
   '<label class="hsearch-l" for="homeSearchInput">ابحث عن درس أو كلمة</label>' +
   '<div class="hsearch-row"><input id="homeSearchInput" class="hsearch-in" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="ابحث عن درس أو كلمة" aria-label="ابحث عن درس أو كلمة">' +
-  '<button type="button" class="hsearch-x" data-hclear aria-label="مسح البحث" hidden>&times;</button></div></form></section>' +
+  '<button type="button" class="hsearch-x" data-hclear aria-label="مسح البحث" hidden>&times;</button></div>' +
+  '<div id="homeSearchResults" class="hres" hidden></div></form></section>' +
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
   '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
   '<section class="section" data-home-banner><div class="memo-banner">' +
@@ -559,7 +560,7 @@ fs.mkdirSync('admin',{recursive:true});
 const adminBody = `
 <div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
-<h1 class="page-title">إدارة الآراء</h1>
+<h1 class="page-title">الإدارة</h1>
 <form id="lf" class="rcard alogin" novalidate>
   <label class="rlab" for="lpw">كلمة السر</label>
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
@@ -884,7 +885,7 @@ const adminBody = `
 </script>
 `;
 fs.writeFileSync('admin/index.html', page({
-  title: 'إدارة الآراء | ' + BRAND,
+  title: 'الإدارة | ' + BRAND,
   desc: 'لوحة إدارة آراء الطلبة.',
   urlPath: '/admin/', body: adminBody, noindex: true
 }));
@@ -1169,7 +1170,7 @@ for (const g of D.grades) {
   let htmlOut = page({
     title: label + ' | ' + BRAND, desc: sub, urlPath: '/' + slug + '/', noindex: true,
     body: '<p class="crumbs"><a href="/">الرئيسية</a> / ' + esc(label) + '</p><h1 class="page-title">' + esc(label) + '</h1><p class="page-sub">' + esc(sub) + '</p>' +
-      (slug === 'me' ? '<p class="admin-link"><a href="/admin/">إدارة الآراء</a></p>' : '')
+      (slug === 'me' ? '<p class="admin-link"><a href="/admin/">الإدارة</a></p>' : '')
   });
   if (slug === 'games') htmlOut = htmlOut.replace('</head>', '<script src="/assets/gcounts.js"></script>\n</head>');
   fs.writeFileSync(slug + '/index.html', htmlOut);

@@ -165,6 +165,7 @@
             '<input id="homeSearchInput" class="hsearch-in" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="ابحث عن درس أو كلمة" aria-label="ابحث عن درس أو كلمة">' +
             '<button type="button" class="hsearch-x" data-hclear aria-label="مسح البحث" hidden>&times;</button>' +
           '</div>' +
+          '<div id="homeSearchResults" class="hres" hidden></div>' +
         '</form>' +
       '</section>' +
       '<section class="section">' +
@@ -3088,7 +3089,7 @@
       '<span>التقدم بيتحفظ على الجهاز ده بس. لو مسحت بيانات المتصفح أو غيّرت الموبايل، التقدم بيبدأ من الأول.</span></div>' +
       '<div class="btnrow"><button type="button" class="btn btn-line btn-sm" data-mereset>مسح التقدم من الجهاز</button></div>' +
       '</div>';
-    out += '<p class="admin-link"><a href="/admin/">إدارة الآراء</a></p>';
+    out += '<p class="admin-link"><a href="/admin/">الإدارة</a></p>';
     return out;
   }
 
@@ -3545,17 +3546,52 @@
       }).join('');
     }
     /* خانة البحث في الرئيسية: بتفتح نفس اللوحة وبتستخدم نفس الفهرس (بيتحمّل أول لمسة) */
-    /* خانة الرئيسية: تفويض على مستوى المستند عشان تفضل شغالة بعد أي إعادة رسم */
-    function hgo(el) {
+    /* خانة الرئيسية: نتايج inline تحت الخانة، من غير لوحة */
+    var GRADES = { p1: 'أولى إعدادي', p2: 'تانية إعدادي', p3: 'تالتة إعدادي', p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي' };
+    function gradeOf(u) {
+      var m = String(u || '').match(/^\/(p[1-6])\//);
+      return m ? (GRADES[m[1]] || '') : '';
+    }
+    function typeOf(u) {
+      var t = String(u || '');
+      if (t.indexOf('/notes/') === 0) return 'مذكرة';
+      if (t.indexOf('/review/') > -1) return 'مراجعة';
+      if (t.indexOf('/lesson/') > -1) return 'درس';
+      if (t.indexOf('/tests/') > -1) return 'اختبار';
+      if (t.indexOf('/games/') > -1) return 'لعبة';
+      return 'صفحة صف';
+    }
+    function hrender(q) {
+      var box = document.getElementById('homeSearchResults');
+      if (!box) return;
+      var v = String(q || '').trim();
+      if (v.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+      if (SEARCH_STATE !== 2) {
+        box.hidden = false;
+        box.innerHTML = '<p class="hres-empty">بندوّر…</p>';
+        searchReady(function () { var hi = document.getElementById('homeSearchInput'); if (hi && hi.value.trim() === v) hrender(v); });
+        return;
+      }
+      var res = runSearch(v);
+      if (!res.length) { box.hidden = false; box.innerHTML = '<p class="hres-empty">مفيش نتيجة. جرّب كلمة تانية.</p>'; return; }
+      var h = '<div class="hres-count">' + ar(res.length) + ' نتيجة</div>';
+      for (var i = 0; i < res.length; i++) {
+        var r = res[i], sub = [gradeOf(r.u), typeOf(r.u)].filter(Boolean).join(' · ');
+        h += '<a class="hres-item" href="' + r.u + '">' +
+          '<span class="hres-body"><span class="hres-t">' + esc(r.t) + '</span>' +
+          (sub ? '<span class="hres-s">' + esc(sub) + '</span>' : '') +
+          (r.why ? '<span class="hres-w">' + esc(r.why) + '</span>' : '') + '</span>' +
+          '<span class="hres-a" aria-hidden="true">‹</span></a>';
+      }
+      box.innerHTML = h;
+      box.hidden = false;
+    }
+    function hgo() {
       var hin = document.getElementById('homeSearchInput');
       if (!hin) return;
       var hx = document.querySelector('[data-hclear]');
-      var v = hin.value;
-      if (panel.hidden) { panel.hidden = false; document.body.classList.add('search-open'); }
-      if (hx) hx.hidden = !v.length;
-      searchReady(function () {});
-      input.value = v;
-      if (v.trim().length >= 2) { try { input.dispatchEvent(new Event('input')); } catch (e) {} }
+      if (hx) hx.hidden = !hin.value.length;
+      hrender(hin.value);
     }
     document.addEventListener('focusin', function (e) {
       if (e.target && e.target.id === 'homeSearchInput') hgo();
@@ -3572,6 +3608,8 @@
       var hin = document.getElementById('homeSearchInput');
       if (hin) { hin.value = ''; hin.focus(); }
       input.value = ''; list.innerHTML = '';
+      var hbox = document.getElementById('homeSearchResults');
+      if (hbox) { hbox.innerHTML = ''; hbox.hidden = true; }
       b.hidden = true;
     });
     btn.addEventListener('click', function () { if (panel.hidden) open(); else shut(); });
@@ -3834,7 +3872,7 @@
     }
     else if (parts[0] === 'admin' && document.querySelector('[data-admin-static]')) {
       html = null; nav = '';
-      title = 'إدارة الآراء | ' + BRAND;
+      title = 'الإدارة | ' + BRAND;
       desc = 'لوحة إدارة آراء الطلبة.';
     }
     /* صفحات ثابتة بترسم نفسها: لو اتفتحت من داخل التطبيق (SPA) نعمل تنقّل حقيقي بدل «مش موجودة» */

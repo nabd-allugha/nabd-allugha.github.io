@@ -1146,6 +1146,16 @@ body.search-open{overflow:hidden}
 .rmsg.ok{color:#1b7f4b}
 .rhead{font-size:17px;color:var(--navy);margin:18px 0 10px}
 .rlist{display:flex;flex-direction:column;gap:12px}
+.hres{margin-top:12px}
+.hres-count{font-size:12.5px;color:#8a94a6;margin:0 2px 8px;text-align:left;direction:rtl}
+.hres-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(32,56,100,.14);border-radius:14px;padding:12px 14px;margin:0 0 8px;text-decoration:none;color:inherit}
+.hres-item:hover,.hres-item:active{border-color:var(--navy);text-decoration:none}
+.hres-body{flex:1;min-width:0;display:block}
+.hres-t{display:block;font-weight:700;color:var(--navy);font-size:15px;line-height:1.45}
+.hres-s{display:block;font-size:12px;color:#6b7686;margin-top:2px}
+.hres-w{display:block;font-size:11.5px;color:#8a94a6;margin-top:4px;line-height:1.6}
+.hres-a{flex:0 0 14px;color:var(--gold);font-size:20px;line-height:1}
+.hres-empty{margin:10px 2px;font-size:13px;color:#8a94a6}
 .sp-why{display:block;font-style:normal;font-size:11.5px;color:#8a94a6;margin-top:3px;line-height:1.6}
 .hsearch{padding:14px 16px}
 .hsearch-l{display:block;font-weight:700;color:var(--navy);font-size:14.5px;margin:0 0 8px}
