@@ -4573,14 +4573,6 @@ function openShareSheet(url, title) {
       else { window.prompt('انسخ اللينك:', url); }
       return;
     }
-    var a = ev.target.closest ? ev.target.closest('a.shsh-b') : null;
-    if (a) {
-      ev.preventDefault();
-      closeShareSheet();
-      var href = a.getAttribute('href');
-      try { window.location.href = href; } catch (e2) { window.open(href, '_blank'); }
-      return;
-    }
     if (ev.target.closest('[data-sh-more]')) {
       closeShareSheet();
       try { navigator.share({ title: title, url: url }).catch(function () {}); } catch (e) {}
