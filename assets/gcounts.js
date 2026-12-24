@@ -1,1 +1,1 @@
-window.NABD_GAME_COUNTS={"match":64,"memory":63,"speed":71,"sort":31,"pick":72,"tf":67,"wheel":72,"ladder":72,"spell":54,"wordsearch":51,"whoami":54,"blank":45,"order":63,"cause":23,"blgpick":24,"blgsort":24,"blgmatch":26,"wordrel":24,"rel":10};
+window.NABD_GAME_COUNTS={"match":64,"memory":63,"speed":71,"sort":31,"pick":72,"tf":67,"wheel":72,"ladder":72,"spell":54,"wordsearch":51,"whoami":54,"blank":45,"order":72,"cause":23,"blgpick":24,"blgsort":24,"blgmatch":26,"wordrel":24,"rel":10};
