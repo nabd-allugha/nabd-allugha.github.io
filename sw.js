@@ -1,7 +1,7 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة bdc0e359ef05 */
-const V = "bdc0e359ef05";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 4495e3db48eb */
+const V = "4495e3db48eb";
 const CACHE = 'nabd-full-v2';
-importScripts('/assets/precache.js');
+importScripts('/assets/precache.js?v=' + V);
 const P0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
 const A0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.assets) || [];
 const norm1 = function (x) { return (typeof x === 'string') ? { u: x, r: '' } : x; };
@@ -35,7 +35,13 @@ async function cacheCore() {
   const c = await caches.open(CACHE);
   const list = CORE_PAGES.concat(CORE_ASSETS);
   for (const u of list) {
-    try { const r = await fetch(new Request(u, { cache: 'reload' })); if (r && r.ok) await c.put(u, r.clone()); } catch (e) {}
+    try {
+      const have = await c.match(u);
+      /* نفس منطق البصمة: الأساسيات اللي متغيّرتش مش بتتنزّل تاني */
+      if (have && (!REV[u] || have.headers.get('x-rev') === REV[u])) continue;
+      const r = await fetch(new Request(u, { cache: 'reload' }));
+      if (r && r.ok) { const rr = await withRev(u, r.clone()); await c.put(u, rr); }
+    } catch (e) {}
   }
 }
 
