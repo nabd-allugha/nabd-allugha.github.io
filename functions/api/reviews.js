@@ -30,9 +30,12 @@ export async function onRequestPost({ request, env }) {
   if (b.hp) return json({ ok: false, error: 'rejected' }, 400, origin);
   const item = { id: newId(), name: name || 'طالب', stars: stars, text: text, ts: Date.now(), approved: true, reply: null };
   try {
-    await mutate(env, (items) => {
-      const next = [item].concat(items).slice(0, MAX_ITEMS);
-      return { items: next, item: item };
+    await mutate(env, (items, archive) => {
+      const next = [item].concat(items);
+      /* لو زاد عن الحد، الأقدم بيتنقل للأرشيف مش بيتشال */
+      const over = next.splice(MAX_ITEMS);
+      const arch = over.concat(archive).slice(0, MAX_ITEMS);
+      return { items: next, archive: arch, item: item };
     }, 'reviews: add');
     return json({ ok: true, item: item }, 201, origin);
   } catch (e) {

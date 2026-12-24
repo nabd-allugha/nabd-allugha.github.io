@@ -36,28 +36,36 @@ function ghHeaders(env) {
   };
 }
 
-/* قراءة كل الآراء + sha الملف */
+/* قراءة كل الآراء + المحفوظ الممسوح + sha الملف */
 export async function readAll(env) {
   if (!env.GITHUB_TOKEN) {
     const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/' + FILE + '?t=' + Date.now(), { cf: { cacheTtl: 0 } });
-    if (!r.ok) return { items: [], sha: null };
+    if (!r.ok) return { items: [], archive: [], sha: null };
     const j = await r.json();
-    return { items: Array.isArray(j.items) ? j.items : [], sha: null };
+    return {
+      items: Array.isArray(j.items) ? j.items : [],
+      archive: Array.isArray(j.archive) ? j.archive : [],
+      sha: null
+    };
   }
   const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + FILE + '?ref=' + BRANCH, { headers: ghHeaders(env) });
-  if (r.status === 404) return { items: [], sha: null };
+  if (r.status === 404) return { items: [], archive: [], sha: null };
   if (!r.ok) throw new Error('gh read ' + r.status);
   const j = await r.json();
   let data = { items: [] };
   try { data = JSON.parse(b64dec(j.content)); } catch (e) { data = { items: [] }; }
-  return { items: Array.isArray(data.items) ? data.items : [], sha: j.sha };
+  return {
+    items: Array.isArray(data.items) ? data.items : [],
+    archive: Array.isArray(data.archive) ? data.archive : [],
+    sha: j.sha
+  };
 }
 
-/* كتابة الملف على الفرع */
-export async function writeAll(env, items, sha, message) {
+/* كتابة الملف على الفرع — الممسوح بيتحفظ في archive بدل ما يضيع */
+export async function writeAll(env, items, sha, message, archive) {
   const body = {
     message: message || 'reviews: update',
-    content: b64enc(JSON.stringify({ items: items }, null, 1)),
+    content: b64enc(JSON.stringify({ items: items, archive: Array.isArray(archive) ? archive : [] }, null, 1)),
     branch: BRANCH
   };
   if (sha) body.sha = sha;
@@ -71,10 +79,13 @@ export async function writeAll(env, items, sha, message) {
 /* تعديل بمعالجة تعارض مرة واحدة */
 export async function mutate(env, fn, message) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const { items, sha } = await readAll(env);
-    const out = fn(items);
+    const { items, archive, sha } = await readAll(env);
+    const out = fn(items, archive);
     if (!out || out.done === false) return out;
-    try { await writeAll(env, out.items, sha, message); return out; }
+    try {
+      await writeAll(env, out.items, sha, message, out.archive !== undefined ? out.archive : archive);
+      return out;
+    }
     catch (e) { if (attempt === 2) throw e; await new Promise((r) => setTimeout(r, 300)); }
   }
 }

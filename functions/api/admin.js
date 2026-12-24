@@ -1,6 +1,7 @@
-import { json, preflight, clean, readAll, mutate, readJson, writeJson } from './_lib.js';
+import { json, preflight, clean, readAll, mutate, readJson, writeJson, MAX_ITEMS } from './_lib.js';
 
 const TTL = 90 * 24 * 3600 * 1000;
+const HIST_MAX = 10;
 
 function b64url(s) { return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64url(s) { return atob(s.replace(/-/g, '+').replace(/_/g, '/')); }
@@ -41,6 +42,13 @@ async function auth(request, env) {
   } catch (e) { return false; }
 }
 
+/* تاريخ التراجع: بيقبل الشكل القديم (نسخة واحدة) والجديد (لستة) */
+function hist(p) {
+  if (Array.isArray(p)) return p.filter((x) => x && typeof x === 'object');
+  if (p && typeof p === 'object') return [p];
+  return [];
+}
+
 export async function onRequestOptions({ request }) { return preflight(request.headers.get('Origin')); }
 
 export async function onRequestPost(ctx) {
@@ -65,9 +73,34 @@ async function handle({ request, env }) {
 
   if (action === 'list') {
     try {
-      const { items } = await readAll(env);
-      return json({ ok: true, items: items.sort((a, c) => (c.ts || 0) - (a.ts || 0)) }, 200, origin);
+      const { items, archive } = await readAll(env);
+      const sorted = items.slice().sort((a, c) => (c.ts || 0) - (a.ts || 0));
+      const arch = archive.slice().sort((a, c) => (c.deletedAt || 0) - (a.deletedAt || 0)).slice(0, 50);
+      const published = sorted.filter((x) => x && x.approved !== false).length;
+      return json({
+        ok: true,
+        items: sorted,
+        archive: arch,
+        counts: { total: sorted.length, published: published, hidden: sorted.length - published, archived: archive.length }
+      }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'read_failed' }, 503, origin); }
+  }
+
+  if (action === 'approve') {
+    const id = clean(b.id, 40);
+    const approved = b.approved !== false;
+    if (!id) return json({ ok: false, error: 'no_id' }, 400, origin);
+    try {
+      const out = await mutate(env, (items, archive) => {
+        const i = items.findIndex((x) => x.id === id);
+        if (i < 0) return { done: false };
+        items[i].approved = approved;
+        items[i].hiddenAt = approved ? null : Date.now();
+        return { items: items, archive: archive, item: items[i] };
+      }, approved ? 'reviews: show' : 'reviews: hide');
+      if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
+      return json({ ok: true, item: out.item }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 
   if (action === 'reply') {
@@ -75,11 +108,11 @@ async function handle({ request, env }) {
     if (!id) return json({ ok: false, error: 'no_id' }, 400, origin);
     if (!text) return json({ ok: false, error: 'no_text' }, 400, origin);
     try {
-      const out = await mutate(env, (items) => {
+      const out = await mutate(env, (items, archive) => {
         const i = items.findIndex((x) => x.id === id);
         if (i < 0) return { done: false };
         items[i].reply = { text: text, ts: Date.now() };
-        return { items: items, item: items[i] };
+        return { items: items, archive: archive, item: items[i] };
       }, 'reviews: reply');
       if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
       return json({ ok: true, item: out.item }, 200, origin);
@@ -89,27 +122,62 @@ async function handle({ request, env }) {
   if (action === 'unreply') {
     const id = clean(b.id, 40);
     try {
-      const out = await mutate(env, (items) => {
+      const out = await mutate(env, (items, archive) => {
         const i = items.findIndex((x) => x.id === id);
         if (i < 0) return { done: false };
         items[i].reply = null;
-        return { items: items, item: items[i] };
+        return { items: items, archive: archive, item: items[i] };
       }, 'reviews: unreply');
       if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
       return json({ ok: true, item: out.item }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 
+  /* المسح بقى نَقل لأرشيف الممسوح — مش حذف نهائي */
   if (action === 'delete') {
     const id = clean(b.id, 40);
     try {
-      const out = await mutate(env, (items) => {
-        const next = items.filter((x) => x.id !== id);
-        if (next.length === items.length) return { done: false };
-        return { items: next, deleted: id };
+      const out = await mutate(env, (items, archive) => {
+        const i = items.findIndex((x) => x.id === id);
+        if (i < 0) return { done: false };
+        const gone = items.splice(i, 1)[0];
+        gone.deletedAt = Date.now();
+        const arch = [gone].concat(archive).slice(0, MAX_ITEMS);
+        return { items: items, archive: arch, deleted: id };
       }, 'reviews: delete');
       if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
       return json({ ok: true, deleted: id }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
+  }
+
+  if (action === 'purge') {
+    /* مسح نهائي من الأرشيف (مش بيرجع) */
+    const id = clean(b.id, 40);
+    try {
+      const out = await mutate(env, (items, archive) => {
+        const i = archive.findIndex((x) => x.id === id);
+        if (i < 0) return { done: false };
+        archive.splice(i, 1);
+        return { items: items, archive: archive, purged: id };
+      }, 'reviews: purge');
+      if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
+      return json({ ok: true, purged: id }, 200, origin);
+    } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
+  }
+
+  if (action === 'restore') {
+    const id = clean(b.id, 40);
+    try {
+      const out = await mutate(env, (items, archive) => {
+        const i = archive.findIndex((x) => x.id === id);
+        if (i < 0) return { done: false };
+        const back = archive.splice(i, 1)[0];
+        delete back.deletedAt;
+        const next = [back].concat(items).slice(0, MAX_ITEMS);
+        return { items: next, archive: archive, restored: id };
+      }, 'reviews: restore');
+      if (!out || out.done === false) return json({ ok: false, error: 'not_found' }, 404, origin);
+      return json({ ok: true, restored: id }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 
@@ -117,7 +185,8 @@ async function handle({ request, env }) {
   if (action === 'content-get') {
     try {
       const { doc } = await readJson(env, 'content.json');
-      return json({ ok: true, v: (doc && doc.v) || 0, doc: (doc && doc.doc) || null, prev: (doc && doc.prev) || null }, 200, origin);
+      const h = hist(doc && doc.prev);
+      return json({ ok: true, v: (doc && doc.v) || 0, doc: (doc && doc.doc) || null, undoSteps: h.length }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'read_failed' }, 503, origin); }
   }
 
@@ -125,7 +194,8 @@ async function handle({ request, env }) {
     try {
       const cur = await readJson(env, 'content.json');
       const curDoc = (cur.doc && cur.doc.doc) || null;
-      let next = null;
+      const history = hist(cur.doc && cur.doc.prev);
+      let next = null, newHist = history;
       if (action === 'content-save') {
         const d = b.doc;
         if (!d || typeof d !== 'object') return json({ ok: false, error: 'bad_doc' }, 400, origin);
@@ -152,13 +222,20 @@ async function handle({ request, env }) {
             };
           })
         };
+        /* حماية: ما ينفعش حفظ يفضّي كل المذكرات فوق نسخة فيها مذكرات، إلا بطلب صريح */
+        const had = (curDoc && Array.isArray(curDoc.booklets)) ? curDoc.booklets.length : 0;
+        if (had && !next.booklets.length && b.force !== true) {
+          return json({ ok: false, error: 'empty_booklets', had: had }, 409, origin);
+        }
+        newHist = curDoc ? [curDoc].concat(history).slice(0, HIST_MAX) : history;
       } else {
-        if (!cur.doc || !cur.doc.prev) return json({ ok: false, error: 'nothing_to_undo' }, 400, origin);
-        next = cur.doc.prev;
+        if (!history.length) return json({ ok: false, error: 'nothing_to_undo' }, 400, origin);
+        next = history[0];
+        newHist = history.slice(1);
       }
-      const payload = { v: Date.now(), doc: next, prev: action === 'content-save' ? curDoc : ((cur.doc && cur.doc.doc) || null) };
+      const payload = { v: Date.now(), doc: next, prev: newHist };
       await writeJson(env, 'content.json', payload, cur.sha, action === 'content-save' ? 'content: save' : 'content: undo');
-      return json({ ok: true, v: payload.v, doc: payload.doc }, 200, origin);
+      return json({ ok: true, v: payload.v, doc: payload.doc, undoSteps: newHist.length }, 200, origin);
     } catch (e) { return json({ ok: false, error: 'write_failed' }, 503, origin); }
   }
 
