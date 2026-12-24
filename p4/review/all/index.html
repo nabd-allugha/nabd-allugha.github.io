@@ -157,6 +157,15 @@
   navigator.serviceWorker.ready.then(function(reg){ var sw=reg.active||navigator.serviceWorker.controller; if(sw) sw.postMessage({nabd:'status'}); });
 })();
 </script>
+<script>
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    try{ if(sessionStorage.getItem('nabd:ccReload')) return; sessionStorage.setItem('nabd:ccReload','1'); }catch(e){}
+    setTimeout(function(){ location.reload(); }, 60);
+  });
+})();
+</script>
 <script defer src="/assets/data-core.min.js"></script>
 <script defer src="/assets/listen.min.js"></script>
 <script defer src="/assets/sound.min.js"></script>

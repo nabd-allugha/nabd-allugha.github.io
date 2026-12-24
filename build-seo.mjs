@@ -694,12 +694,13 @@ const adminBody = `
       })};
   }
   function row(b){
+    var NL=String.fromCharCode(10);
     var d=document.createElement('div'); d.className='citem'; d.setAttribute('data-id',b.id||'');
     d.innerHTML='<div class="arow"><strong class="cb-name">'+esc(b.title||b.id||'مذكرة')+'</strong>'+
       '<label class="rlab" style="margin:0"><input type="checkbox" class="cb-show"'+(b.show!==false?' checked':'')+'> يظهر</label></div>'+
       '<label class="rlab">العنوان</label><input class="rinput cb-title" maxlength="90" value="'+esc(b.title)+'">'+
       '<label class="rlab">العنوان الفرعي</label><input class="rinput cb-sub" maxlength="60" value="'+esc(b.subtitle)+'">'+
-      '<label class="rlab">البنود (سطر لكل بند)</label><textarea class="rinput rta cb-points" rows="4" maxlength="2000">'+esc((b.points||[]).join('\n'))+'</textarea>'+
+      '<label class="rlab">البنود (سطر لكل بند)</label><textarea class="rinput rta cb-points" rows="4" maxlength="2000">'+esc((b.points||[]).join(NL))+'</textarea>'+
       '<div class="arow"><span style="flex:1 1 45%"><label class="rlab">بدون إجابات</label><input class="rinput cb-pw" maxlength="40" value="'+esc(b.priceWithout)+'"></span>'+
       '<span style="flex:1 1 45%"><label class="rlab">بالإجابات</label><input class="rinput cb-pi" maxlength="40" value="'+esc(b.priceWith)+'"></span></div>'+
       '<label class="rlab">صورة الغلاف (لينك)</label><input class="rinput cb-cover" dir="ltr" maxlength="300" value="'+esc(b.cover)+'">'+
@@ -725,7 +726,7 @@ const adminBody = `
         show:n.querySelector('.cb-show').checked,
         title:n.querySelector('.cb-title').value.trim(),
         subtitle:n.querySelector('.cb-sub').value.trim(),
-        points:n.querySelector('.cb-points').value.split('\n').map(function(x){return x.trim();}).filter(Boolean),
+        points:n.querySelector('.cb-points').value.split(String.fromCharCode(10)).map(function(x){return x.trim();}).filter(Boolean),
         priceWithout:n.querySelector('.cb-pw').value.trim(),
         priceWith:n.querySelector('.cb-pi').value.trim(),
         cover:n.querySelector('.cb-cover').value.trim(),
