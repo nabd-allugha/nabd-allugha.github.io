@@ -348,9 +348,9 @@ const homeBody =
   '<p class="lead">شرح النحو والصرف وقراءة النصوص، على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ — من رابعة ابتدائي لتالتة إعدادي.</p></section>' +
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
   '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
-  '<section class="section"><div class="memo-banner">' +
-  '<div class="mb-txt"><h3>مذكرات المراجعة جاهزة</h3>' +
-  '<p>خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات</p></div>' +
+  '<section class="section" data-home-banner><div class="memo-banner">' +
+  '<div class="mb-txt"><h3 data-cb-title>مذكرات المراجعة جاهزة</h3>' +
+  '<p data-cb-line>خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات</p></div>' +
   '<a class="btn btn-sm mb-btn" href="/notes/">اذهب للمذكرات</a></div></section>';
 fs.writeFileSync('index.html', page({
   verify: 'tVCf2NSXA1VCKOBpUPOrMkKhfZKqUGyh1GN9fVkids0',
@@ -379,22 +379,22 @@ const orderUrl = (b) => D.links.whatsapp.url + '?text=' + encodeURIComponent(b.o
 const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذكرات</p>' +
   '<h1 class="page-title">المذكرات والامتحانات</h1>' +
   '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
-  (D.booklets || []).map((b) => {
-    const pts = (b.points && b.points.length) ? '<ul class="memo-list">' + b.points.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  '<div data-bk-list>' + (D.booklets || []).map((b) => {
+    const pts = (b.points && b.points.length) ? '<ul class="memo-list" data-bk-points>' + b.points.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
     const price = b.priceText
-      ? '<p class="price memo-price">' + b.priceText.lines.map((x) => '<strong>' + esc(x) + '</strong>').join('') + '</p>'
+      ? '<p class="price memo-price" data-bk-price>' + b.priceText.lines.map((x) => '<strong>' + esc(x) + '</strong>').join('') + '</p>'
       : (typeof b.price === 'number')
       ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
         '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
     const desc = b.desc ? '<p>' + esc(b.desc) + '</p>' : '';
     const ttl = b.points ? esc(b.title) : esc(b.title) + ' — ' + esc(b.grade);
-    return '<section class="section"><div class="card lsec"><div class="booklet">' +
-      '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
-      '<div class="binfo"><h3>' + ttl + '</h3>' + desc + pts + price +
+    return '<section class="section" data-bk="' + esc(b.id) + '"><div class="card lsec"><div class="booklet">' +
+      '<div class="cover" data-bk-cover><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
+      '<div class="binfo"><h3 data-bk-title>' + ttl + '</h3>' + desc + pts + price +
       '<p><a class="btn btn-sm" href="' + orderUrl(b) + '" rel="noopener">اطلب المذكرة</a></p>' +
       '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
       '</div></div></div></section>';
-  }).join('') +
+  }).join('') + '</div>' +
   '<div class="note" style="margin-top:14px"><span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
   '<a href="' + D.links.whatsapp.url + '" rel="noopener" dir="ltr">' + esc(D.meta.phone) + '</a></span></div>';
 fs.writeFileSync('notes/index.html', page({
@@ -565,8 +565,29 @@ const adminBody = `
     <span class="rempty" id="count"></span>
     <button type="button" class="btn btn-line btn-sm" id="out">خروج</button>
   </div>
+  <div class="atabs">
+    <button type="button" class="atab on" data-tab="reviews">الآراء</button>
+    <button type="button" class="atab" data-tab="content">المحتوى</button>
+  </div>
   <div id="alist" class="rlist"></div>
-</div>
+  <div id="cpanel" hidden>
+    <div class="rcard">
+      <h3 style="margin:0 0 4px;font-size:15px">إعلان الرئيسية</h3>
+      <label class="rlab"><input type="checkbox" id="cbShow" checked> الإعلان ظاهر</label>
+      <label class="rlab" for="cbTitle">العنوان</label>
+      <input id="cbTitle" class="rinput" maxlength="60">
+      <label class="rlab" for="cbLine">السطر</label>
+      <input id="cbLine" class="rinput" maxlength="140">
+    </div>
+    <h3 class="rhead">المذكرات</h3>
+    <div id="cbks"></div>
+    <div class="arow" style="margin:14px 0"><button type="button" class="btn btn-line btn-sm" id="cAdd">+ إضافة مذكرة</button></div>
+    <div class="arow"><button type="button" class="btn" id="cSave">حفظ المحتوى</button>
+      <button type="button" class="btn btn-line" id="cUndo">تراجع</button>
+      <span class="rmsg" id="cMsg"></span></div>
+    <h3 class="rhead">معاينة</h3>
+    <div id="cPrev" class="rlist"></div>
+  </div>
 </div>
 <script>
 (function(){
@@ -641,6 +662,127 @@ const adminBody = `
   });
   document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} show(false); });
   if(tok()) load();
+})();
+</script>
+<script>
+(function(){
+  var API='https://nabd-allugha.pages.dev/api/admin';
+  var KEY='nabd_admin_token';
+  function tok(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
+  function call(body){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); });
+  }
+  var msg=document.getElementById('cMsg'), cbks=document.getElementById('cbks'), prev=document.getElementById('cPrev');
+  var tShow=document.getElementById('cbShow'), tTitle=document.getElementById('cbTitle'), tLine=document.getElementById('cbLine');
+  var doc=null;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function seed(){
+    var D=window.NABD||{};
+    return {banner:{show:true,title:'مذكرات المراجعة جاهزة',line:'خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات'},
+      booklets:(D.booklets||[]).map(function(b){
+        var pw='',wi='';
+        if(b.priceText&&b.priceText.lines&&b.priceText.lines.length){ pw=b.priceText.lines[0]||''; wi=b.priceText.lines[1]||''; }
+        else if(typeof b.price==='number'){ pw=String(b.price)+' جنيه'; }
+        return {id:b.id,show:true,title:b.title,subtitle:b.grade||'',points:(b.points||[]).slice(),priceWithout:pw,priceWith:wi,cover:'',pdf:''};
+      })};
+  }
+  function row(b){
+    var d=document.createElement('div'); d.className='citem'; d.setAttribute('data-id',b.id||'');
+    d.innerHTML='<div class="arow"><strong class="cb-name">'+esc(b.title||b.id||'مذكرة')+'</strong>'+
+      '<label class="rlab" style="margin:0"><input type="checkbox" class="cb-show"'+(b.show!==false?' checked':'')+'> يظهر</label></div>'+
+      '<label class="rlab">العنوان</label><input class="rinput cb-title" maxlength="90" value="'+esc(b.title)+'">'+
+      '<label class="rlab">العنوان الفرعي</label><input class="rinput cb-sub" maxlength="60" value="'+esc(b.subtitle)+'">'+
+      '<label class="rlab">البنود (سطر لكل بند)</label><textarea class="rinput rta cb-points" rows="4" maxlength="2000">'+esc((b.points||[]).join('\n'))+'</textarea>'+
+      '<div class="arow"><span style="flex:1 1 45%"><label class="rlab">بدون إجابات</label><input class="rinput cb-pw" maxlength="40" value="'+esc(b.priceWithout)+'"></span>'+
+      '<span style="flex:1 1 45%"><label class="rlab">بالإجابات</label><input class="rinput cb-pi" maxlength="40" value="'+esc(b.priceWith)+'"></span></div>'+
+      '<label class="rlab">صورة الغلاف (لينك)</label><input class="rinput cb-cover" dir="ltr" maxlength="300" value="'+esc(b.cover)+'">'+
+      '<label class="rlab">ملف PDF (لينك)</label><input class="rinput cb-pdf" dir="ltr" maxlength="300" value="'+esc(b.pdf)+'">';
+    return d;
+  }
+  function render(){
+    if(!doc) return;
+    tShow.checked = doc.banner.show !== false;
+    tTitle.value = doc.banner.title || '';
+    tLine.value = doc.banner.line || '';
+    cbks.innerHTML='';
+    doc.booklets.forEach(function(b){ cbks.appendChild(row(b)); });
+    drawPrev();
+  }
+  function collect(){
+    var bks=[];
+    var nodes=cbks.querySelectorAll('.citem');
+    for(var i=0;i<nodes.length;i++){
+      var n=nodes[i];
+      bks.push({
+        id:n.getAttribute('data-id')||('bk'+Date.now()+i),
+        show:n.querySelector('.cb-show').checked,
+        title:n.querySelector('.cb-title').value.trim(),
+        subtitle:n.querySelector('.cb-sub').value.trim(),
+        points:n.querySelector('.cb-points').value.split('\n').map(function(x){return x.trim();}).filter(Boolean),
+        priceWithout:n.querySelector('.cb-pw').value.trim(),
+        priceWith:n.querySelector('.cb-pi').value.trim(),
+        cover:n.querySelector('.cb-cover').value.trim(),
+        pdf:n.querySelector('.cb-pdf').value.trim()
+      });
+    }
+    return {banner:{show:tShow.checked,title:tTitle.value.trim(),line:tLine.value.trim()},booklets:bks};
+  }
+  function drawPrev(){
+    var d=collect(); var h='';
+    if(d.banner.show!==false && (d.banner.title||d.banner.line)){
+      h+='<div class="memo-banner"><div class="mb-txt"><h3>'+esc(d.banner.title)+'</h3><p>'+esc(d.banner.line)+'</p></div>'+
+         '<a class="btn btn-sm mb-btn" href="#" onclick="return false">اذهب للمذكرات</a></div>';
+    }
+    d.booklets.forEach(function(b){
+      if(b.show===false) return;
+      h+='<div class="card"><div class="booklet"><div class="cover"><strong>'+esc(b.title)+'</strong><small>'+esc(b.subtitle)+'</small></div>'+
+         '<div class="binfo"><h3>'+esc(b.title)+'</h3>'+
+         (b.points.length?'<ul class="memo-list">'+b.points.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+         ((b.priceWithout||b.priceWith)?'<p class="price memo-price"><strong>'+esc(b.priceWithout)+'</strong><strong>'+esc(b.priceWith)+'</strong></p>':'')+
+         '</div></div></div>';
+    });
+    prev.innerHTML=h || '<p class="rempty">مفيش محتوى للمعاينة.</p>';
+  }
+  function say(t,err){ msg.className='rmsg'+(err?' err':' ok'); msg.textContent=t; }
+  cbks.addEventListener('input',drawPrev); cbks.addEventListener('change',drawPrev);
+  [tTitle,tLine,tShow].forEach(function(el){ el.addEventListener('input',drawPrev); el.addEventListener('change',drawPrev); });
+  document.getElementById('cAdd').addEventListener('click',function(){
+    var d=collect(); d.booklets.push({id:'bk'+Date.now(),show:true,title:'مذكرة جديدة',subtitle:'',points:[],priceWithout:'',priceWith:'',cover:'',pdf:''});
+    doc=d; render(); say('مذكرة جديدة اتضافت — اكتب بياناتها وبعدين احفظ');
+  });
+  document.getElementById('cSave').addEventListener('click',function(){
+    say('بنحفظ…');
+    call({action:'content-save',doc:collect()}).then(function(o){
+      if(!o||!o.ok){ say('الحفظ ماحصلش — جرّب تاني',1); return; }
+      doc=o.doc; render(); say('اتحفظ ✓ — بيظهر على الموقع فورًا');
+    }).catch(function(){ say('مشكلة اتصال',1); });
+  });
+  document.getElementById('cUndo').addEventListener('click',function(){
+    call({action:'content-undo'}).then(function(o){
+      if(!o||!o.ok){ say('مفيش حاجة نتراجع عنها',1); return; }
+      doc=o.doc; render(); say('اترجعت النسخة اللي قبل آخر حفظ ✓');
+    }).catch(function(){ say('مشكلة اتصال',1); });
+  });
+  var tabs=document.querySelectorAll('.atab');
+  for(var i=0;i<tabs.length;i++){ (function(t){ t.addEventListener('click',function(){
+    for(var k=0;k<tabs.length;k++) tabs[k].className='atab'+(tabs[k]===t?' on':'');
+    var isC=t.getAttribute('data-tab')==='content';
+    document.getElementById('cpanel').hidden=!isC;
+    document.getElementById('alist').hidden=isC;
+    document.querySelector('#panel .arow').style.display=isC?'none':'';
+    if(isC) loadC();
+  }); })(tabs[i]); }
+  var loaded=false;
+  function loadC(){
+    if(loaded) return; loaded=true;
+    call({action:'content-get'}).then(function(o){
+      doc=(o&&o.ok&&o.doc)?o.doc:seed();
+      if(!o||!o.ok) say('مش قادرين نجيب المحتوى — الظاهر القيم المبنية في الكود',1);
+      render();
+    }).catch(function(){ doc=seed(); render(); });
+  }
+  window.NABD_loadContent=loadC;
 })();
 </script>
 `;

@@ -2622,26 +2622,85 @@
   /* إعلان المذكرات في الرئيسية: سطر واحد قصير + زرار للمذكرات (التفاصيل في /notes/) */
   function homeBooklets() {
     return '<div class="memo-banner">' +
-      '<div class="mb-txt"><h3>مذكرات المراجعة جاهزة</h3>' +
-      '<p>خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات</p></div>' +
+      '<div class="mb-txt"><h3 data-cb-title>مذكرات المراجعة جاهزة</h3>' +
+      '<p data-cb-line>خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات</p></div>' +
       '<a class="btn btn-sm mb-btn" href="#/notes">اذهب للمذكرات</a>' +
       '</div>';
   }
 
+  /* محتوى قابل للتعديل من لوحة الإدارة — لو الملف مش موجود بنرجع للقيم المبنية في الكود */
+  function applyContent(doc) {
+    if (!doc) return;
+    var bn = doc.banner || {};
+    var wrap = document.querySelector('[data-home-banner]');
+    if (wrap) {
+      if (bn.show === false) { wrap.style.display = 'none'; }
+      else {
+        wrap.style.display = '';
+        var t = wrap.querySelector('[data-cb-title]'); if (t && bn.title) t.textContent = bn.title;
+        var l = wrap.querySelector('[data-cb-line]'); if (l && bn.line) l.textContent = bn.line;
+      }
+    }
+    var list = document.querySelector('[data-bk-list]');
+    var bks = doc.booklets || [];
+    for (var i = 0; i < bks.length; i++) {
+      var b = bks[i];
+      var el = document.querySelector('[data-bk="' + b.id + '"]');
+      if (!el) {
+        if (b.show === false || !list || !b.title) continue;
+        var sec = document.createElement('div');
+        sec.setAttribute('data-bk', b.id);
+        sec.innerHTML = '<div class="card"><div class="booklet">' +
+          '<div class="cover" data-bk-cover><strong>' + esc(b.title) + '</strong><small>' + esc(b.subtitle || '') + '</small></div>' +
+          '<div class="binfo"><h3 data-bk-title>' + esc(b.title) + '</h3>' +
+          (b.points && b.points.length ? '<ul class="memo-list" data-bk-points>' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+          '<p class="price memo-price" data-bk-price></p>' +
+          '<a class="btn btn-sm" href="' + esc(b.pdf && /^https:\/\//.test(b.pdf) ? b.pdf : 'https://wa.me/201121212035') + '" rel="noopener">اطلب المذكرة</a>' +
+          '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
+          '</div></div></div>';
+        list.appendChild(sec);
+        el = sec;
+      }
+      if (b.show === false) { el.style.display = 'none'; continue; }
+      el.style.display = '';
+      var h = el.querySelector('[data-bk-title]'); if (h && b.title) h.textContent = b.title;
+      var pts = el.querySelector('[data-bk-points]');
+      if (pts && b.points && b.points.length) { pts.innerHTML = b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); }
+      var pr = el.querySelector('[data-bk-price]');
+      if (pr) {
+        var lines = [];
+        if (b.priceWithout) lines.push(b.priceWithout);
+        if (b.priceWith) lines.push(b.priceWith);
+        if (lines.length) pr.innerHTML = lines.map(function (x) { return '<strong>' + esc(x) + '</strong>'; }).join('');
+      }
+      var cv = el.querySelector('[data-bk-cover]');
+      if (cv && b.cover && /^https?:\/\//.test(b.cover)) { cv.style.backgroundImage = 'url("' + b.cover + '")'; }
+    }
+  }
+  window.NABD_applyContent = applyContent;
+  (function loadContent() {
+    try {
+      fetch('https://nabd-allugha.pages.dev/api/content?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.doc) { window.__NABD_DOC = j.doc; applyContent(j.doc); } })
+        .catch(function () {});
+    } catch (e) {}
+  })();
+
   function notesView() {
     var cards = D.booklets.map(function (b) {
       var pts = (b.points && b.points.length)
-        ? '<ul class="memo-list">' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
+        ? '<ul class="memo-list" data-bk-points>' + b.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
       var price = b.priceText
-        ? '<p class="price memo-price">' + b.priceText.lines.map(function (x) { return '<strong>' + esc(x) + '</strong>'; }).join('') + '</p>'
+        ? '<p class="price memo-price" data-bk-price>' + b.priceText.lines.map(function (x) { return '<strong>' + esc(x) + '</strong>'; }).join('') + '</p>'
         : (typeof b.price === 'number')
         ? '<p class="price"><strong>' + ar(b.price) + ' جنيه</strong><span class="small"> · ' + ar(b.pages) + ' صفحة</span></p>' +
           '<p class="small">' + esc((b.topics || []).join(' · ')) + '</p>' : '';
       var desc = b.desc ? '<p>' + esc(b.desc) + '</p>' : '';
       var ttl = b.points ? esc(b.title) : esc(b.title) + ' — ' + esc(b.grade);
-      return '<div class="card"><div class="booklet">' +
-        '<div class="cover"><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
-        '<div class="binfo"><h3>' + ttl + '</h3>' + desc + pts + price +
+      return '<div class="card" data-bk="' + esc(b.id) + '"><div class="booklet">' +
+        '<div class="cover" data-bk-cover><strong>' + esc(b.title) + '</strong><small>' + esc(b.grade) + '</small></div>' +
+        '<div class="binfo"><h3 data-bk-title>' + ttl + '</h3>' + desc + pts + price +
         '<a class="btn btn-sm" href="' + orderUrl(b) + '" rel="noopener">' + ICONS.wa + ' اطلب المذكرة</a>' +
         '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
         '</div></div></div>';
@@ -3528,6 +3587,7 @@
         }
       }
     }
+    try { if (window.__NABD_DOC) window.NABD_applyContent(window.__NABD_DOC); } catch (e) {}
     fixHashLinks(app);
     try { wireListen(); } catch (e) {}   /* العناصر اتولدت من جديد بعد الرسم — لازم نربطها */
     try { wireDict(); } catch (e) {}

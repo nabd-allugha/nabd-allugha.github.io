@@ -1193,3 +1193,10 @@ a.icon-btn:hover{text-decoration:none}
 .admin-link{margin:26px 0 6px;text-align:center}
 .admin-link a{font-size:12px;color:#8a94a6;text-decoration:none;border-bottom:1px dotted rgba(138,148,166,.6);padding-bottom:1px}
 .admin-link a:hover{color:var(--navy)}
+
+/* تاب المحتوى في لوحة الإدارة */
+.atabs{display:flex;gap:8px;margin:0 0 12px}
+.atab{border:1px solid rgba(32,56,100,.2);background:#fff;color:#203864;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13.5px;cursor:pointer}
+.atab.on{background:#203864;color:#fff;border-color:#203864}
+.citem{border:1px solid rgba(32,56,100,.14);border-radius:14px;padding:12px;margin:0 0 12px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.citem .cb-name{color:#203864;font-size:14px}
