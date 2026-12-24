@@ -1332,3 +1332,18 @@ a.icon-btn:hover{text-decoration:none}
 /* الرأي الجديد يلمع لمحة بعد الإرسال */
 .ritem.is-new{animation:rnew 2.4s ease-out}
 @keyframes rnew{0%{background:rgba(201,162,39,.22)}100%{background:transparent}}
+
+/* شيت مشاركة الدرس */
+.shsh-ov{position:fixed;inset:0;z-index:9000;background:rgba(15,26,48,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s ease}
+.shsh-ov.on{opacity:1}
+.shsh{width:100%;max-width:520px;background:#fffdf7;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(15,26,48,.18);transform:translateY(14px);transition:transform .18s ease;font-family:inherit;direction:rtl}
+.shsh-ov.on .shsh{transform:translateY(0)}
+.shsh-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}
+.shsh-h b{font-size:16px;color:#203864}
+.shsh-x{font-family:inherit;font-size:22px;line-height:1;color:#203864;background:transparent;border:0;cursor:pointer;padding:2px 8px}
+.shsh-g{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.shsh-b{display:flex;align-items:center;gap:8px;justify-content:center;min-height:46px;padding:10px 8px;border:1.5px solid rgba(32,56,100,.18);border-radius:12px;background:#fff;color:#203864;font-family:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.shsh-b:active{background:#f3f6fb}
+.shsh-i{font-size:17px;line-height:1}
+.shsh-t{white-space:nowrap}
+@media (min-width:420px){.shsh-g{grid-template-columns:repeat(4,1fr)}}
