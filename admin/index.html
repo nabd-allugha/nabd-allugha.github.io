@@ -115,6 +115,7 @@
     <div class="arow"><input class="rinput" id="rvKey" placeholder="مفتاح الردود (يتحفظ على الجهاز)" autocomplete="off">
       <button type="button" class="btn btn-sm" id="rvKeySave">حفظ المفتاح</button>
       <span class="rmsg" id="rvMsg"></span></div>
+    <div id="rvFilters" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"></div>
     <div id="rvList" class="rlist"></div>
     <h3 class="rhead" style="margin-top:16px">آراء ممسوحة (تقدر ترجّعها)</h3>
     <div id="rvArch" class="rlist"></div>
@@ -178,21 +179,58 @@
         });
       });
     }
+    var FILTERS=[['all','الكل'],['replied','المردود عليها'],['noreply','من غير رد'],['feat','المميزة'],['deleted','المحذوفة'],['hidden','المخفية']];
+    var curF='all', ALL=[], ARCH=[];
+    var fbar=document.getElementById('rvFilters');
+    function chip(on){
+      return 'style="font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;'+
+        (on?'background:#203864;color:#fff;border:1px solid #203864;font-weight:700':'background:#fff;color:#203864;border:1px solid #C9A227')+'"';
+    }
+    function counts(){
+      return {
+        all: ALL.length,
+        replied: ALL.filter(function(x){ return !!x.reply; }).length,
+        noreply: ALL.filter(function(x){ return !x.reply; }).length,
+        feat: ALL.filter(function(x){ return x.featured===true; }).length,
+        deleted: ARCH.length,
+        hidden: ALL.filter(function(x){ return x.hidden===true; }).length
+      };
+    }
+    function renderFilters(){
+      var c=counts();
+      fbar.innerHTML = FILTERS.map(function(f){
+        return '<button type="button" data-f="'+f[0]+'" '+(curF===f[0]?chip(true):chip(false))+'>'+f[1]+' ('+c[f[0]]+')</button>';
+      }).join('');
+      fbar.querySelectorAll('[data-f]').forEach(function(b){
+        b.addEventListener('click',function(){ curF=b.getAttribute('data-f'); paint(); });
+      });
+    }
+    function paint(){
+      renderFilters();
+      var show = (curF==='deleted') ? ARCH
+        : (curF==='all') ? ALL
+        : (curF==='replied') ? ALL.filter(function(x){ return !!x.reply; })
+        : (curF==='noreply') ? ALL.filter(function(x){ return !x.reply; })
+        : (curF==='feat') ? ALL.filter(function(x){ return x.featured===true; })
+        : ALL.filter(function(x){ return x.hidden===true; });
+      var isArch=(curF==='deleted');
+      arch.innerHTML = isArch ? (show.length ? show.map(function(it){
+          return '<div class="rcard" style="margin-bottom:10px"><div class="rname">'+esc(it.name||'طالب')+' <span class="hint">'+'★'.repeat(it.stars||0)+'</span></div>'+
+            '<div class="rtext">'+esc(it.text)+'</div>'+
+            '<div class="arow"><button type="button" class="btn btn-sm" data-act="restore" data-id="'+esc(it.id)+'">استرجاع</button></div></div>';
+        }).join('') : '<p class="rempty">مفيش آراء محذوفة.</p>') : '';
+      list.innerHTML = isArch ? '' : (show.length ? show.map(card).join('') : '<p class="rempty">مفيش آراء في الخانة دي.</p>');
+      if(!isArch) bind(list); else bind(arch);
+    }
     function load(){
       list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
-      if(!k()){ arch.innerHTML=''; list.innerHTML='<p class="rempty">حط مفتاح الردود عشان تشوف الآراء وتديرها.</p>'; return; }
+      if(!k()){ arch.innerHTML=''; fbar.innerHTML=''; list.innerHTML='<p class="rempty">حط مفتاح الردود عشان تشوف الآراء وتديرها.</p>'; return; }
       fetch(RVA+'/admin',{headers:{'Authorization':'Bearer '+k()},cache:'no-store'})
         .then(function(r){ return r.json(); })
         .then(function(j){
-          if(!j||!j.ok){ list.innerHTML='<p class="rempty">'+(j&&j.error==='unauthorized'?'المفتاح غلط.':'مش قادر أجيب الآراء.')+'</p>'; arch.innerHTML=''; return; }
-          var items=j.items||[], arcs=j.archive||[];
-          list.innerHTML = items.length ? items.map(card).join('') : '<p class="rempty">مفيش آراء.</p>';
-          arch.innerHTML = arcs.length ? arcs.map(function(it){
-            return '<div class="rcard" style="margin-bottom:10px"><div class="rname">'+esc(it.name||'طالب')+' <span class="hint">'+'★'.repeat(it.stars||0)+'</span></div>'+
-              '<div class="rtext">'+esc(it.text)+'</div>'+
-              '<div class="arow"><button type="button" class="btn btn-sm" data-act="restore" data-id="'+esc(it.id)+'">استرجاع</button></div></div>';
-          }).join('') : '<p class="rempty">مفيش آراء ممسوحة.</p>';
-          bind(list); bind(arch);
+          if(!j||!j.ok){ list.innerHTML='<p class="rempty">'+(j&&j.error==='unauthorized'?'المفتاح غلط.':'مش قادر أجيب الآراء.')+'</p>'; arch.innerHTML=''; fbar.innerHTML=''; return; }
+          ALL=j.items||[]; ARCH=j.archive||[];
+          paint();
         })
         .catch(function(){ list.innerHTML='<p class="rempty">مش قادر أوصل للخدمة من الشبكة دي.</p>'; arch.innerHTML=''; });
     }
