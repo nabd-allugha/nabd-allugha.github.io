@@ -1604,7 +1604,7 @@
           inner += '<div class="sharhaudio">' +
             '<button type="button" class="btn btn-sm btn-play" data-sharh-btn="1" data-lbl="' + _sl + '">' +
               secBtnText(_sl) + '</button>' +
-            '<audio class="sharh-audio" preload="metadata" src="' + esc(sec.audio) + '" hidden></audio>' +
+            '<audio class="sharh-audio" preload="metadata" src="' + esc(absSrc(sec.audio)) + '" hidden></audio>' +
             '</div>';
         }
         if (sec.blocks && sec.blocks.length) {
@@ -1967,6 +1967,16 @@
   }
 
   /* ---------- مشغّل الصوت ---------- */
+  var AUDIO_ORIGIN = 'https://nabd-allugha.github.io';
+  /* أي مسار صوت نسبي (audio/... أو /audio/...) يتحوّل لمسار مطلق على الموقع،
+     لأن التطبيق بيفتح الصفحة من appassets.androidplatform.net والمسار النسبي
+     بيتحوّل لعنوان مش موجود. */
+  function absSrc(u) {
+    if (!u) return u;
+    u = String(u);
+    if (/^(?:https?:)?\/\//i.test(u) || /^(?:data|blob):/i.test(u)) return u;
+    return AUDIO_ORIGIN + '/' + u.replace(/^\/+/, '');
+  }
   function audioPlayer(key, src, cls) {
     return '<div class="laudio" data-laudio data-lkey="' + esc(key) + '">' +
       '<button type="button" class="btn btn-sm la-play' + (cls ? ' ' + cls : '') + '" data-la-play>شغّل التسجيل</button>' +
@@ -1981,8 +1991,8 @@
           '<button type="button" data-la-spd="1.5">١٫٥×</button>' +
           '<button type="button" data-la-spd="2">٢×</button>' +
         '</span></span>' +
-      '<audio preload="metadata" playsinline data-la-audio data-lkey="' + esc(key) + '" src="' + esc(src) + '"></audio>' +
-      '<p class="small la-err" data-la-err hidden>التسجيل مش بيتحمّل على الشبكة دي. <a data-la-dl href="' + esc(src) + '" download>نزّل التسجيل</a> وشغّله من مشغّل التليفون، أو استعمل المشغّل تحت.</p>' +
+      '<audio preload="metadata" playsinline data-la-audio data-lkey="' + esc(key) + '" src="' + esc(absSrc(src)) + '"></audio>' +
+      '<p class="small la-err" data-la-err hidden>التسجيل مش بيتحمّل على الشبكة دي. <a data-la-dl href="' + esc(absSrc(src)) + '" download>نزّل التسجيل</a> وشغّله من مشغّل التليفون، أو استعمل المشغّل تحت.</p>' +
       '</div>';
   }
   function fmtTime(s) {
