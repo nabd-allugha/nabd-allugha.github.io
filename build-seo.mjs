@@ -1795,7 +1795,7 @@ function gstage(tid) {
 
     /* /pN/games/<رقم الدرس>/ — المسار اللي التطبيق نفسه بيربط عليه (#/grade/pN/games/i) */
     all.forEach((cur, i) => {
-      const rows = gamePages.filter((x) => x.gid === g.id && x.i === i);
+      const rows = [...new Map(gamePages.filter((x) => x.gid === g.id && x.i === i).map((x) => [x.tid, x])).values()];
       if (!rows.length) return;
       const dir = g.id + '/games/' + i;
       fs.mkdirSync(dir, { recursive: true });
@@ -1815,7 +1815,7 @@ function gstage(tid) {
     });
 
     /* /pN/games/ */
-    const mine = gamePages.filter((x) => x.gid === g.id);
+    const mine = [...new Map(gamePages.filter((x) => x.gid === g.id).map((x) => [x.tid + '|' + x.i, x])).values()];
     const byType = Object.keys(ALLTYPES).map((tid) => {
       const rows = mine.filter((x) => x.tid === tid);
       if (!rows.length) return '';
