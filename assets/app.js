@@ -2966,10 +2966,20 @@
   window.NABD_applyContent = applyContent;
   (function loadContent() {
     try {
-      fetch('https://nabd-allugha.pages.dev/api/content?t=' + Date.now(), { cache: 'no-store' })
+      /* الخدمة الأساسية: Worker (workers.dev) — والاحتياطي pages.dev */
+      var _wc = 'https://nabd-reviews.nabd-allugha.workers.dev/content?t=' + Date.now();
+      var _pc = 'https://nabd-allugha.pages.dev/api/content?t=' + Date.now();
+      fetch(_wc, { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(function (j) { if (j && j.doc) { window.__NABD_DOC = j.doc; applyContent(j.doc); } })
-        .catch(function () {});
+        .then(function (j) {
+          if (j && j.doc) { window.__NABD_DOC = j.doc; applyContent(j.doc); return; }
+          return fetch(_pc, { cache: 'no-store' }).then(function (r) { return r.json(); })
+            .then(function (k) { if (k && k.doc) { window.__NABD_DOC = k.doc; applyContent(k.doc); } });
+        })
+        .catch(function () {
+          fetch(_pc, { cache: 'no-store' }).then(function (r) { return r.json(); })
+            .then(function (k) { if (k && k.doc) { window.__NABD_DOC = k.doc; applyContent(k.doc); } }).catch(function () {});
+        });
     } catch (e) {}
   })();
 
