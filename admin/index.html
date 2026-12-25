@@ -115,6 +115,14 @@
     <div class="arow"><input class="rinput" id="rvKey" placeholder="مفتاح الردود (يتحفظ على الجهاز)" autocomplete="off">
       <button type="button" class="btn btn-sm" id="rvKeySave">حفظ المفتاح</button>
       <span class="rmsg" id="rvMsg"></span></div>
+    <div class="rcard" id="stBox" style="margin:0 0 10px;background:#FDF2DC;border:1px solid #C9A227" hidden>
+      <h3 style="margin:0 0 6px;font-size:15px">فتحات الموقع</h3>
+      <div class="arow" style="gap:16px">
+        <span class="rtext">النهاردة: <b id="stToday">—</b></span>
+        <span class="rtext">آخر ٧ أيام: <b id="stWeek">—</b></span>
+      </div>
+      <p class="hint" style="margin:6px 0 0">من غير فتحات جهازك ومتصفحات الاختبار.</p>
+    </div>
     <div id="rvFilters" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"></div>
     <div id="rvList" class="rlist"></div>
     <h3 class="rhead" style="margin-top:16px">آراء ممسوحة (تقدر ترجّعها)</h3>
@@ -223,15 +231,30 @@
       list.innerHTML = isArch ? '' : (show.length ? show.map(card).join('') : '<p class="rempty">مفيش آراء في الخانة دي.</p>');
       if(!isArch) bind(list); else bind(arch);
     }
+    var stBox=document.getElementById('stBox'), stToday=document.getElementById('stToday'), stWeek=document.getElementById('stWeek');
+    function loadStats(){
+      if(!k()||!stBox) return;
+      fetch(RVA+'/stats?days=7',{headers:{'Authorization':'Bearer '+k()},cache:'no-store'})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(!j||!j.ok){ stBox.hidden=true; return; }
+          var today=new Date(Date.now()+2*3600e3).toISOString().slice(0,10);
+          var d=(j.byDay&&j.byDay[today])||{};
+          stToday.textContent=String(d.pageviews||0);
+          stWeek.textContent=String((j.totals&&j.totals.pageviews)||0);
+          stBox.hidden=false;
+        })
+        .catch(function(){ stBox.hidden=true; });
+    }
     function load(){
       list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
-      if(!k()){ arch.innerHTML=''; fbar.innerHTML=''; list.innerHTML='<p class="rempty">حط مفتاح الردود عشان تشوف الآراء وتديرها.</p>'; return; }
+      if(!k()){ arch.innerHTML=''; fbar.innerHTML=''; if(stBox) stBox.hidden=true; list.innerHTML='<p class="rempty">حط مفتاح الردود عشان تشوف الآراء وتديرها.</p>'; return; }
       fetch(RVA+'/admin',{headers:{'Authorization':'Bearer '+k()},cache:'no-store'})
         .then(function(r){ return r.json(); })
         .then(function(j){
           if(!j||!j.ok){ list.innerHTML='<p class="rempty">'+(j&&j.error==='unauthorized'?'المفتاح غلط.':'مش قادر أجيب الآراء.')+'</p>'; arch.innerHTML=''; fbar.innerHTML=''; return; }
           ALL=j.items||[]; ARCH=j.archive||[];
-          paint();
+          paint(); loadStats();
         })
         .catch(function(){ list.innerHTML='<p class="rempty">مش قادر أوصل للخدمة من الشبكة دي.</p>'; arch.innerHTML=''; });
     }
