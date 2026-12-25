@@ -1364,3 +1364,8 @@ a.icon-btn:hover{text-decoration:none}
 .shsh-sb:active{background:rgba(255,255,255,.14)}
 .shsh-sb .shsh-i{width:28px;height:28px;flex:0 0 28px}
 .shsh-sb .shsh-i svg{width:16px;height:16px}
+
+/* تبويبات الأذكار: ٣ في الصف الأول و٢ في التاني — ومسافة واضحة تحت خانة البحث */
+.athkar-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 12px}
+.athkar-tabs .atab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:9px 6px;font-size:13px}
+@media (max-width:359px){.athkar-tabs .atab{font-size:12px;padding:8px 4px}}
