@@ -1371,6 +1371,19 @@ try {
   fs.writeFileSync('assets/gcounts.js', 'window.NABD_GAME_COUNTS=' + JSON.stringify(GCOUNT) + ';\n');
   global.__GCOUNT = { stored: storedCount, pages: pageCount, total: GCOUNT };
   console.log('GAME COUNTS: ' + JSON.stringify(GCOUNT));
+  /* فهرس الألعاب لكل درس — عشان تبويب الألعاب يعرض العدد الحقيقي ووصلات الصفحات */
+  try {
+    const GINDEX = {};
+    Object.keys(GAMEQ).forEach((k) => {
+      const p = k.split('|'), tid = p[0], gid = p[1], idx = p[2];
+      const key = gid + ':' + idx;
+      if (!GINDEX[key]) GINDEX[key] = { n: 0, t: [] };
+      GINDEX[key].n++;
+      GINDEX[key].t.push(tid);
+    });
+    fs.writeFileSync('assets/gindex.js', 'window.NABD_GAME_INDEX=' + JSON.stringify(GINDEX) + ';\n');
+    console.log('GAME INDEX: ' + Object.keys(GINDEX).length + ' درس');
+  } catch (e) { console.log('GINDEX: ' + e.message); }
 } catch (e) { console.log('GCOUNT: ' + e.message); }
 
 const qList = (items) => items.map((it, k) => '<div class="sq"><p><strong>' + ar(k + 1) + '.</strong> ' + qmd(it.q) + '</p><ul>' +

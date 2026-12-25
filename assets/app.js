@@ -1516,7 +1516,9 @@
       (l.author ? '<p class="page-author">' + esc(l.author) + '</p>' : '') +
       nameBlock() +
       '<div class="quick">' +
-        (c && gameData(l) ? '<button type="button" class="btn btn-sm btn-play" data-play="1">العب على الدرس دا</button>' : '') +
+        ((window.NABD_GAME_INDEX || {})[gid + ':' + i]
+          ? '<a class="btn btn-sm btn-play" href="' + SITE + '/' + gid + '/games/' + i + '/">العب على الدرس دا</a>'
+          : (c && gameData(l) ? '<button type="button" class="btn btn-sm btn-play" data-play="1">العب على الدرس دا</button>' : '')) +
         (g.book ? '<a class="btn btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
         (g.group ? '<a class="btn btn-line btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
       '</div>';
@@ -2424,6 +2426,13 @@
     return arr;
   }
 
+  /* فهرس الألعاب: window.NABD_GAME_INDEX = {"p3:0": {n:13, t:["match",...]}} — بيتولّد وقت البناء
+     من نفس اللعبات اللي ليها صفحات تحت /games/<type>/<gid>/<idx>/ */
+  function gameIndexRec(gid, i) {
+    var ix = window.NABD_GAME_INDEX;
+    return (ix && ix[gid + ':' + i]) || null;
+  }
+
   function gamesTab(g) {
     var out = '';
     var flat = gradeFlat(g);
@@ -2432,13 +2441,17 @@
       var rows = '';
       flat.forEach(function (x) {
         if (x.u !== u) return;
+        var rec = gameIndexRec(g.id, x.i);
         var gs = gamesFor(x.l);
-        if (!gs.length) return;
+        var n = rec && rec.n ? rec.n : gs.length;
+        if (!n) return;
         any++;
-        var labels = gs.map(function (g) { return gameIcon(g.type) + esc(gameLabel(g.type)); }).join('');
-        rows += '<li><a class="rowlink" href="#/grade/' + g.id + '/games/' + x.i + '">' +
+        var labels = (rec && rec.t && rec.t.length)
+          ? rec.t.map(function (t) { return gameIcon(t) + esc(gameLabel(t)); }).join('')
+          : gs.map(function (gm) { return gameIcon(gm.type) + esc(gameLabel(gm.type)); }).join('');
+        rows += '<li><a class="rowlink" href="' + SITE + '/' + g.id + '/games/' + x.i + '/">' +
           '<span class="rl-t">' + esc(x.l.title) + '</span>' +
-          '<span class="rl-m">' + arCount(gs.length,'game') + ' — ' + labels + '</span></a></li>';
+          '<span class="rl-m">' + arCount(n,'game') + ' — ' + labels + '</span></a></li>';
       });
       if (rows) out += '<div class="unit open"><div class="unit-head static"><span class="utitle">' + esc(u.title) + '</span>' +
         '<span class="ucount">' + ar((rows.match(/rowlink/g) || []).length) + ' ألعاب</span></div>' +
@@ -2529,15 +2542,28 @@
 
   function gameOne(g, sub) {
     var flat = gradeFlat(g);
-    var x = flat[parseInt(sub, 10)];
+    var i0 = parseInt(sub, 10);
+    var x = flat[i0];
     if (!x) return notFound();
     var gs = gamesFor(x.l);
-    window.__nabdGameCtx = { grade: g.id, lesson: x.l.title, index: parseInt(sub, 10) };
+    var rec = gameIndexRec(g.id, i0);
+    window.__nabdGameCtx = { grade: g.id, lesson: x.l.title, index: i0 };
     window.__nabdAutoStart = true;
-    return '<div class="view">' + backToTab(g, 'games') +
+    var head = '<div class="view">' + backToTab(g, 'games') +
       '<p class="crumbs"><a href="#/grade/' + g.id + '/games">الألعاب</a> / ' + esc(x.l.title) + '</p>' +
       '<h1 class="page-title">' + esc(x.l.title) + '</h1>' +
-      '<p class="page-sub">' + arCount(gs.length,'game') + ' · ' + esc(x.u.title) + '</p>' +
+      '<p class="page-sub">' + arCount((rec && rec.n) || gs.length, 'game') + ' · ' + esc(x.u.title) + '</p>';
+    /* عندنا فهرس الصفحات: بنعرض كل لعبة بلينك لصفحتها الحقيقية */
+    if (rec && rec.t && rec.t.length) {
+      var cards = rec.t.map(function (t) {
+        return '<li><a class="rowlink" href="' + SITE + '/games/' + t + '/' + g.id + '/' + i0 + '/">' +
+          '<span class="rl-t">' + gameIcon(t) + ' ' + esc(gameLabel(t)) + '</span>' +
+          '<span class="rl-m">صفحة اللعبة</span></a></li>';
+      }).join('');
+      return head + '<section class="section"><div class="card"><ul class="rowlist">' + cards + '</ul></div></section>' +
+        '<p class="quick"><a class="btn btn-sm" href="' + SITE + '/' + g.id + '/games/' + i0 + '/">صفحة ألعاب الدرس كاملة</a></p></div>';
+    }
+    return head +
       (gs.length ? gameSection(x.l) : '<div class="note">' + ICONS.info + '<span>ألعاب هذا الدرس قيد الإعداد.</span></div>') +
       '</div>';
   }
@@ -4124,12 +4150,22 @@
       }
     }
     /* صفحة درس أو لعبة: بنحمّل شريحة الدرس بس. صفحة الصف مش محتاجة محتوى الدروس */
-    var needL = (parts[0] === 'lesson' && parts[1] && parts[2] != null) ? [parts[1], parts[2]]
-      : (parts[0] === 'games' && parts[2] && parts[3] != null ? [parts[2], parts[3]] : null);
+    var needL = (parts[0] === 'lesson' && parts[1] && parts[2] != null) ? [parts[1], parts[2]] : null;
     if (needL && !lessonReady(needL[0], needL[1])) {
       if (app && !app.querySelector('.q-loading')) app.innerHTML = '<div class="view q-loading"><p class="page-sub">بنجهّز الدرس…</p></div>';
       loadLesson(needL[0], needL[1], render);
       return;
+    }
+    /* تبويب الألعاب وصفحة ألعاب الدرس وصفحة الدرس: فهرس الألعاب بيتحمّل الأول */
+    if ((parts[0] === 'grade' && parts[2] === 'games') || parts[0] === 'lesson') {
+      if (!window.NABD_GAME_INDEX) {
+        if (app && !app.querySelector('.q-loading')) app.innerHTML = '<div class="view q-loading"><p class="page-sub">بنجهّز الألعاب…</p></div>';
+        var _gixDone = false;
+        var _gixGo = function () { if (_gixDone) return; _gixDone = true; render(); };
+        ensureScript('NABD_GAME_INDEX', '/assets/gindex.js', _gixGo);
+        setTimeout(_gixGo, 2500);
+        return;
+      }
     }
     /* بنك الأسئلة مقسّم: بنحمّل شريحة الصفحة قبل الرسم (زي بيانات الصف بالظبط) */
     var _miss = quizChunkNeeded(parts);
