@@ -4183,12 +4183,17 @@
           if (!window.NABD_GAME_INDEX) window.__NABD_GIX_FAILED = true;
           render();
         };
-        var _gixEl = document.createElement('script');
-        _gixEl.src = SITE + '/assets/gindex.js' + (window.NABD_DV ? '?v=' + window.NABD_DV : '');
-        _gixEl.onload = function () { _gixGo(true); };
-        _gixEl.onerror = function () { _gixGo(false); };
-        document.head.appendChild(_gixEl);
-        setTimeout(function () { _gixGo(false); }, 4000);
+        /* بنجرّب المسار المحلي الأول (شغال أوفلاين + جوه التطبيق بعد المزامنة)،
+           ولو فشل نجرّب الدومين المطلق (الـWebView بيفتح من origin مختلف) */
+        var _gixTry = function (src, isLast) {
+          var el = document.createElement('script');
+          el.src = src;
+          el.onload = function () { _gixGo(true); };
+          el.onerror = function () { if (isLast) { _gixGo(false); } else { _gixTry(SITE + '/assets/gindex.js' + (window.NABD_DV ? '?v=' + window.NABD_DV : ''), true); } };
+          document.head.appendChild(el);
+        };
+        _gixTry('/assets/gindex.js' + (window.NABD_DV ? '?v=' + window.NABD_DV : ''), false);
+        setTimeout(function () { _gixGo(false); }, 6000);
         return;
       }
     }
