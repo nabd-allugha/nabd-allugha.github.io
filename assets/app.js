@@ -2457,7 +2457,14 @@
         '<span class="ucount">' + ar((rows.match(/rowlink/g) || []).length) + ' ألعاب</span></div>' +
         '<div class="unit-body"><ul class="rowlist">' + rows + '</ul></div></div>';
     });
-    if (!any) return '<section class="section"><div class="note">' + ICONS.info + '<span>ألعاب هذا الصف قيد الإعداد.</span></div></section>';
+    if (!any) {
+      if (window.__NABD_GIX_FAILED) {
+        return '<section class="section"><div class="note">' + ICONS.info +
+          '<span>مش قادرين نحمّل ألعاب الصف دلوقتي. ' +
+          '<a href="' + SITE + '/' + g.id + '/games/">افتح صفحة الألعاب على الموقع</a>.</span></div></section>';
+      }
+      return '<section class="section"><div class="note">' + ICONS.info + '<span>ألعاب هذا الصف قيد الإعداد.</span></div></section>';
+    }
     return '<section class="section"><div class="section-head"><h2>ألعاب الصف</h2><span class="hint">أربع ألعاب أو أكثر على كل درس، وكل لعبة على محتوى الدرس نفسه</span></div>' + out + '</section>';
   }
 
@@ -4162,14 +4169,26 @@
       loadLesson(needL[0], needL[1], render);
       return;
     }
-    /* تبويب الألعاب وصفحة ألعاب الدرس وصفحة الدرس: فهرس الألعاب بيتحمّل الأول */
+    /* تبويب الألعاب وصفحة ألعاب الدرس وصفحة الدرس: فهرس الألعاب بيتحمّل الأول.
+       اللينك مطلق على الدومين مش نسبي — جوه التطبيق الـWebView بيفتح من origin مختلف
+       (appassets) فالمسار النسبي بيروح لملف مش موجود ويعلّق الصفحة. ولو التحميل فشل
+       فيه حالة خطأ بعد ٤ ثواني بدل ما تفضل «بنجهّز الألعاب…» للأبد. */
     if ((parts[0] === 'grade' && parts[2] === 'games') || parts[0] === 'lesson') {
-      if (!window.NABD_GAME_INDEX) {
+      if (!window.NABD_GAME_INDEX && !window.__NABD_GIX_FAILED) {
         if (app && !app.querySelector('.q-loading')) app.innerHTML = '<div class="view q-loading"><p class="page-sub">بنجهّز الألعاب…</p></div>';
         var _gixDone = false;
-        var _gixGo = function () { if (_gixDone) return; _gixDone = true; render(); };
-        ensureScript('NABD_GAME_INDEX', '/assets/gindex.js', _gixGo);
-        setTimeout(_gixGo, 2500);
+        var _gixGo = function (ok) {
+          if (_gixDone) return;
+          _gixDone = true;
+          if (!window.NABD_GAME_INDEX) window.__NABD_GIX_FAILED = true;
+          render();
+        };
+        var _gixEl = document.createElement('script');
+        _gixEl.src = SITE + '/assets/gindex.js' + (window.NABD_DV ? '?v=' + window.NABD_DV : '');
+        _gixEl.onload = function () { _gixGo(true); };
+        _gixEl.onerror = function () { _gixGo(false); };
+        document.head.appendChild(_gixEl);
+        setTimeout(function () { _gixGo(false); }, 4000);
         return;
       }
     }
