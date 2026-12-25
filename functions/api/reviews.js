@@ -32,9 +32,16 @@ export async function onRequestPost({ request, env }) {
      الحارس الوحيد: نفس النص بالحرف (بعد trim وتوحيد المسافات وتجاهل التشكيل) خلال ٣٠ ثانية. */
   const norm = (t) => String(t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/\s+/g, ' ').trim();
   const ip = request.headers.get('CF-Connecting-IP') || '';
+  /* cid = معرّف الجهاز للرأي: يمنع التكرار لما التطبيق يعيد الإرسال من الطابور */
+  const cid = clean(b.cid, 60);
   const item = { id: newId(), name: name || 'طالب', stars: stars, text: text, ts: Date.now(), approved: true, reply: null };
+  if (cid) item.cid = cid;
   try {
     const { items: cur } = await readAll(env);
+    if (cid) {
+      const same = (cur || []).find((x) => x && x.cid === cid);
+      if (same) return json({ ok: true, item: same, already: true }, 200, origin);
+    }
     const dup = (cur || []).some((x) => x && norm(x.text) === norm(text) && (Date.now() - (x.ts || 0)) < 30 * 1000);
     if (dup) return json({ ok: false, error: 'duplicate' }, 409, origin);
   } catch (e) { /* لو القراءة فشلت، نكمل عادي */ }
