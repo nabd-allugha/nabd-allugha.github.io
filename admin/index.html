@@ -364,6 +364,9 @@
     }).catch(function(){});
   }
   function show(on){ panel.hidden=!on; lf.hidden=on; }
+  function rvKey(){ try{ return localStorage.getItem('nabd_rv_key')||''; }catch(e){ return ''; } }
+  /* مفتاح الردود هو بيانات الدخول الموحّدة: لو موجود، اللوحة تفتح على طول من غير كلمة سر */
+  if(rvKey()){ try{ show(true); }catch(e){} }
   lf.addEventListener('submit',function(e){
     e.preventDefault();
     var p=lpw.value||'';
@@ -382,7 +385,12 @@
         try{ show(true); }catch(e){}
       });
   });
-  document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} show(false); });
+  document.getElementById('out').addEventListener('click',function(){
+    settok('');
+    try{ localStorage.removeItem('nabd:adminUnlocked'); localStorage.removeItem('nabd_rv_key'); }catch(e){}
+    show(false);
+    var kf=document.getElementById('rvKey'); if(kf) kf.value='';
+  });
   if(tok()) load();
 })();
 </script>
