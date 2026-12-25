@@ -1155,7 +1155,8 @@ a.icon-btn:hover{text-decoration:none}
   .brand-text strong{font-size:16.5px;white-space:nowrap}
   .brand-text small{font-size:11.5px;white-space:nowrap}
 }
-@media (max-width:372px){
+/* الهيدر: مقاس الاسم ثابت من 344px وفوق — عشان مايتغيّرش لوحده لما عرض الشاشة يتحرك بكسل أو اتنين */
+@media (max-width:344px){
   .site-head{gap:6px;padding-left:8px;padding-right:8px;padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:5px}
   .head-actions{gap:4px}
   .icon-btn{width:32px;height:32px}
@@ -1164,6 +1165,7 @@ a.icon-btn:hover{text-decoration:none}
   .brand-text strong{font-size:15.5px}
   .brand-text small{font-size:11px}
 }
+.brand-text strong,.brand-text small{overflow:hidden;text-overflow:ellipsis}
 
 /* إعلان المذكرات في الرئيسية — سطر قصير وزرار */
 .memo-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
