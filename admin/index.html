@@ -108,6 +108,65 @@
     <div class="arow"><button type="button" class="btn btn-sm" id="twSave">انشر التعليق</button><span class="rmsg" id="twMsg"></span></div>
   </div>
   <div id="alist" class="rlist"></div>
+
+  <div class="rcard" style="margin-top:14px">
+    <h3 class="rhead">الآراء والردود — الخدمة الجديدة</h3>
+    <p class="hint" style="margin:0 0 8px">الردود بتظهر للطلبة تحت الرأي على الموقع وفي التطبيق.</p>
+    <div class="arow"><input class="rinput" id="rvKey" placeholder="مفتاح الردود (يتحفظ على الجهاز)" autocomplete="off">
+      <button type="button" class="btn btn-sm" id="rvKeySave">حفظ المفتاح</button>
+      <span class="rmsg" id="rvMsg"></span></div>
+    <div id="rvList" class="rlist"></div>
+  </div>
+  <script>
+  (function(){
+    var RVA='https://nabd-reviews.nabd-allugha.workers.dev';
+    var KEY='nabd_rv_key';
+    var list=document.getElementById('rvList'), msg=document.getElementById('rvMsg'),
+        inp=document.getElementById('rvKey'), save=document.getElementById('rvKeySave');
+    if(!list) return;
+    function k(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
+    function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    try{ inp.value=k(); }catch(e){}
+    save.addEventListener('click',function(){ try{ localStorage.setItem(KEY, inp.value.trim()); msg.className='rmsg ok'; msg.textContent='اتحفظ.'; }catch(e){} });
+    function render(items){
+      if(!items.length){ list.innerHTML='<p class="rempty">مفيش آراء.</p>'; return; }
+      var h='';
+      items.forEach(function(it){
+        h+='<div class="rcard" style="margin-bottom:10px">'+
+           '<div class="rname">'+esc(it.name||'طالب')+' <span class="hint">'+'★'.repeat(it.stars||0)+'</span></div>'+
+           '<div class="rtext">'+esc(it.text)+'</div>'+
+           (it.reply?'<div class="rmsg ok" style="display:block">ردّك: '+esc(it.reply)+'</div>':'')+
+           '<div class="arow"><input class="rinput" data-rid="'+esc(it.id)+'" placeholder="اكتب ردّك هنا"><button type="button" class="btn btn-sm" data-send="'+esc(it.id)+'">رد</button></div>'+
+           '</div>';
+      });
+      list.innerHTML=h;
+      list.querySelectorAll('[data-send]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var rid=b.getAttribute('data-send');
+          var field=list.querySelector('[data-rid="'+rid+'"]');
+          var val=(field&&field.value||'').trim();
+          if(!k()){ msg.className='rmsg err'; msg.textContent='حط مفتاح الردود الأول.'; return; }
+          b.disabled=true;
+          fetch(RVA+'/api/reply',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k()},body:JSON.stringify({id:rid,reply:val})})
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+              b.disabled=false;
+              if(j&&j.ok){ msg.className='rmsg ok'; msg.textContent='الرد اتنشر.'; load(); }
+              else { msg.className='rmsg err'; msg.textContent=(j&&j.error==='unauthorized')?'المفتاح غلط.':'ماحصلش — جرّب تاني.'; }
+            })
+            .catch(function(){ b.disabled=false; msg.className='rmsg err'; msg.textContent='مش قادر أوصل للخدمة من الشبكة دي.'; });
+        });
+      });
+    }
+    function load(){
+      list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
+      fetch(RVA+'/api/reviews?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); })
+        .then(function(j){ render((j&&j.items)||[]); })
+        .catch(function(){ list.innerHTML='<p class="rempty">مش قادر أوصل للخدمة من الشبكة دي.</p>'; });
+    }
+    load();
+  })();
+  </script>
   <div id="cpanel" hidden>
     <div class="rcard">
       <h3 style="margin:0 0 4px;font-size:15px">إعلان الرئيسية</h3>
