@@ -116,53 +116,85 @@
       <button type="button" class="btn btn-sm" id="rvKeySave">حفظ المفتاح</button>
       <span class="rmsg" id="rvMsg"></span></div>
     <div id="rvList" class="rlist"></div>
+    <h3 class="rhead" style="margin-top:16px">آراء ممسوحة (تقدر ترجّعها)</h3>
+    <div id="rvArch" class="rlist"></div>
   </div>
   <script>
   (function(){
     var RVA='https://nabd-reviews.nabd-allugha.workers.dev';
     var KEY='nabd_rv_key';
-    var list=document.getElementById('rvList'), msg=document.getElementById('rvMsg'),
-        inp=document.getElementById('rvKey'), save=document.getElementById('rvKeySave');
+    var list=document.getElementById('rvList'), arch=document.getElementById('rvArch'),
+        msg=document.getElementById('rvMsg'), inp=document.getElementById('rvKey'), save=document.getElementById('rvKeySave');
     if(!list) return;
     function k(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
     function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
     try{ inp.value=k(); }catch(e){}
-    save.addEventListener('click',function(){ try{ localStorage.setItem(KEY, inp.value.trim()); msg.className='rmsg ok'; msg.textContent='اتحفظ.'; }catch(e){} });
-    function render(items){
-      if(!items.length){ list.innerHTML='<p class="rempty">مفيش آراء.</p>'; return; }
-      var h='';
-      items.forEach(function(it){
-        h+='<div class="rcard" style="margin-bottom:10px">'+
-           '<div class="rname">'+esc(it.name||'طالب')+' <span class="hint">'+'★'.repeat(it.stars||0)+'</span></div>'+
-           '<div class="rtext">'+esc(it.text)+'</div>'+
-           (it.reply?'<div class="rmsg ok" style="display:block">ردّك: '+esc(it.reply)+'</div>':'')+
-           '<div class="arow"><input class="rinput" data-rid="'+esc(it.id)+'" placeholder="اكتب ردّك هنا"><button type="button" class="btn btn-sm" data-send="'+esc(it.id)+'">رد</button></div>'+
-           '</div>';
-      });
-      list.innerHTML=h;
-      list.querySelectorAll('[data-send]').forEach(function(b){
+    save.addEventListener('click',function(){ try{ localStorage.setItem(KEY, inp.value.trim()); msg.className='rmsg ok'; msg.textContent='اتحفظ.'; load(); }catch(e){} });
+    function say(t,err){ msg.className='rmsg '+(err?'err':'ok'); msg.textContent=t; }
+    function admin(body){
+      return fetch(RVA+'/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k()},body:JSON.stringify(body)})
+        .then(function(r){ return r.json(); });
+    }
+    function card(it){
+      var h='<div class="rcard" style="margin-bottom:10px">'+
+        '<div class="rname">'+esc(it.name||'طالب')+' <span class="hint">'+'★'.repeat(it.stars||0)+'</span>'+
+        (it.hidden?' <span class="rmsg err" style="display:inline">مخفي</span>':'')+
+        (it.featured?' <span class="rmsg ok" style="display:inline">مميز</span>':'')+'</div>'+
+        '<div class="rtext">'+esc(it.text)+'</div>'+
+        (it.reply?'<div class="rreply" style="margin:8px 0"><b>ردّك</b><p>'+esc(it.reply)+'</p></div>':'')+
+        '<div class="arow"><input class="rinput" data-rid="'+esc(it.id)+'" placeholder="اكتب ردّك هنا" value="'+esc(it.reply||'')+'">'+
+        '<button type="button" class="btn btn-sm" data-act="reply" data-id="'+esc(it.id)+'">حفظ الرد</button>'+
+        (it.reply?'<button type="button" class="btn btn-line btn-sm" data-act="unreply" data-id="'+esc(it.id)+'">شيل الرد</button>':'')+'</div>'+
+        '<div class="arow">'+
+        '<button type="button" class="btn btn-line btn-sm" data-act="'+(it.hidden?'show':'hide')+'" data-id="'+esc(it.id)+'">'+(it.hidden?'إظهار':'إخفاء من الموقع')+'</button>'+
+        '<button type="button" class="btn btn-line btn-sm" data-act="'+(it.featured?'unfeat':'feat')+'" data-id="'+esc(it.id)+'">'+(it.featured?'إلغاء التمييز':'☆ خليه مميز')+'</button>'+
+        '<button type="button" class="btn btn-line btn-sm" data-act="del" data-id="'+esc(it.id)+'">مسح الرأي</button>'+
+        '</div></div>';
+      return h;
+    }
+    function bind(scope){
+      scope.querySelectorAll('[data-act]').forEach(function(b){
         b.addEventListener('click',function(){
-          var rid=b.getAttribute('data-send');
-          var field=list.querySelector('[data-rid="'+rid+'"]');
-          var val=(field&&field.value||'').trim();
-          if(!k()){ msg.className='rmsg err'; msg.textContent='حط مفتاح الردود الأول.'; return; }
+          if(!k()){ say('حط مفتاح الردود الأول.',1); return; }
+          var id=b.getAttribute('data-id'), act=b.getAttribute('data-act');
           b.disabled=true;
-          fetch(RVA+'/reply',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k()},body:JSON.stringify({id:rid,reply:val})})
-            .then(function(r){ return r.json(); })
-            .then(function(j){
-              b.disabled=false;
-              if(j&&j.ok){ msg.className='rmsg ok'; msg.textContent='الرد اتنشر.'; load(); }
-              else { msg.className='rmsg err'; msg.textContent=(j&&j.error==='unauthorized')?'المفتاح غلط.':'ماحصلش — جرّب تاني.'; }
+          var p;
+          if(act==='reply'||act==='unreply'){
+            var f=scope.querySelector('[data-rid="'+id+'"]');
+            var val=(act==='unreply')?'':((f&&f.value||'').trim());
+            p=admin({action:'patch',id:id,reply:val});
+          } else if(act==='hide'){ p=admin({action:'patch',id:id,hidden:true}); }
+          else if(act==='show'){ p=admin({action:'patch',id:id,hidden:false}); }
+          else if(act==='feat'){ p=admin({action:'patch',id:id,featured:true}); }
+          else if(act==='unfeat'){ p=admin({action:'patch',id:id,featured:false}); }
+          else if(act==='del'){ p=admin({action:'delete',id:id}); }
+          else if(act==='restore'){ p=admin({action:'restore',id:id}); }
+          else { b.disabled=false; return; }
+          p.then(function(j){ b.disabled=false;
+              if(j&&j.ok){ say('اتنفّذ.',0); load(); }
+              else { say((j&&j.error==='unauthorized')?'المفتاح غلط.':'ماحصلش — جرّب تاني.',1); }
             })
-            .catch(function(){ b.disabled=false; msg.className='rmsg err'; msg.textContent='مش قادر أوصل للخدمة من الشبكة دي.'; });
+           .catch(function(){ b.disabled=false; say('مش قادر أوصل للخدمة من الشبكة دي.',1); });
         });
       });
     }
     function load(){
       list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
-      fetch(RVA+'/r?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); })
-        .then(function(j){ render((j&&j.items)||[]); })
-        .catch(function(){ list.innerHTML='<p class="rempty">مش قادر أوصل للخدمة من الشبكة دي.</p>'; });
+      if(!k()){ arch.innerHTML=''; list.innerHTML='<p class="rempty">حط مفتاح الردود عشان تشوف الآراء وتديرها.</p>'; return; }
+      fetch(RVA+'/admin',{headers:{'Authorization':'Bearer '+k()},cache:'no-store'})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(!j||!j.ok){ list.innerHTML='<p class="rempty">'+(j&&j.error==='unauthorized'?'المفتاح غلط.':'مش قادر أجيب الآراء.')+'</p>'; arch.innerHTML=''; return; }
+          var items=j.items||[], arcs=j.archive||[];
+          list.innerHTML = items.length ? items.map(card).join('') : '<p class="rempty">مفيش آراء.</p>';
+          arch.innerHTML = arcs.length ? arcs.map(function(it){
+            return '<div class="rcard" style="margin-bottom:10px"><div class="rname">'+esc(it.name||'طالب')+' <span class="hint">'+'★'.repeat(it.stars||0)+'</span></div>'+
+              '<div class="rtext">'+esc(it.text)+'</div>'+
+              '<div class="arow"><button type="button" class="btn btn-sm" data-act="restore" data-id="'+esc(it.id)+'">استرجاع</button></div></div>';
+          }).join('') : '<p class="rempty">مفيش آراء ممسوحة.</p>';
+          bind(list); bind(arch);
+        })
+        .catch(function(){ list.innerHTML='<p class="rempty">مش قادر أوصل للخدمة من الشبكة دي.</p>'; arch.innerHTML=''; });
     }
     load();
   })();
