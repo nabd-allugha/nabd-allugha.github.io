@@ -189,6 +189,7 @@
 <script>
 (function(){
   var API='https://nabd-allugha.pages.dev/api/admin';
+  var NETMSG="مش قادر أوصل لخدمة التحرير من الشبكة دي (الخدمة على pages.dev). الردود على الآراء شغالة تحت.";
   var KEY='nabd_admin_token';
   var lf=document.getElementById('lf'), lpw=document.getElementById('lpw'), lmsg=document.getElementById('lmsg'), lsub=document.getElementById('lsub');
   var panel=document.getElementById('panel'), alist=document.getElementById('alist'), cnt=document.getElementById('count');
@@ -254,7 +255,7 @@
           var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
           say('بنحفظ…');
           call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
-            .catch(function(){ say('مشكلة اتصال',1); });
+            .catch(function(){ say(NETMSG,1); });
         });
         var clr=n.querySelector('.js-clear');
         if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
@@ -281,7 +282,7 @@
           call({action:'restore',id:aid}).then(function(o){
             if(o.ok&&o.j.ok){ load(); }
             else { am.className='rmsg js-am err'; am.textContent='ماحصلش'; }
-          }).catch(function(){ am.className='rmsg js-am err'; am.textContent='مشكلة اتصال'; });
+          }).catch(function(){ am.className='rmsg js-am err'; am.textContent=NETMSG; });
         });
       })(an[q]); }
     }
@@ -305,7 +306,11 @@
         if(!o.ok||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
         settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; load();
       })
-      .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
+      .catch(function(){
+        lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent=NETMSG;
+        /* الشبكة مقفولة على خدمة التحرير: بنفتح اللوحة عشان الردود على الآراء تشتغل */
+        try{ show(true); }catch(e){}
+      });
   });
   document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} show(false); });
   if(tok()) load();
@@ -314,6 +319,7 @@
 <script>
 (function(){
   var API='https://nabd-allugha.pages.dev/api/admin';
+  var NETMSG="مش قادر أوصل لخدمة التحرير من الشبكة دي (الخدمة على pages.dev). الردود على الآراء شغالة تحت.";
   var KEY='nabd_admin_token';
   function tok(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
   function call(body){
@@ -412,14 +418,14 @@
       }
       doc=o.doc; render();
       say('اتحفظ ✓ — بيظهر على الموقع فورًا'+(o.undoSteps?' · نسخ للتراجع: '+o.undoSteps:''));
-    }).catch(function(){ say('مشكلة اتصال',1); });
+    }).catch(function(){ say(NETMSG,1); });
   });
   document.getElementById('cUndo').addEventListener('click',function(){
     call({action:'content-undo'}).then(function(o){
       if(!o||!o.ok){ say('مفيش حاجة نتراجع عنها',1); return; }
       doc=o.doc; loadOk=true; render();
       say('اترجعت النسخة اللي قبل آخر حفظ ✓'+(o.undoSteps?' · باقي '+o.undoSteps:''));
-    }).catch(function(){ say('مشكلة اتصال',1); });
+    }).catch(function(){ say(NETMSG,1); });
   });
   (function(){
     var b=document.getElementById('twSave'); if(!b) return;
@@ -431,7 +437,7 @@
       call({action:'comment-save', id: ta.getAttribute('data-tid')||'', text: v}).then(function(o){
         if(!o.ok||!o.j.ok){ m.className='rmsg err'; m.textContent='ماحصلش — جرّب تاني'; return; }
         m.className='rmsg ok'; m.textContent='اتنشر ✓ — ظاهر في /araa/'; load();
-      }).catch(function(){ m.className='rmsg err'; m.textContent='مشكلة اتصال'; });
+      }).catch(function(){ m.className='rmsg err'; m.textContent=NETMSG; });
     });
   })();
   var tabs=document.querySelectorAll('.atab');
@@ -463,7 +469,7 @@
         say('مش قادرين نجيب المحتوى من السيرفر — الحفظ مقفول لحد ما القراءة تنجح.',1);
       }
       render();
-    }).catch(function(){ loadOk=false; doc=seed(); say('مشكلة اتصال — الحفظ مقفول لحد ما القراءة تنجح.',1); render(); });
+    }).catch(function(){ loadOk=false; doc=seed(); say(NETMSG+' — الحفظ مقفول لحد ما القراءة تنجح.',1); render(); });
   }
   window.NABD_loadContent=loadC;
 })();
