@@ -147,7 +147,7 @@
           var val=(field&&field.value||'').trim();
           if(!k()){ msg.className='rmsg err'; msg.textContent='حط مفتاح الردود الأول.'; return; }
           b.disabled=true;
-          fetch(RVA+'/api/reply',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k()},body:JSON.stringify({id:rid,reply:val})})
+          fetch(RVA+'/reply',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k()},body:JSON.stringify({id:rid,reply:val})})
             .then(function(r){ return r.json(); })
             .then(function(j){
               b.disabled=false;
@@ -160,7 +160,7 @@
     }
     function load(){
       list.innerHTML='<p class="rempty">بنجيب الآراء…</p>';
-      fetch(RVA+'/api/reviews?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); })
+      fetch(RVA+'/r?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); })
         .then(function(j){ render((j&&j.items)||[]); })
         .catch(function(){ list.innerHTML='<p class="rempty">مش قادر أوصل للخدمة من الشبكة دي.</p>'; });
     }
