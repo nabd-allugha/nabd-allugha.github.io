@@ -3608,7 +3608,8 @@
   var HOME_DESC = 'شرح وتدريبات اللغة العربية على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ من رابعة ابتدائي لتالتة إعدادي، مع الأستاذ تميم عبدالتواب: شرح كل درس، قواعد نحوية وإملائية، وتدريبات تفاعلية بشهادة تقدير.';
 
   function pathToParts(p) {
-    var seg = (p || '/').replace(/\/+$/, '').split('/').filter(Boolean);
+    /* /index.html (زي ما التطبيق بيفتحه) = الرئيسية، مش صفحة مش موجودة */
+    var seg = (p || '/').replace(/\/index\.html$/i, '/').replace(/\/+$/, '').split('/').filter(Boolean);
     if (!seg.length) return [];
     if (seg[0] === 'grades' || seg[0] === 'notes' || seg[0] === 'contact' || seg[0] === 'me' || seg[0] === 'book' || seg[0] === 'about' || seg[0] === 'athkar' || seg[0] === 'reviews' || seg[0] === 'araa' || seg[0] === 'admin') return [seg[0]];
     if (seg[0] === 'games') return ['games'].concat(seg.slice(1, 4));
