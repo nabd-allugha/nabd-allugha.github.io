@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 3a3cd126e069 */
-const V = "3a3cd126e069";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 3e0325264558 */
+const V = "3e0325264558";
 const CACHE = 'nabd-full-v2';
 importScripts('/assets/precache.js?v=' + V);
 const P0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];

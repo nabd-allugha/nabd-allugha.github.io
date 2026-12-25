@@ -3946,10 +3946,29 @@
   }
 
 
-  /* ---------------- إحصاءات: متوقفة بقرار الأستاذ ----------------
-     العدّاد الخارجي اتشال بالكامل (مفيش أي طلب لموقع تالت).
-     statHit فاضية عن قصد عشان نداءاتها القديمة مكسرش حاجة. */
-  function statHit() {}
+  /* ---------------- إحصاءات: عدّاد بتاعنا على الـWorker ----------------
+     مفيش أي موقع تالت ومفيش أي كوكي إعلانات.
+     المتصفح اللي بيفتح /admin/ بمفتاح الردود بيتعلّم «مستثنى» (nabd:nostats)
+     وفتحاته مش بتتعدّ خلاص. و?nostats في أي لينك بيعمل نفس الحاجة. */
+  var STATS_URL = 'https://nabd-reviews.nabd-allugha.workers.dev/hit';
+  function statsOff() {
+    try {
+      if (localStorage.getItem('nabd:nostats') === '1') return true;
+      if (location.search.indexOf('nostats') >= 0) {
+        try { localStorage.setItem('nabd:nostats', '1'); } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function statHit(k) {
+    if (!k || window.NABD_STATS === false || statsOff()) return;
+    try {
+      var u = STATS_URL + '?k=' + encodeURIComponent(k) + '&r=' + Math.random().toString(36).slice(2, 7);
+      if (window.fetch) fetch(u, { mode: 'cors', keepalive: true, cache: 'no-store' }).catch(function () {});
+      else { var im = new Image(); im.src = u; }
+    } catch (e) {}
+  }
 
   function deviceId() {
     try {
