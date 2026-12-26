@@ -423,6 +423,9 @@ const homeBody =
   '<div id="homeSearchResults" class="hres" hidden></div></form></section>' +
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
   '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
+  '<section class="section" data-twcard hidden><div class="card twcard">' +
+  '<p class="twhead">كلمة من الأستاذ تميم عبدالتواب</p>' +
+  '<p class="twbody" data-twbody></p></div></section>' +
   '<section class="section" data-home-banner><div class="memo-banner">' +
   '<div class="mb-txt"><h3 data-cb-title>مذكرات المراجعة جاهزة</h3>' +
   '<p data-cb-line>خامسة ابتدائي وتالتة إعدادي — الشرح والأسئلة والإجابات</p></div>' +
@@ -631,6 +634,11 @@ const adminBody = `
       <label class="rlab" for="cbLine">السطر</label>
       <input id="cbLine" class="rinput" maxlength="140">
     </div>
+    <div class="rcard">
+      <h3 style="margin:0 0 4px;font-size:15px">كلمة الأستاذ على الرئيسية</h3>
+      <p class="rempty" style="margin:0 0 8px">بتظهر في كارت تحت «اختار صفك» في الصفحة الرئيسية. سيبها فاضية لو مش عايز الكارت يظهر.</p>
+      <textarea id="twHome" class="rinput rta" rows="3" maxlength="600" placeholder="اكتب كلمتك…"></textarea>
+    </div>
     <h3 class="rhead">المذكرات</h3>
     <div id="cbks"></div>
     <div class="arow" style="margin:14px 0"><button type="button" class="btn btn-line btn-sm" id="cAdd">+ إضافة مذكرة</button></div>
@@ -811,6 +819,7 @@ const adminBody = `
   }
   var msg=document.getElementById('cMsg'), cbks=document.getElementById('cbks'), prev=document.getElementById('cPrev');
   var tShow=document.getElementById('cbShow'), tTitle=document.getElementById('cbTitle'), tLine=document.getElementById('cbLine');
+  var tWord=document.getElementById('twHome');
   var doc=null;
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function seed(){
@@ -839,6 +848,7 @@ const adminBody = `
   }
   function render(){
     if(!doc) return;
+    if(tWord) tWord.value=(doc.teacherWord&&doc.teacherWord.text)?doc.teacherWord.text:'';
     tShow.checked = doc.banner.show !== false;
     tTitle.value = doc.banner.title || '';
     tLine.value = doc.banner.line || '';
@@ -863,7 +873,7 @@ const adminBody = `
         pdf:n.querySelector('.cb-pdf').value.trim()
       });
     }
-    return {banner:{show:tShow.checked,title:tTitle.value.trim(),line:tLine.value.trim()},booklets:bks};
+    return {banner:{show:tShow.checked,title:tTitle.value.trim(),line:tLine.value.trim()},teacherWord:{text:(tWord?tWord.value.trim():'')},booklets:bks};
   }
   function drawPrev(){
     var d=collect(); var h='';

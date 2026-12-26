@@ -220,6 +220,7 @@
         '<div class="section-head"><h2>اختار صفك</h2><span class="hint">٦ صفوف</span></div>' +
         '<div class="grid grid-2">' + gradeCards + '</div>' +
       '</section>' +
+      teacherWordCard() +
 
 
       '<section class="section" data-home-banner>' + homeBooklets() + '</section>' +
@@ -3315,9 +3316,10 @@
     var t = '';
     try { t = (window.__NABD_DOC && window.__NABD_DOC.teacherWord && window.__NABD_DOC.teacherWord.text) || ''; } catch (e) {}
     t = String(t || '').trim();
-    return '<div class="card twcard" data-twcard' + (t ? '' : ' hidden') + '>' +
+    return '<section class="section" data-twcard' + (t ? '' : ' hidden') + '>' +
+      '<div class="card twcard">' +
       '<p class="twhead">كلمة من الأستاذ تميم عبدالتواب</p>' +
-      '<p class="twbody" data-twbody>' + (t ? rich(t) : '') + '</p></div>';
+      '<p class="twbody" data-twbody>' + (t ? rich(t) : '') + '</p></div></section>';
   }
 
   function meView() {
