@@ -116,8 +116,10 @@
   function cleanMeaning(m) {
     var t = String(m || '').trim();
     var mm = t.match(/^([^:：]{1,12})[:：]\s*(.+)$/);
-    if (mm && /المُرَاد|المراد|المَعْنَى|المعنى|المُضَاد|المضاد|مُضَاد|مفرد|جمع/.test(mm[1])) return mm[2].trim();
-    return t;
+    if (mm && /المُرَاد|المراد|المَعْنَى|المعنى|المُضَاد|المضاد|مُضَاد|مفرد|جمع/.test(mm[1])) t = mm[2].trim();
+    /* شيل التعليقات التحريرية اللي بتدّي تلميح: «، ومضادها…» «، والمفرد…» «، وجمعها…» */
+    t = t.split(/\s*[،,]\s*(?:و?مضاد|و?مضادها|و?مضاده|المضاد|و?مفرد|و?مفردها|المفرد|و?جمع|و?جمعها|الجمع)\b/)[0].trim();
+    return t.replace(/[،,]\s*$/, '').trim();
   }
   function bare(s) { return String(s).replace(/[\u064B-\u0652\u0670\u0640]/g, ''); }
   function parasOf(l) {
@@ -148,24 +150,63 @@
   }
   function plainQ(s) { return String(s).replace(/\*\*/g, '').replace(/~~/g, '').replace(/\s+/g, ' ').trim(); }
   function blankItems(l, n) {
-    var v = vocab(l), ps = parasOf(l), out = [];
-    /* الخيارات كلمات مفردة من نفس الدرس — الجُمل والأوصاف الطويلة مش خيارات صالحة لفراغ */
+    var v = vocab(l), ps = parasOf(l), cands = [];
+    /* الخيارات كلمات مفردة من نفس الدرس */
     var single = v.filter(function (r) { return !/[\s\u00A0]/.test(String(r[0]).trim()); });
     var pool = single.length >= 4 ? single : v;
+    var AR = /[\u0621-\u064A]/, PRE = 'وفبلك';
+    /* الفراغ بيحل محل الكلمة المستهدفة بس — والجملة تفضل كاملة من أولها لآخرها،
+       من غير أي شرح أو بادئة قبلها، ومن غير قصّ عند الفراغ. */
     ps.forEach(function (p) {
       v.forEach(function (row) {
+        if (cands.length > 600) return;
         var b = bare(row[0]);
-        if (b.length < 3 || out.length >= (n || 8)) return;
-        var bm = bareMap(p), idx = bm.bare.indexOf(b);
-        if (idx < 0) return;
-        var st = bm.map[idx];
-        var en = (idx + b.length < bm.map.length) ? bm.map[idx + b.length] : p.length;
-        out.push({ q: plainQ(p.slice(0, st) + '………' + p.slice(en)), a: row[0], pool: pool });
+        if (b.length < 3) return;
+        var inPool = pool.some(function (x) { return bare(String(x[0])) === b; });
+        if (!inPool) return;
+        var bm = bareMap(p), from = 0, idx;
+        while ((idx = bm.bare.indexOf(b, from)) >= 0) {
+          from = idx + 1;
+          /* حدود الكلمة في النص: الفراغ بيغطي الكلمة كلها (بأداة التعريف وأداة العطف لو موجودة) */
+          var i0 = idx, i1 = idx + b.length, k;
+          while (i0 > 0 && AR.test(bm.bare.charAt(i0 - 1))) i0--;
+          while (i1 < bm.bare.length && AR.test(bm.bare.charAt(i1))) i1++;
+          var tok = bm.bare.slice(i0, i1);
+          /* نقبل الكلمة زي ما هي، أو بـ«ال»، أو بحرف جر/عطف واحد قبلها — غير كده نتجاهلها */
+          var okTok = tok === b || tok === 'ال' + b ||
+            (tok.length === b.length + 1 && PRE.indexOf(tok.charAt(0)) >= 0 && tok.slice(1) === b) ||
+            (tok.length === b.length + 3 && PRE.indexOf(tok.charAt(0)) >= 0 && tok.slice(1, 3) === 'ال' && tok.slice(3) === b);
+          if (!okTok) continue;
+          var st = bm.map[i0];
+          var en = (i1 < bm.map.length) ? bm.map[i1] : p.length;
+          /* حدود الجملة: من آخر علامة نهاية (أو نقطتين) قبل الفراغ لحد أول علامة نهاية بعده */
+          var s0 = 0;
+          for (k = st - 1; k >= 0; k--) { if (/[.؟!؛:：]/.test(p.charAt(k))) { s0 = k + 1; break; } }
+          var e0 = p.length;
+          for (k = en; k < p.length; k++) { if (/[.؟!؛]/.test(p.charAt(k))) { e0 = k + 1; break; } }
+          var sent = String(p.slice(s0, st) + '………' + p.slice(en, e0))
+            .replace(/@@|\*\*|~~|__|##/g, '')
+            .replace(/\s+/g, ' ').trim();
+          sent = sent.replace(/^[\s،,؛:：]+/, '');
+          var q = plainQ(sent);
+          /* ممنوع تكون الكلمة نفسها ظاهرة في الجملة */
+          if (bare(q).indexOf(b) >= 0) continue;
+          if (cands.some(function (o) { return o.q === q; })) continue;
+          cands.push({ q: q, a: row[0], pool: pool });
+        }
       });
     });
-    return shuffle(out).slice(0, n || 8);
+    /* الأولوية للجمل المعقولة الطول؛ ولو الدرس فقير نوسّع شوية بدل ما اللعبة تختفي */
+    function pick(maxLen, minWords) {
+      return cands.filter(function (c) {
+        var w = c.q.split(/\s+/).length;
+        return c.q.length <= maxLen && w >= minWords;
+      });
+    }
+    var list = pick(300, 5);
+    if (list.length < 3) list = pick(460, 4);
+    return shuffle(list).slice(0, n || 8);
   }
-
 
   /* ---------- كلمات البحث وترتيب الأبيات ---------- */
   function wordsFor(l, n) {
@@ -346,6 +387,13 @@
     var b = bank(gid, idx), out = [];
     b.forEach(function (q) {
       if (!q || !q.o || q.o.length < 3) return;
+      /* خيارين بنفس النص = أكتر من إجابة صح — السؤال بيتشال */
+      var seen = {}, dup = false;
+      q.o.forEach(function (x) {
+        var k = bare(String(x)).replace(/\s+/g, ' ').trim();
+        if (seen[k]) dup = true; else seen[k] = 1;
+      });
+      if (dup) return;
       out.push({ q: q.q, opts: q.o, a: q.a, why: q.w || '', src: q.s || '' });
     });
     return shuffle(out).slice(0, n || 10);
@@ -521,6 +569,63 @@
     return out;
   }
 
+  window.NABD_gamesPickOptions = pickOptions;
+  /* اختيار الخيارات: الإجابة + ٣ خيارات مختلفة، ومجموعة مختلفة لكل سؤال في نفس اللعبة */
+  function pickOptions(q, list, idx) {
+    function key(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+    var a = key(q.a);
+    if (!a) return [];
+    var pool = q.pool ? q.pool.map(function (x) { return Array.isArray(x) ? x[0] : x; }) : list.map(function (x) { return x.a; });
+    var seen = {}, dist = [];
+    pool.forEach(function (v) {
+      var k = key(v);
+      if (!k || k === a || seen[k]) return;
+      seen[k] = 1; dist.push(k);
+    });
+    if (!dist.length) return [a];
+    /* مولّد أرقام ثابت لكل سؤال — نفس السؤال بيدّي نفس الاختيارات، وكل سؤال بيدّي مجموعة مختلفة */
+    var used = list.__optSets || (list.__optSets = {});
+    function pickWith(seed) {
+      var out = [], taken = {}, st = seed;
+      var order = dist.map(function (v, i) { return i; });
+      for (var n = order.length - 1; n > 0; n--) {
+        st = (st * 1103515245 + 12345) & 0x7fffffff;
+        var j = st % (n + 1), t = order[n]; order[n] = order[j]; order[j] = t;
+      }
+      for (var m = 0; m < order.length && out.length < 3; m++) {
+        var v = dist[order[m]];
+        if (taken[v]) continue;
+        taken[v] = 1; out.push(v);
+      }
+      return out;
+    }
+    var seedBase = 1 + (idx + 1) * 7919 + a.length;
+    for (var t = 0; t < 60; t++) {
+      var pick = pickWith(seedBase + t * 104729);
+      var sig = pick.slice().sort().join('|');
+      if (!used[sig] || t === 59) { used[sig] = 1; return [a].concat(pick); }
+    }
+    return [a].concat(pickWith(seedBase));
+  }
+
+  /* أزواج «المفهوم ← شرحه» مش «كلمة ← معناها» — بتطلع أسئلة ملهاش معنى في ألعاب المفردات */
+  var CONCEPT_KEYS = ['نوع النص', 'نوع الكلمة', 'الفكرة الرئيسة', 'الفكرة الفرعية', 'الفكرة العامة',
+    'الهدف', 'الموضوع', 'المصدر', 'الشخصيات', 'الزمن', 'المكان', 'العنصر', 'القيمة', 'الفكرة'];
+  function isConceptPair(q) {
+    var t = String(q || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/\s+/g, ' ').trim();
+    if (/[:：]\s*$/.test(t)) return true;                  // عنوان بينتهي بنقطتين
+    for (var i = 0; i < CONCEPT_KEYS.length; i++) {
+      if (t === CONCEPT_KEYS[i] || t.indexOf(CONCEPT_KEYS[i] + ' ') === 0) return true;
+    }
+    return false;
+  }
+
+  /* أسئلة «رمز QR» المشوّشة: مش أسئلة مفردات ولا فهم — بتتشال (طلب الأستاذ) */
+  function isQRPair(q, a) {
+    var t = String(q || '') + ' ' + String(a || '');
+    return /QR/i.test(t) || /\u0631\u0645\u0632/.test(t);
+  }
+
   function buildQ(tid, gid, idx) {
     seedFrom(tid + '|' + gid + '|' + idx);
     var g = null;
@@ -530,7 +635,7 @@
     if (!l) { __seed = 0; return []; }
     var Q = [];
     if (tid === 'pick' || tid === 'wheel' || tid === 'ladder') Q = mcqFromBank(gid, idx, 12);
-    else if (tid === 'tf') Q = tfFromPairs(l, 10);
+    else if (tid === 'tf') Q = tfFromPairs(l, 10).filter(function (x) { return !isQRPair(x.q, ''); });
     else if (tid === 'spell') Q = vocab(l).filter(function (r) { return !/[\s]/.test(String(r[0]).trim()); }).map(function (r) { return { q: cleanMeaning(r[1]), a: r[0] }; });
     else if (tid === 'whoami') Q = vocab(l).filter(function (r) { return !/[\s]/.test(String(r[0]).trim()); }).map(function (r) { return { q: 'أنا اللي ' + cleanMeaning(r[1]), a: r[0], pool: vocab(l).map(function (x) { return x[0]; }) }; });
     else if (tid === 'blank') Q = blankItems(l, 8);
@@ -539,7 +644,7 @@
     else {
       var gd = gameData(l, tid);
       if (!gd) { __seed = 0; return []; }
-      if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'wordrel') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1] }; });
+      if (tid === 'match' || tid === 'memory' || tid === 'speed' || tid === 'wordrel') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1] }; }).filter(function (x) { return !isConceptPair(x.q) && !isQRPair(x.q, x.a); });
       if (tid === 'speed' && !Q.length && (gd.items || []).length) Q = gd.items.filter(function (it) { return it && it.q && it.o && it.o.length >= 2; }).map(function (it) { return { q: it.q, a: it.o[it.a], opts: it.o, why: it.w || '' }; });
       if (tid === 'sort') Q = (gd.items || []).map(function (it) { return { q: it[0], a: gd.buckets[it[1]], why: it[2] }; });
       if (tid === 'cause' || tid === 'blgmatch') Q = (gd.pairs || []).map(function (p) { return { q: p[0], a: p[1], why: p[2] || '' }; });
@@ -548,6 +653,41 @@
       if (tid === 'spell') Q = (gd.pairs || []).map(function (p) { return { q: p[1], a: p[0] }; });
       gd._meta = gd.title;
     }
+    /* لو الدرس عنده أقل من ٤ إجابات مختلفة: نكمّل خيارات من دروس نفس الصف ونفس النوع */
+    try {
+      var _key = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
+      var _dist = {};
+      Q.forEach(function (x) { var k = _key(x.a); if (k) _dist[k] = 1; });
+      if (Object.keys(_dist).length < Q.length + 3) {
+        var _others = [];
+        grades().forEach(function (gr2) {
+          if (gr2.id !== gid) return;
+          flatLessons(gr2).forEach(function (l2) {
+            var gd2 = gameData(l2, tid);
+            if (!gd2) return;
+            (gd2.pairs || []).forEach(function (p2) { if (p2 && p2[1]) _others.push(p2[1]); });
+            (gd2.items || []).forEach(function (it2) {
+              if (!it2) return;
+              if (Array.isArray(it2) && gd2.buckets && gd2.buckets[it2[1]] != null) _others.push(gd2.buckets[it2[1]]);
+              else if (it2.q && it2.o && typeof it2.a === 'number') _others.push(it2.o[it2.a]);
+            });
+          });
+        });
+        /* لو النوع ده لسه محتاج خيارات: ناخد مفردات باقي دروس نفس الصف */
+        if (Object.keys(_dist).length < Q.length + 3 && (tid === 'whoami' || tid === 'spell' || tid === 'blank' || tid === 'match' || tid === 'speed' || tid === 'memory' || tid === 'wordrel')) {
+          grades().forEach(function (gr3) {
+            if (gr3.id !== gid) return;
+            flatLessons(gr3).forEach(function (l3) {
+              vocab(l3).forEach(function (r3) { var k = _key(r3[0]); if (k && k.length <= 26) _dist[k] = 1; });
+            });
+          });
+        }
+        _others.forEach(function (v) { var k = _key(v); if (k) _dist[k] = 1; });
+        var _poolAll = Object.keys(_dist);
+        Q.forEach(function (x) { x.pool = _poolAll; });
+      }
+    } catch (e) {}
+
     __seed = 0;
     return Q;
   }
@@ -668,7 +808,8 @@
       var q = Q[i];
       var order = shuffle(q.opts.map(function (o, k) { return k; }));
       var right = typeof q.a === 'number' ? q.a : q.opts.indexOf(q.a);
-      stage.innerHTML = '<p class="gq2">' + esc(q.q) + '</p>' + (q.src ? '<p class="gsrc-top">' + esc(q.src) + '</p>' : '') + '<div class="gopts">' +
+      var _askMcq = (tid === 'rel') ? 'ما علاقة الجملة بما قبلها؟ ' : '';
+      stage.innerHTML = '<p class="gq2">' + esc(_askMcq + q.q) + '</p>' + (q.src ? '<p class="gsrc-top">' + esc(q.src) + '</p>' : '') + '<div class="gopts">' +
         order.map(function (k) { return '<button type="button" class="gopt" data-k="' + k + '">' + esc(q.opts[k]) + '</button>'; }).join('') +
         '</div><div class="gfb" data-fb></div>';
       var fb = stage.querySelector('[data-fb]');
@@ -704,21 +845,32 @@
       });
     }
 
-    /* توصيل / سرعة / كوّن الكلمة / ترتيب (نمط: كلمة ← اختار المعنى) */
+
+    /* توصيل / سرعة / تصنيف / سبب (نمط: سؤال ← اختار من خيارات) */
     function drawChoose() {
       var q = Q[i];
-      /* الخيارات لازم تكون كلمات؛ pool ممكن يجي صفوف مفردات [كلمة، معنى، مثال] */
-      var _pool = q.pool ? q.pool.map(function (x) { return Array.isArray(x) ? x[0] : x; }) : null;
-      var pool = _pool ? shuffle(_pool.filter(function (x, _i) { return x && x !== q.a && _pool.indexOf(x) === _i; })).slice(0, 3)
-        : shuffle(Q.filter(function (x) { return x.a !== q.a; })).slice(0, 3).map(function (x) { return x.a; });
-      var opts = shuffle([q.a].concat(pool));
-      var ask = 'اختار اللي يوصّل لـ: ';
+      var opts = pickOptions(q, Q, i);
+      if (!opts.length) return;
+      /* صيغة السؤال حسب نوع اللعبة — كل نوع بيسأل عن الحاجة اللي بيعرضها فعلاً */
+      var ask = 'اختار الإجابة الصحيحة: ';
       if (tid === 'blank') ask = 'أكمل الفراغ بالكلمة المناسبة: ';
       else if (tid === 'whoami') ask = 'مين أنا؟ ';
       else if (tid === 'spell') ask = 'اختار الكلمة اللي معناها: ';
-      else if (tid === 'cause') ask = 'الحدث ده نتيجته إيه؟ ';
-      else if (tid === 'blgmatch') ask = 'الصورة دي توحي بإيه؟ ';
-      else if (tid === 'blgsort') ask = 'صنّف الصورة: ';
+      else if (tid === 'cause' || tid === 'blgmatch') ask = 'الحدث ده نتيجته إيه؟ ';
+      else if (tid === 'sort' || tid === 'blgsort') ask = 'اختار التصنيف الصحيح لـ: ';
+      else if (tid === 'match' || tid === 'memory' || tid === 'speed') ask = (bare(q.q).split(/\s+/).length === 1 ? 'اختار معنى الكلمة: ' : 'اختار الإجابة الصحيحة: ');
+      else if (tid === 'wordrel') ask = '';
+      /* مكان الإجابة الصح بيتغيّر مع كل سؤال — مش ثابت على أول خيار */
+      function _hashPos(qq, ii, nn) {
+        var h = 0, hs = String(qq.q || '') + '|' + String(qq.a || '') + '|' + ii;
+        for (var ci = 0; ci < hs.length; ci++) h = ((h << 5) - h + hs.charCodeAt(ci)) | 0;
+        return Math.abs(h) % nn;
+      }
+      var _pos = _hashPos(q, i, opts.length);
+      /* مفيش سؤالين ورا بعض الإجابة في نفس المكان */
+      if (i > 0 && Q[i - 1] && _pos === _hashPos(Q[i - 1], i - 1, opts.length)) _pos = (_pos + 1) % opts.length;
+      var _ai = opts.indexOf(q.a);
+      if (_ai >= 0 && _ai !== _pos) { var _t = opts[_ai]; opts[_ai] = opts[_pos]; opts[_pos] = _t; }
       stage.innerHTML = '<p class="gq2">' + ask + esc(q.q) + '</p><div class="gopts">' +
         opts.map(function (o) { return '<button type="button" class="gopt" data-o="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><div class="gfb" data-fb></div>';
       var fb = stage.querySelector('[data-fb]');
@@ -734,7 +886,6 @@
         };
       });
     }
-
 
     /* كوّن الكلمة: رتّب الحروف — والدوس على حرف في الإجابة يرجّعه لخانته */
     /* تقسيم الكلمة لجرافيمات: الحرف مع حركته/شدته في نفس الكارت */

@@ -2866,6 +2866,7 @@
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
         (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
+        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="/p3/models/" data-nospa style="line-height:1.35"><span style="white-space:nowrap">النماذج الاسترشادية</span><br>PDF</a>' : '') +
         '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
       '</div>';
 
@@ -2907,13 +2908,6 @@
           '<p>' + esc(b.desc) + ' (' + ar(b.pages) + ' صفحة)</p>' +
           '<a class="btn btn-sm" href="' + D.links.whatsapp.url + '" rel="noopener">' + ICONS.wa + ' اطلب المذكرة</a></div>' +
         '</div></div></section>';
-    }
-
-    /* كارت النماذج الاسترشادية — تالتة إعدادي بس */
-    if (g.id === 'p3') {
-      out += '<section class="section"><div class="card"><h3>النماذج الاسترشادية — تالتة إعدادي</h3>' +
-        '<p>١٥ نموذجًا على شكل امتحان الترم الأول · ٥٠ صفحة · أسئلة بدون إجابات · مجانًا</p>' +
-        '<p><a class="btn btn-sm" href="/p3/models/" data-nospa>شوف النماذج ونزّلها</a></p></div></section>';
     }
 
     out += '<div class="note">' + ICONS.info +
@@ -3059,7 +3053,7 @@
       '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
       '<div data-bk-list>' + cards + '</div>' +
       '<div class="card" data-models-card="1" style="margin-top:14px"><div class="booklet">' +
-        '<div class="cover"><strong>النماذج الاسترشادية — تالتة إعدادي</strong><small>مجاني</small></div>' +
+        '<div class="cover"><strong>النماذج الاسترشادية</strong><small>تالتة إعدادي · PDF</small></div>' +
         '<div class="binfo"><h3>النماذج الاسترشادية — تالتة إعدادي</h3>' +
         '<p>١٥ نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
         '<p class="small">٤٩ صفحة · PDF</p>' +

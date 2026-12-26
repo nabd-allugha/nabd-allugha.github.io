@@ -464,7 +464,7 @@ const MODELS = {
 };
 function modelsCard(g) {
   if (!MODELS.on || g.id !== MODELS.grade) return '';
-  return '<div class="card"><h3>' + esc(MODELS.title) + '</h3><p>' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات</p><p><a class="btn btn-sm" href="/' + g.id + '/models/" data-nospa>شوف النماذج</a></p></div>';
+  return '<div class="card"><h3>النماذج الاسترشادية</h3><p>PDF · ' + ar(MODELS.count) + ' نموذجًا · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات · مجانًا</p><p><a class="btn btn-sm" href="/' + g.id + '/models/" data-nospa>شوف النماذج ونزّلها</a></p></div>';
 }
 if (MODELS.on) {
   const mg = D.grades.find((x) => x.id === MODELS.grade);
@@ -510,7 +510,7 @@ const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذ
       '</div></div></div></section>';
   }).join('') + '</div>' +
   (MODELS.on ? '<section class="section" data-models-card="1"><div class="card lsec"><div class="booklet">' +
-    '<div class="cover"><strong>' + esc(MODELS.title) + '</strong><small>مجاني</small></div>' +
+    '<div class="cover"><strong>النماذج الاسترشادية</strong><small>تالتة إعدادي · PDF</small></div>' +
     '<div class="binfo"><h3>' + esc(MODELS.title) + '</h3>' +
     '<p>' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
     '<p class="small">' + ar(MODELS.pages) + ' صفحة · PDF</p>' +
@@ -1438,7 +1438,9 @@ try {
   Object.keys(GTYPES).forEach((tid) => {
     (gctx.window.NABD_GAMES.instances(tid) || []).forEach((x) => {
       const Q = gctx.window.NABD_gamesQuestions ? gctx.window.NABD_gamesQuestions(tid, x.gid, x.idx) : [];
-      if (Q && Q.length >= 2) GAMEQ[tid + "|" + x.gid + "|" + x.idx] = Q;
+      if (!Q || Q.length < 2) return;
+      /* ألعاب التصنيف/البلاغة: لازم ٤ خيارات مختلفة على الأقل وإلا اللعبة مش هتعرض إلا ٢ */
+      GAMEQ[tid + "|" + x.gid + "|" + x.idx] = Q;
     });
   });
 } catch (e) { console.log('GAMEQ: ' + e.message); }
@@ -1510,6 +1512,15 @@ const _paras = (l) => {
 };
 const gameReady = (tid, l) => {
   if (!l) return true;
+  /* ألعاب التصنيف/البلاغة: لو الدرس عنده أقل من ٤ تصنيفات مختلفة، اللعبة مش هتقدر تعرض ٤ خيارات مميزة */
+  if (tid === 'sort' || tid === 'blgsort' || tid === 'blgpick') {
+    const gd = ((l.content && l.content.games) || []).filter((x) => x && x.type === tid)[0];
+    if (!gd) return true;
+    const set = new Set();
+    if (tid === 'blgpick') (gd.items || []).forEach((it) => { if (it && it.o && typeof it.a === 'number') set.add(String(it.o[it.a])); });
+    else (gd.items || []).forEach((it) => { if (Array.isArray(it) && gd.buckets) set.add(String(gd.buckets[it[1]])); });
+    return set.size >= 4;
+  }
   if (tid === 'blank') {
     const v = _vocab(l), ps = _paras(l);
     let n = 0;
