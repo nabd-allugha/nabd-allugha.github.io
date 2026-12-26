@@ -1907,10 +1907,12 @@ const uniqUrls = [];
     else if (parseFloat(p) > parseFloat(seen.get(u))) { seen.set(u, p); uniqUrls[uniqUrls.findIndex((x) => x[0] === u)][1] = p; }
   });
 }
-const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  uniqUrls.map(([u, p]) => '  <url><loc>' + SITE + u + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>weekly</changefreq><priority>' + p + '</priority></url>').join('\n') +
-  '\n</urlset>\n';
+const sitemapEntry = ([u, p]) => '  <url><loc>' + SITE + u + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>weekly</changefreq><priority>' + p + '</priority></url>';
+const sitemapHead = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+const sitemap = sitemapHead + uniqUrls.map(sitemapEntry).join('\n') + '\n</urlset>\n';
 fs.writeFileSync('sitemap.xml', sitemap);
+/* نسخة تشخيصية لاختبار قراءة جوجل: أول ٥٠ رابط بنفس الصيغة بالظبط */
+fs.writeFileSync('sitemap-ar.xml', sitemapHead + uniqUrls.slice(0, 50).map(sitemapEntry).join('\n') + '\n</urlset>\n');
 fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n');
 /* 200.html = شل التطبيق، مش صفحة محتوى → noindex */
 {
