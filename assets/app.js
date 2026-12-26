@@ -4755,19 +4755,6 @@ document.addEventListener('click', function (e) {
   openShareSheet(shareLessonUrl(), document.title || 'نبض اللغة العربية');
 });
 
-/* سطر الفوتر: علامة تحديث ظاهرة عشان اختبار المزامنة في التطبيق */
-(function () {
-  function stamp() {
-    try {
-      var els = document.querySelectorAll('[data-build]');
-      for (var i = 0; i < els.length; i++) {
-        if (els[i].textContent.indexOf('تحديث') < 0) els[i].textContent = els[i].textContent + ' · تحديث 22:40';
-      }
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp); else stamp();
-})();
-
 /* سحب لتحت لتحديث الصفحة */
 (function () {
   var THRESH = 70, MAXPULL = 110, startY = 0, pulling = false, dy = 0, ptr = null;
