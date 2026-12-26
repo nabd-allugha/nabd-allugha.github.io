@@ -106,6 +106,7 @@
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
   <div class="rrow"><button type="submit" class="btn" id="lsub">دخول</button><span class="rmsg" id="lmsg"></span></div>
 </form>
+<p class="rempty" id="boot" hidden><span id="bootTxt">بندخل على حسابك…</span> <a href="#" id="retry" hidden>جرّب تاني</a></p>
 <div id="panel" hidden>
   <div class="arow" style="justify-content:space-between;margin:0 0 12px">
     <span class="rempty" id="count"></span>
@@ -147,6 +148,7 @@
   var KEY='nabd_admin_token';
   var lf=document.getElementById('lf'), lpw=document.getElementById('lpw'), lmsg=document.getElementById('lmsg'), lsub=document.getElementById('lsub');
   var panel=document.getElementById('panel'), alist=document.getElementById('alist'), cnt=document.getElementById('count');
+  var boot=document.getElementById('boot'), bootTxt=document.getElementById('bootTxt'), retry=document.getElementById('retry');
   function tok(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
   function settok(t){ try{ if(t) localStorage.setItem(KEY,t); else localStorage.removeItem(KEY); }catch(e){} }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -243,11 +245,19 @@
   }
   function load(){
     call({action:'list'}).then(function(o){
-      if(!o.ok||!o.j.ok){ if(o.j && o.j.error==='unauthorized'){ settok(''); show(false); } return; }
+      if(!o.ok||!o.j.ok){
+        if(o.j && o.j.error==='unauthorized'){ settok(''); showLogin('الجلسة انتهت — اكتب كلمة السر تاني',1); }
+        else { showBootErr(); }
+        return;
+      }
       show(true); render(o.j.items||[], o.j.archive||[]);
-    }).catch(function(){});
+    }).catch(function(){ if(tok()) showBootErr(); else showLogin('',0); });
   }
-  function show(on){ panel.hidden=!on; lf.hidden=on; }
+  function show(on){ panel.hidden=!on; lf.hidden=on; boot.hidden=true; }
+  function showLogin(m,err){ panel.hidden=true; lf.hidden=false; boot.hidden=true; lmsg.className='rmsg'+(err?' err':''); lmsg.textContent=m||''; }
+  function showBoot(){ panel.hidden=true; lf.hidden=true; boot.hidden=false; bootTxt.textContent='بندخل على حسابك…'; retry.hidden=true; }
+  function showBootErr(){ panel.hidden=true; lf.hidden=true; boot.hidden=false; bootTxt.textContent='مش قادر أوصل للسيرفر.'; retry.hidden=false; }
+  retry.addEventListener('click',function(e){ e.preventDefault(); showBoot(); load(); });
   lf.addEventListener('submit',function(e){
     e.preventDefault();
     var p=lpw.value||'';
@@ -258,12 +268,12 @@
       .then(function(o){
         lsub.disabled=false;
         if(!o.ok||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
-        settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; load();
+        settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; showBoot(); load();
       })
       .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
   });
-  document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} show(false); });
-  if(tok()) load();
+  document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} showLogin('',0); });
+  if(tok()){ showBoot(); load(); } else { show(false); }
 })();
 </script>
 <script>
