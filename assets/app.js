@@ -2866,10 +2866,10 @@
       /* الأربع خانات: ٢×٢ — الصف الأول جروب الصف / التليجرام، والتاني كتاب الوزارة / النماذج.
          خانتَي الملفات بتنزّل الـPDF على طول (download) مش بتودّي لصفحة وسيطة. */
       '<div class="quick">' +
-        (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
-        '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
-        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.openbook + '</span></a>' : '') +
-        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.pdf + '</span></a>' : '') +
+        (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener"><span class="qico">' + QI_GRP + '</span>جروب الصف</a>' : '') +
+        '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener"><span class="qico">' + QI_TG + '</span>التليجرام</a>' +
+        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2i">' + QI_BOOK + '</span><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span></a>' : '') +
+        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2i">' + QI_PDF + '</span><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' : '') +
       '</div>';
 
     out += gradeTabs(g, tab);
@@ -3074,6 +3074,10 @@
   /* المواعيد متوقفة مؤقتًا بقرار الأستاذ (رسالته 8:01 م) — البيانات والجدول والاستمارة موجودين زي ما هم، والفتح بيرجع بتغيير القيمة دي لـ true */
   /* النماذج الاسترشادية — تحميل مباشر من الـRelease (مش صفحة وسيطة) */
   var MODELS_PDF = 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf';
+  var QI_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.2 6.1C9.4 4.9 7 4.4 4.4 4.4v13c2.6 0 5 .5 6.8 1.7z"/><path d="M12.8 6.1C14.6 4.9 17 4.4 19.6 4.4v13c-2.6 0-5 .5-6.8 1.7z"/></svg>';
+  var QI_PDF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.6h8.4v6.2H20v12.6H6z"/><path d="M14.6 2.6 20 8.8h-5.4z" style="fill:#4d6ba8"/><text x="13" y="17.4" text-anchor="middle" style="fill:#fff;font:700 5.6px Arial,Helvetica,sans-serif">PDF</text></svg>';
+  var QI_TG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2 3.1 2.4 10.6c-.7.3-.7 1.3 0 1.6l4.7 1.6 1.7 5.1c.2.7 1.1.9 1.6.3l2.5-2.9 4.3 3.2c.6.4 1.4.1 1.6-.6l3.2-14.2c.2-.9-.6-1.7-1.8-1.6z"/></svg>';
+  var QI_GRP = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.2"/><path d="M9 13c-3.6 0-6.2 2.2-6.2 5.4 0 .9.7 1.6 1.6 1.6h9.2c.9 0 1.6-.7 1.6-1.6C15.2 15.2 12.6 13 9 13z"/><circle cx="17.3" cy="9.5" r="2.5"/><path d="M17.3 13.5c2.9 0 4.9 1.8 4.9 4.3 0 .8-.6 1.4-1.4 1.4h-3.6c.3-2.3-.4-4.2-1.8-5.4.6-.2 1.2-.3 1.9-.3z"/></svg>';
   var BOOKING_OPEN = true;
 
   function lessonInfoCard(collapsible) {
