@@ -599,6 +599,7 @@ const adminBody = `
 <div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
 <h1 class="page-title">الإدارة</h1>
+<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>@@ADMIN_STAMP@@</bdi></p>
 <form id="lf" class="rcard alogin" novalidate>
   <label class="rlab" for="lpw">كلمة السر</label>
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
@@ -961,7 +962,7 @@ const adminBody = `
 fs.writeFileSync('admin/index.html', page({
   title: 'الإدارة | ' + BRAND,
   desc: 'لوحة إدارة آراء الطلبة.',
-  urlPath: '/admin/', body: adminBody, noindex: true
+  urlPath: '/admin/', body: adminBody.replace('@@ADMIN_STAMP@@', crypto.createHash('sha256').update(adminBody).digest('hex').slice(0, 6)), noindex: true
 }));
 
 
