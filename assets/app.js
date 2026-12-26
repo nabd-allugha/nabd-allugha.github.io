@@ -139,6 +139,7 @@
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
     game: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 12h4M9 10v4"/><circle cx="16" cy="11" r=".8"/><circle cx="18" cy="13.6" r=".8"/></svg>',
     pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h4M10 17h4"/></svg>',
+    openbook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10.2 5.1 7.8 4.5 5 4.5v13.4c2.8 0 5.2.6 7 1.9 1.8-1.3 4.2-1.9 7-1.9V4.5c-2.8 0-5.2.6-7 1.9Z"/><path d="M12 6.4v13.4"/></svg>',
     rate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/></svg>',
     cast: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 3.4a5.9 5.9 0 0 1 5 5.4"/><path d="M9.9 4.3a7.2 7.2 0 0 0-5.1 12.2L3.6 20.6l4.3-1.1a7.2 7.2 0 1 0 2-15.2z" style="fill:#203864"/><path d="M7.4 9.3c0 2.9 2.4 5.3 5.3 5.3"/></svg>'
   };
@@ -2867,8 +2868,8 @@
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
         '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
-        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span></a>' : '') +
-        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' : '') +
+        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.openbook + '</span></a>' : '') +
+        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.pdf + '</span></a>' : '') +
       '</div>';
 
     out += gradeTabs(g, tab);

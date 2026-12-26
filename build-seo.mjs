@@ -473,8 +473,8 @@ if (MODELS.on) {
     '<div class="quick">' +
       (mg.group ? '<a class="btn btn-sm" href="' + esc(mg.group) + '" rel="noopener">جروب الصف</a>' : '') +
       '<a class="btn btn-line btn-sm" href="' + esc(D.links.telegram.url) + '" rel="noopener">التليجرام</a>' +
-      (mg.book ? '<a class="btn btn-line btn-sm" href="' + esc(mg.book.url) + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span></a>' : '') +
-      '<a class="btn btn-line btn-sm" href="' + esc(MODELS.url) + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' +
+      (mg.book ? '<a class="btn btn-line btn-sm" href="' + esc(mg.book.url) + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span><span class="btn2i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10.2 5.1 7.8 4.5 5 4.5v13.4c2.8 0 5.2.6 7 1.9 1.8-1.3 4.2-1.9 7-1.9V4.5c-2.8 0-5.2.6-7 1.9Z"/><path d="M12 6.4v13.4"/></svg></span></a>' : '') +
+      '<a class="btn btn-line btn-sm" href="' + esc(MODELS.url) + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span><span class="btn2i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h4M10 17h4"/></svg></span></a>' +
     '</div>' +
     '<section class="section" data-models="1"><div class="card lsec">' +
     '<h3>نزّل النماذج</h3>' +
