@@ -710,9 +710,13 @@ const adminBody = `
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function starsHtml(n){ var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'&#9733;':'&#9734;'); return s; }
   function fmt(ts){ try{ return new Date(ts).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } }
-  function apiOrder(){
+  function apiOrder(body){
     /* الوكيل على workers.dev بيمرّر كل حاجة لـpages.dev وبيمسك الآراء على KV،
-       ف هو المسار الأساسي من أي أصل (متصفح أو جوه التطبيق). */
+       ف هو المسار الأساسي للآراء. لكن المحتوى (content-*) لازم يروح لـpages.dev
+       لأنه اللي بيكتب content.json على GitHub — وهو نفس المكان اللي الصفحة بتقرأ منه.
+       (الـWorker بيكتب المحتوى في KV، والصفحة مش بتقرأ من هناك — فالتعديل كان بيضيع.) */
+    var a=String((body&&body.action)||'');
+    if(a.indexOf('content-')===0) return [API_P,API_W];
     return [API_W,API_P];
   }
   function post(url,body,withAuth){
@@ -725,7 +729,7 @@ const adminBody = `
       .catch(function(e){ if(t) clearTimeout(t); throw e; });
   }
   function tryHosts(body,withAuth){
-    var list=apiOrder(), i=0;
+    var list=apiOrder(body), i=0;
     function next(){
       if(i>=list.length) return Promise.reject(new Error('all_hosts_failed'));
       var u=list[i++];
