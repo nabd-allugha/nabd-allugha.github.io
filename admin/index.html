@@ -144,7 +144,9 @@
 </div>
 <script>
 (function(){
-  var API='https://nabd-allugha.pages.dev/api/admin';
+  var API_P='https://nabd-allugha.pages.dev/api/admin';
+  var API_W='https://nabd-admin.nabd-allugha.workers.dev/api/admin';
+  var APIK='nabd_admin_api';
   var KEY='nabd_admin_token';
   var lf=document.getElementById('lf'), lpw=document.getElementById('lpw'), lmsg=document.getElementById('lmsg'), lsub=document.getElementById('lsub');
   var panel=document.getElementById('panel'), alist=document.getElementById('alist'), cnt=document.getElementById('count');
@@ -154,10 +156,34 @@
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function starsHtml(n){ var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'&#9733;':'&#9734;'); return s; }
   function fmt(ts){ try{ return new Date(ts).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } }
-  function call(body){
-    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify(body)})
-      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); });
+  function apiOrder(){
+    var s=''; try{ s=localStorage.getItem(APIK)||''; }catch(e){}
+    if(s==='w') return [API_W,API_P];
+    if(s==='p') return [API_P,API_W];
+    var site=(location.origin==='https://nabd-allugha.github.io'||location.origin==='https://nabd-allugha.pages.dev');
+    return site?[API_P,API_W]:[API_W,API_P];
   }
+  function post(url,body,withAuth){
+    var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var t=ctl?setTimeout(function(){ try{ctl.abort()}catch(e){} },8000):null;
+    var h={'Content-Type':'application/json'};
+    if(withAuth) h['Authorization']='Bearer '+tok();
+    return fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+      .then(function(r){ return r.text().then(function(tx){ if(t) clearTimeout(t); var j=null; try{ j=JSON.parse(tx); }catch(e){ throw new Error('bad_json'); } return {ok:r.ok,j:j}; }); })
+      .catch(function(e){ if(t) clearTimeout(t); throw e; });
+  }
+  function tryHosts(body,withAuth){
+    var list=apiOrder(), i=0;
+    function next(){
+      if(i>=list.length) return Promise.reject(new Error('all_hosts_failed'));
+      var u=list[i++];
+      return post(u,body,withAuth).then(function(o){ try{ localStorage.setItem(APIK, u===API_W?'w':'p'); }catch(e){} return o; })
+        .catch(function(){ return next(); });
+    }
+    return next();
+  }
+  function call(body){ return tryHosts(body,true); }
+  window.__NABD_CALL=call;
   function item(it){
     var hid=it.approved===false;
     var h='<div class="aitem" data-id="'+esc(it.id)+'">';
@@ -263,7 +289,7 @@
     var p=lpw.value||'';
     if(!p){ lmsg.className='rmsg err'; lmsg.textContent='اكتب كلمة السر'; return; }
     lsub.disabled=true; lmsg.className='rmsg'; lmsg.textContent='بندخل…';
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password:p})})
+    tryHosts({action:'login',password:p},false)
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
       .then(function(o){
         lsub.disabled=false;
@@ -278,11 +304,11 @@
 </script>
 <script>
 (function(){
-  var API='https://nabd-allugha.pages.dev/api/admin';
   var KEY='nabd_admin_token';
   function tok(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
   function call(body){
-    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify(body)})
+    if(window.__NABD_CALL) return window.__NABD_CALL(body);
+    return fetch('https://nabd-allugha.pages.dev/api/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify(body)})
       .then(function(r){ return r.json(); });
   }
   var msg=document.getElementById('cMsg'), cbks=document.getElementById('cbks'), prev=document.getElementById('cPrev');
