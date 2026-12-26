@@ -452,6 +452,42 @@ fs.writeFileSync('grades/index.html', page({
 urls.push(['/grades/', '0.8']);
 
 /* ---------- المذكرات والتواصل ---------- */
+/* ---------- النماذج الاسترشادية (تالتة إعدادي) ---------- */
+const MODELS = {
+  grade: 'p3',
+  on: true,
+  title: 'النماذج الاسترشادية — تالتة إعدادي',
+  count: 15,
+  pages: 50,
+  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf',
+  docx: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.docx'
+};
+function modelsCard(g) {
+  if (!MODELS.on || g.id !== MODELS.grade) return '';
+  return '<div class="card"><h3>' + esc(MODELS.title) + '</h3><p>' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات</p><p><a class="btn btn-sm" href="/' + g.id + '/models/" data-nospa>شوف النماذج</a></p></div>';
+}
+if (MODELS.on) {
+  const mg = D.grades.find((x) => x.id === MODELS.grade);
+  const mBody = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + MODELS.grade + '/">' + esc(mg.label) + '</a> / النماذج</p>' +
+    '<h1 class="page-title">' + esc(MODELS.title) + '</h1>' +
+    '<p class="page-sub">' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات</p>' +
+    '<section class="section" data-models="1"><div class="card lsec">' +
+    '<h3>نزّل النماذج</h3>' +
+    '<p>الملف كامل في PDF: ' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول.</p>' +
+    '<p><a class="btn" href="' + esc(MODELS.url) + '" rel="noopener" download>نزّل النماذج (PDF)</a></p>' +
+    (MODELS.docx ? '<p class="small"><a href="' + esc(MODELS.docx) + '" rel="noopener" download>نسخة Word — للتحرير والطباعة</a></p>' : '') +
+    '<p class="small">الملف بينزّل على جهازك، وتقدر تفتحه بأي قارئ PDF أو تطبعه.</p>' +
+    '</div></section>' +
+    '<div class="note"><span>النماذج أسئلة بدون إجابات.</span></div>';
+  fs.mkdirSync(MODELS.grade + '/models', { recursive: true });
+  fs.writeFileSync(MODELS.grade + '/models/index.html', page({
+    title: MODELS.title + ' | ' + BRAND,
+    desc: 'النماذج الاسترشادية لتالتة إعدادي من الأستاذ تميم عبدالتواب: ' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول، أسئلة بدون إجابات، PDF.',
+    urlPath: '/' + MODELS.grade + '/models/', body: mBody
+  }));
+  urls.push(['/' + MODELS.grade + '/models/', '0.7']);
+}
+
 fs.mkdirSync('notes',{recursive:true});
 const orderUrl = (b) => D.links.whatsapp.url + '?text=' + encodeURIComponent(b.orderText || ('السلام عليكم أستاذ تميم، عايز أطلب مذكرة ' + b.title + ' — ' + b.grade + ' (' + ar(b.price) + ' جنيه).'));
 const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذكرات</p>' +
@@ -473,6 +509,14 @@ const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذ
       '<p class="small paynote">الطلب والدفع مع الأستاذ على واتساب — مفيش دفع على الموقع.</p>' +
       '</div></div></div></section>';
   }).join('') + '</div>' +
+  (MODELS.on ? '<section class="section" data-models-card="1"><div class="card lsec"><div class="booklet">' +
+    '<div class="cover"><strong>' + esc(MODELS.title) + '</strong><small>مجاني</small></div>' +
+    '<div class="binfo"><h3>' + esc(MODELS.title) + '</h3>' +
+    '<p>' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
+    '<p class="small">' + ar(MODELS.pages) + ' صفحة · PDF</p>' +
+    '<p><a class="btn btn-sm" href="/' + MODELS.grade + '/models/" data-nospa>نزّل النماذج (مجانًا)</a></p>' +
+    (MODELS.docx ? '<p class="small"><a href="' + esc(MODELS.docx) + '" rel="noopener" download>نسخة Word</a></p>' : '') +
+    '</div></div></div></section>' : '') +
   '<div class="note" style="margin-top:14px"><span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
   '<a href="' + D.links.whatsapp.url + '" rel="noopener" dir="ltr">' + esc(D.meta.phone) + '</a></span></div>';
 fs.writeFileSync('notes/index.html', page({
@@ -1029,7 +1073,8 @@ for (const g of D.grades) {
     '<p class="page-sub">' + esc(g.stage) + ' · ' + arCount(g.units.length,'unit') + ' · ' + arCount(all.length,'lesson') +
     (readyCount ? ' · شرح ' + ar(readyCount) + ' من ' + ar(all.length) + ' دروس' : ' · الشرح قيد الإعداد') + '</p>' +
     unitsHtml +
-    '<div class="card"><h3>كتاب الوزارة</h3><p>' + esc(g.book ? g.book.title : 'كتاب اللغة العربية — ' + g.short + '، الترم الأول') + '</p></div>';
+    '<div class="card"><h3>كتاب الوزارة</h3><p>' + esc(g.book ? g.book.title : 'كتاب اللغة العربية — ' + g.short + '، الترم الأول') + '</p></div>' +
+    modelsCard(g);
   fs.mkdirSync(g.id, { recursive: true });
   fs.writeFileSync(g.id + '/index.html', page({
     title: g.label + ' — اللغة العربية الترم الأول | ' + BRAND,

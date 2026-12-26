@@ -3051,6 +3051,13 @@
       '<h1 class="page-title">المذكرات والامتحانات</h1>' +
       '<p class="page-sub">مذكرات من إعداد الأستاذ، وامتحانات على اللي اتشرح.</p>' +
       '<div data-bk-list>' + cards + '</div>' +
+      '<div class="card" data-models-card="1" style="margin-top:14px"><div class="booklet">' +
+        '<div class="cover"><strong>النماذج الاسترشادية — تالتة إعدادي</strong><small>مجاني</small></div>' +
+        '<div class="binfo"><h3>النماذج الاسترشادية — تالتة إعدادي</h3>' +
+        '<p>١٥ نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
+        '<p class="small">٤٩ صفحة · PDF</p>' +
+        '<a class="btn btn-sm" href="/p3/models/" data-nospa>نزّل النماذج (مجانًا)</a>' +
+        '</div></div></div>' +
       '<div class="note" style="margin-top:14px">' + ICONS.info +
         '<span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
         '<a href="' + D.links.whatsapp.url + '" rel="noopener">' + esc(D.meta.phone) + '</a></span></div>' +
@@ -3663,6 +3670,7 @@
       if (seg[3]) return ['grade', seg[0], seg[1], seg[2] + '/' + seg[3]];
       return seg[2] ? ['grade', seg[0], seg[1], seg[2]] : ['grade', seg[0], seg[1]];
     }
+    if (/^p[1-6]$/.test(seg[0]) && seg[1] === 'models') return ['models', seg[0]];
     if (/^p[1-6]$/.test(seg[0])) {
       if (seg[1] === 'lesson' && seg[2]) return ['lesson', seg[0], seg[2]];
       return ['grade', seg[0]];
@@ -4141,6 +4149,12 @@
     /* صفحة نوع لعبة مفتوحة مباشرة (من غير hash): الستاتيك فيه القائمة الجاهزة —
        مبنرسمهاش من جديد لأن محتوى الصفوف مش محمّل هنا فبتطلع فاضية */
     if (!location.hash && parts[0] === 'games' && parts[1] && !parts[2]) return;
+    /* صفحة النماذج: محتواها جاهز من السيرفر — مش بنرسمها بالجافاسكريبت */
+    if (parts[0] === 'models') {
+      if (document.querySelector('[data-models]')) return;
+      location.assign('/' + parts[1] + '/models/');
+      return;
+    }
     /* صفحة لعبة ستاتيك (/games/<type>/<gid>/<idx>/): محتوى الدرس لازم يتحمّل الأول
        عشان اللعبة تلاقي بياناتها بدل «مفيش محتوى كفاية للعبة دي» */
     if (parts[0] === 'games' && parts[1] && parts[2] && parts[3] != null && !lessonReady(parts[2], parts[3])) {
