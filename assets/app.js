@@ -2867,8 +2867,8 @@
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
         '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
-        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.pdf + '</span></a>' : '') +
-        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.pdf + '</span></a>' : '') +
+        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span></a>' : '') +
+        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' : '') +
       '</div>';
 
     out += gradeTabs(g, tab);
