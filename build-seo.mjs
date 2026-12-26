@@ -696,6 +696,14 @@ const adminBody = `
     <div id="cPrev" class="rlist"></div>
   </div>
 </div>
+  <div class="card" id="stBox" style="margin-top:14px;background:#FDF2DC;border:1px solid #C9A227">
+    <h3 class="rhead" style="margin-top:0">فتحات الموقع</h3>
+    <div class="arow" style="gap:16px">
+      <span class="rtext">النهاردة: <b id="stToday">—</b></span>
+      <span class="rtext">آخر ٧ أيام: <b id="stWeek">—</b></span>
+    </div>
+    <p class="hint" style="margin:6px 0 0">من غير فتحات جهازك ومتصفحات الاختبار.</p>
+  </div>
 <script>
 (function(){
   var API_P='https://nabd-allugha.pages.dev/api/admin';
@@ -857,6 +865,27 @@ const adminBody = `
   });
   document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} showLogin('',0); });
   if(tok()){ showBoot(); load(); } else { show(false); }
+})();
+</script>
+<script>
+(function(){
+  var KEY='nabd_admin_token', RVA='https://nabd-reviews.nabd-allugha.workers.dev';
+  function tok(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
+  function loadStats(){
+    var box=document.getElementById('stBox'); if(!box) return;
+    var t=tok(); if(!t) return;
+    fetch(RVA+'/stats?days=7',{headers:{'Authorization':'Bearer '+t},cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j||!j.ok) return;
+        var today=new Date(Date.now()+2*3600e3).toISOString().slice(0,10);
+        var d=(j.byDay&&j.byDay[today])||{};
+        var a=document.getElementById('stToday'), b=document.getElementById('stWeek');
+        if(a) a.textContent=String(d.pageviews||0);
+        if(b) b.textContent=String((j.totals&&j.totals.pageviews)||0);
+      }).catch(function(){});
+  }
+  window.addEventListener('load',function(){ setTimeout(loadStats,1200); });
 })();
 </script>
 <script>
