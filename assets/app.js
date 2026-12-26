@@ -1518,7 +1518,7 @@
       nameBlock() +
       '<div class="quick">' +
         ((window.NABD_GAME_INDEX || {})[gid + ':' + i]
-          ? '<a class="btn btn-sm btn-play" href="' + SITE + '/' + gid + '/games/' + i + '/">العب على الدرس دا</a>'
+          ? '<a class="btn btn-sm btn-play" href="#/grade/' + gid + '/games/' + i + '">العب على الدرس دا</a>'
           : (c && gameData(l) ? '<button type="button" class="btn btn-sm btn-play" data-play="1">العب على الدرس دا</button>' : '')) +
         (g.book ? '<a class="btn btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
         (g.group ? '<a class="btn btn-line btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
@@ -2450,7 +2450,7 @@
         var labels = (rec && rec.t && rec.t.length)
           ? rec.t.map(function (t) { return gameIcon(t) + esc(gameLabel(t)); }).join('')
           : gs.map(function (gm) { return gameIcon(gm.type) + esc(gameLabel(gm.type)); }).join('');
-        rows += '<li><a class="rowlink" href="' + SITE + '/' + g.id + '/games/' + x.i + '/">' +
+        rows += '<li><a class="rowlink" href="#/grade/' + g.id + '/games/' + x.i + '">' +
           '<span class="rl-t">' + esc(x.l.title) + '</span>' +
           '<span class="rl-m">' + arCount(n,'game') + ' — ' + labels + '</span></a></li>';
       });
@@ -2461,8 +2461,7 @@
     if (!any) {
       if (window.__NABD_GIX_FAILED) {
         return '<section class="section"><div class="note">' + ICONS.info +
-          '<span>مش قادرين نحمّل ألعاب الصف دلوقتي. ' +
-          '<a href="' + SITE + '/' + g.id + '/games/">افتح صفحة الألعاب على الموقع</a>.</span></div></section>';
+          '<span>مش قادرين نحمّل ألعاب الصف دلوقتي. جرّب تحدّث الصفحة أو ارجع للدرس وتعالَ تاني.</span></div></section>';
       }
       return '<section class="section"><div class="note">' + ICONS.info + '<span>ألعاب هذا الصف قيد الإعداد.</span></div></section>';
     }
@@ -2564,12 +2563,12 @@
     /* عندنا فهرس الصفحات: بنعرض كل لعبة بلينك لصفحتها الحقيقية */
     if (rec && rec.t && rec.t.length) {
       var cards = rec.t.map(function (t) {
-        return '<li><a class="rowlink" href="' + SITE + '/games/' + t + '/' + g.id + '/' + i0 + '/">' +
+        return '<li><a class="rowlink" href="#/games/' + t + '/' + g.id + '/' + i0 + '">' +
           '<span class="rl-t">' + gameIcon(t) + ' ' + esc(gameLabel(t)) + '</span>' +
           '<span class="rl-m">صفحة اللعبة</span></a></li>';
       }).join('');
       return head + '<section class="section"><div class="card"><ul class="rowlist">' + cards + '</ul></div></section>' +
-        '<p class="quick"><a class="btn btn-sm" href="' + SITE + '/' + g.id + '/games/' + i0 + '/">صفحة ألعاب الدرس كاملة</a></p></div>';
+        '<p class="quick"><a class="btn btn-sm" href="#/grade/' + g.id + '/games/' + i0 + '">صفحة ألعاب الدرس كاملة</a></p></div>';
     }
     return head +
       (gs.length ? gameSection(x.l) : '<div class="note">' + ICONS.info + '<span>ألعاب هذا الدرس قيد الإعداد.</span></div>') +
@@ -4149,7 +4148,12 @@
     var parts = currentParts();
     /* صفحة نوع لعبة مفتوحة مباشرة (من غير hash): الستاتيك فيه القائمة الجاهزة —
        مبنرسمهاش من جديد لأن محتوى الصفوف مش محمّل هنا فبتطلع فاضية */
-    if (!location.hash && parts[0] === 'games' && parts[1] && !parts[2]) return;
+    if (!location.hash && parts[0] === 'games' && parts[1] && !parts[2]) {
+      /* الصفحة الستاتيكية موجودة عندنا؟ سيبها زي ما هي */
+      if (document.querySelector('[data-games-static]')) return;
+      /* إحنا جوّه شل التطبيق: حوّل لمسار الهاش عشان الراوتر يرسمها بدل ما تطلع فاضية */
+      try { history.replaceState({}, '', '#/games/' + parts[1] + '/'); } catch (e) {}
+    }
     /* صفحة النماذج: محتواها جاهز من السيرفر — مش بنرسمها بالجافاسكريبت */
     if (parts[0] === 'models') {
       if (document.querySelector('[data-models]')) return;
@@ -4554,8 +4558,6 @@
     /* لينكات المفروض تفتح صفحة ستاتيكية كاملة (صفحات أنواع الألعاب) — من غير تدخّل الراوتر */
     if (a.hasAttribute('data-nospa')) return;
     var href = a.getAttribute('href') || '';
-    /* أي مسار تحت /games/ صفحة ستاتيكية — تنقّل كامل، مش إعادة رسم بالجافاسكريبت */
-    if (href.indexOf('/games/') === 0 && href !== '/games/') return;
     if (href.indexOf('/athkar/') === 0 && href !== '/athkar/') return;
     if ((href.indexOf('/araa/') === 0 || href.indexOf('/reviews/') === 0) && href !== '/araa/' && href !== '/reviews/') return;
     if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;

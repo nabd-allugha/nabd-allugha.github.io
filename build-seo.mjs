@@ -459,8 +459,7 @@ const MODELS = {
   title: 'النماذج الاسترشادية — تالتة إعدادي',
   count: 15,
   pages: 50,
-  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf',
-  docx: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.docx'
+  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf'
 };
 function modelsCard(g) {
   if (!MODELS.on || g.id !== MODELS.grade) return '';
@@ -475,7 +474,6 @@ if (MODELS.on) {
     '<h3>نزّل النماذج</h3>' +
     '<p>الملف كامل في PDF: ' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول.</p>' +
     '<p><a class="btn" href="' + esc(MODELS.url) + '" rel="noopener" download>نزّل النماذج (PDF)</a></p>' +
-    (MODELS.docx ? '<p class="small"><a href="' + esc(MODELS.docx) + '" rel="noopener" download>نسخة Word — للتحرير والطباعة</a></p>' : '') +
     '<p class="small">الملف بينزّل على جهازك، وتقدر تفتحه بأي قارئ PDF أو تطبعه.</p>' +
     '</div></section>' +
     '<div class="note"><span>النماذج أسئلة بدون إجابات.</span></div>';
@@ -515,7 +513,6 @@ const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذ
     '<p>' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
     '<p class="small">' + ar(MODELS.pages) + ' صفحة · PDF</p>' +
     '<p><a class="btn btn-sm" href="/' + MODELS.grade + '/models/" data-nospa>نزّل النماذج (مجانًا)</a></p>' +
-    (MODELS.docx ? '<p class="small"><a href="' + esc(MODELS.docx) + '" rel="noopener" download>نسخة Word</a></p>' : '') +
     '</div></div></div></section>' : '') +
   '<div class="note" style="margin-top:14px"><span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
   '<a href="' + D.links.whatsapp.url + '" rel="noopener" dir="ltr">' + esc(D.meta.phone) + '</a></span></div>';
