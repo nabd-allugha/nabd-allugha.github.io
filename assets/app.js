@@ -3058,7 +3058,7 @@
         '<div class="binfo"><h3>النماذج الاسترشادية — تالتة إعدادي</h3>' +
         '<p>١٥ نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
         '<p class="small">٥٠ صفحة · PDF</p>' +
-        '<a class="btn btn-sm" href="/p3/models/">نزّل النماذج (مجانًا)</a>' +
+        '<a class="btn btn-sm" href="' + MODELS_PDF + '" rel="noopener" download>نزّل النماذج (مجانًا)</a>' +
         '</div></div></div>' +
       '<div class="note" style="margin-top:14px">' + ICONS.info +
         '<span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
