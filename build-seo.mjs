@@ -777,6 +777,7 @@ const adminBody = `
     }).catch(function(){ if(tok()) showBootErr(); else showLogin('',0); });
   }
   function show(on){ panel.hidden=!on; lf.hidden=on; boot.hidden=true; }
+  window.__NABD_LOAD=load;
   function showLogin(m,err){ panel.hidden=true; lf.hidden=false; boot.hidden=true; lmsg.className='rmsg'+(err?' err':''); lmsg.textContent=m||''; }
   function showBoot(){ panel.hidden=true; lf.hidden=true; boot.hidden=false; bootTxt.textContent='بندخل على حسابك…'; retry.hidden=true; }
   function showBootErr(){ panel.hidden=true; lf.hidden=true; boot.hidden=false; bootTxt.textContent='مش قادر أوصل للسيرفر.'; retry.hidden=false; }
@@ -918,7 +919,7 @@ const adminBody = `
       m.className='rmsg'; m.textContent='بنحفظ…';
       call({action:'comment-save', id: ta.getAttribute('data-tid')||'', text: v}).then(function(o){
         if(!o.ok||!o.j.ok){ m.className='rmsg err'; m.textContent='ماحصلش — جرّب تاني'; return; }
-        m.className='rmsg ok'; m.textContent='اتنشر ✓ — ظاهر في /araa/'; load();
+        m.className='rmsg ok'; m.textContent='اتنشر ✓ — ظاهر في صفحة الآراء'; (window.__NABD_LOAD||function(){})();
       }).catch(function(){ m.className='rmsg err'; m.textContent='مشكلة اتصال'; });
     });
   })();
