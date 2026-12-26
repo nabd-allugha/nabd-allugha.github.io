@@ -656,11 +656,9 @@ const adminBody = `
   function starsHtml(n){ var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'&#9733;':'&#9734;'); return s; }
   function fmt(ts){ try{ return new Date(ts).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } }
   function apiOrder(){
-    var s=''; try{ s=localStorage.getItem(APIK)||''; }catch(e){}
-    if(s==='w') return [API_W,API_P];
-    if(s==='p') return [API_P,API_W];
-    var site=(location.origin==='https://nabd-allugha.github.io'||location.origin==='https://nabd-allugha.pages.dev');
-    return site?[API_P,API_W]:[API_W,API_P];
+    /* الوكيل على workers.dev بيمرّر كل حاجة لـpages.dev وبيمسك الآراء على KV،
+       ف هو المسار الأساسي من أي أصل (متصفح أو جوه التطبيق). */
+    return [API_W,API_P];
   }
   function post(url,body,withAuth){
     var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
