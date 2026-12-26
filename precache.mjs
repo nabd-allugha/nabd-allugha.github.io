@@ -257,10 +257,11 @@ self.addEventListener('fetch', function (e) {
   }
 
   e.respondWith((async function () {
-    const key = norm(u);
+    /* مفتاح الكاش بيشمل ?v= عشان أي نسخة جديدة تبقى مفتاح جديد ومتخدمش رد قديم */
+    const key = norm(u) + (u.search || '');
     const c = await caches.open(CACHE);
     let hit = await c.match(key).catch(function () { return null; });
-    if (!hit) hit = await c.match(req, { ignoreSearch: true }).catch(function () { return null; });
+    if (!hit) hit = await c.match(req).catch(function () { return null; });
     if (hit) return hit;
     try {
       const res = await fetch(req);

@@ -2862,11 +2862,13 @@
       '<p class="crumbs"><a href="#/">الرئيسية</a> / <a href="#/grades">الصفوف</a> / ' + esc(g.short) + '</p>' +
       '<h1 class="page-title">' + esc(g.label) + '</h1>' +
       '<p class="page-sub">' + esc(g.stage) + ' · اللغة العربية · ' + esc(D.meta.term) + '</p>' +
+      /* الأربع خانات: ٢×٢ — الصف الأول جروب الصف / التليجرام، والتاني كتاب الوزارة / النماذج.
+         خانتَي الملفات بتنزّل الـPDF على طول (download) مش بتودّي لصفحة وسيطة. */
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
-        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
-        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="/p3/models/"><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' : '') +
         '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
+        (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.pdf + '</span></a>' : '') +
+        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="' + MODELS_PDF + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span><span class="btn2i">' + ICONS.pdf + '</span></a>' : '') +
       '</div>';
 
     out += gradeTabs(g, tab);
@@ -3069,6 +3071,8 @@
 
   /* ---------------- الحجز ---------------- */
   /* المواعيد متوقفة مؤقتًا بقرار الأستاذ (رسالته 8:01 م) — البيانات والجدول والاستمارة موجودين زي ما هم، والفتح بيرجع بتغيير القيمة دي لـ true */
+  /* النماذج الاسترشادية — تحميل مباشر من الـRelease (مش صفحة وسيطة) */
+  var MODELS_PDF = 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf';
   var BOOKING_OPEN = true;
 
   function lessonInfoCard(collapsible) {

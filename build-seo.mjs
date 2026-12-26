@@ -470,6 +470,12 @@ if (MODELS.on) {
   const mBody = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + MODELS.grade + '/">' + esc(mg.label) + '</a> / النماذج</p>' +
     '<h1 class="page-title">' + esc(MODELS.title) + '</h1>' +
     '<p class="page-sub">' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات</p>' +
+    '<div class="quick">' +
+      (mg.group ? '<a class="btn btn-sm" href="' + esc(mg.group) + '" rel="noopener">جروب الصف</a>' : '') +
+      '<a class="btn btn-line btn-sm" href="' + esc(D.links.telegram.url) + '" rel="noopener">التليجرام</a>' +
+      (mg.book ? '<a class="btn btn-line btn-sm" href="' + esc(mg.book.url) + '" rel="noopener" download><span class="btn2l"><span class="btn2n">كتاب الوزارة</span><span class="btn2p">PDF</span></span></a>' : '') +
+      '<a class="btn btn-line btn-sm" href="' + esc(MODELS.url) + '" rel="noopener" download><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' +
+    '</div>' +
     '<section class="section" data-models="1"><div class="card lsec">' +
     '<h3>نزّل النماذج</h3>' +
     '<p>الملف كامل في PDF: ' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول.</p>' +

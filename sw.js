@@ -1,5 +1,5 @@
-/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة 1fa757a52c39 */
-const V = "1fa757a52c39";
+/* sw.js — أوفلاين كامل: كل الصفحات والأصول متخزّنة، الصوت نت بس. نسخة bc623b7fd5ba */
+const V = "bc623b7fd5ba";
 const CACHE = 'nabd-full-' + V;
 importScripts('/assets/precache.js?v=' + V);
 const P0 = (self.NABD_PRECACHE && self.NABD_PRECACHE.pages) || [];
@@ -179,10 +179,11 @@ self.addEventListener('fetch', function (e) {
   }
 
   e.respondWith((async function () {
-    const key = norm(u);
+    /* مفتاح الكاش بيشمل ?v= عشان أي نسخة جديدة تبقى مفتاح جديد ومتخدمش رد قديم */
+    const key = norm(u) + (u.search || '');
     const c = await caches.open(CACHE);
     let hit = await c.match(key).catch(function () { return null; });
-    if (!hit) hit = await c.match(req, { ignoreSearch: true }).catch(function () { return null; });
+    if (!hit) hit = await c.match(req).catch(function () { return null; });
     if (hit) return hit;
     try {
       const res = await fetch(req);

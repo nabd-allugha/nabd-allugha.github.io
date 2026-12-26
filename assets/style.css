@@ -147,9 +147,9 @@ main{flex:1;width:100%;max-width:var(--maxw);margin:0 auto;padding:18px 16px 40p
 .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45);box-shadow:none}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
 .btn-navy{background:linear-gradient(180deg,var(--navy-3),var(--navy));color:#fff;border-color:var(--navy-2);box-shadow:0 8px 18px -14px rgba(0,0,0,.7)}
-.btn2l{display:flex;flex-direction:column;align-items:center;line-height:1.3}
-.btn2n{white-space:nowrap}
-.btn2p{font-size:12px;opacity:.9}
+.btn2l{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.btn2n{white-space:nowrap;font-size:13px}
+.btn2p{font-size:12px;opacity:.9;letter-spacing:.5px}
 .btn-line{background:transparent;color:var(--navy);border-color:rgba(32,56,100,.3);box-shadow:none}
 .btn-line:hover{background:rgba(32,56,100,.06)}
 .btn-sm{padding:8px 16px;font-size:14px;border-radius:11px}
@@ -328,7 +328,9 @@ details.howto ul{margin:8px 0 0;padding-inline-start:18px}
 }
 
 /* ---------- grade page: quick actions ---------- */
-.quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.quick .btn{width:100%;justify-content:center;min-height:62px;white-space:normal;text-align:center;line-height:1.3}
+.quick .btn2i{flex:0 0 auto;display:flex;align-items:center;padding-inline-start:8px;margin-inline-start:8px;border-inline-start:1px solid rgba(32,56,100,.18)}
 .quick .btn{flex:0 0 auto}
 
 /* ---------- units accordion ---------- */
@@ -1380,3 +1382,14 @@ a.icon-btn:hover{text-decoration:none}
 .athkar-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 12px}
 .athkar-tabs .atab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:9px 6px;font-size:13px}
 @media (max-width:359px){.athkar-tabs .atab{font-size:12px;padding:8px 4px}}
+
+/* الهيدر على الموبايل الضيّق: الاسم كامل من غير قصّ (كان بيتقصّ «نبض اللغة ال…») */
+@media (max-width:430px){
+  .head-actions{gap:6px}
+  .head-actions .icon-btn{width:34px;height:34px;padding:6px;border-radius:10px}
+  .head-actions .icon-btn svg{width:18px;height:18px}
+  .brand{gap:8px}
+  .brand .mark{width:40px;height:40px;flex:0 0 40px}
+  .brand-text strong{font-size:13.5px;overflow:visible;text-overflow:clip}
+  .brand-text small{font-size:10px;overflow:visible;text-overflow:clip}
+}
