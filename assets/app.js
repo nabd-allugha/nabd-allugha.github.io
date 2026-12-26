@@ -222,7 +222,7 @@
       '</section>' +
 
 
-      '<section class="section">' + homeBooklets() + '</section>' +
+      '<section class="section" data-home-banner>' + homeBooklets() + '</section>' +
     '</div>';
   }
 
