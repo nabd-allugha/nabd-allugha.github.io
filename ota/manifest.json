@@ -1,0 +1,18 @@
+{
+ "v": "ota-89052d61c7bb",
+ "minApk": 0,
+ "count": 11,
+ "files": {
+  "/admin/index.html": "ed9ce1da66a1f379",
+  "/araa/index.html": "ab4d147aa3002146",
+  "/assets/app.min.js": "eb3152c348c12f99",
+  "/assets/gindex.js": "f31dcd5f9931aac3",
+  "/assets/reviews-list.json": "3dac17ada3bd1513",
+  "/assets/reviews-page.min.js": "618c3d8a1d059a2c",
+  "/assets/style.min.css": "326cd229e9b50ebe",
+  "/athkar/index.html": "e5e408b4c2bdcfe1",
+  "/index.html": "38b1be59acc05b2f",
+  "/reviews/index.html": "5a50f9155f0b09d8",
+  "/version.json": "c3fe992f0f59bc3a"
+ }
+}

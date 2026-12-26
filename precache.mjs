@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 
-const SKIP_DIRS = new Set(['_work', 'audio', 'node_modules', '.git', '.wrangler', '.netlify', 'icons-old']);
+const SKIP_DIRS = new Set(['_work', 'audio', 'node_modules', '.git', '.wrangler', '.netlify', 'icons-old', 'ota']);
 const isAudio = (p) => /\.(mp3|m4a|ogg|wav|aac|apk)$/i.test(p) || p.startsWith('/audio/');
 const pages = [];
 const assets = [];
