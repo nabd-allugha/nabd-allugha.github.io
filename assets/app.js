@@ -2865,7 +2865,7 @@
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
         (g.book ? '<a class="btn btn-line btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
-        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="/p3/models/" data-nospa style="line-height:1.35"><span style="white-space:nowrap">النماذج الاسترشادية</span><br>PDF</a>' : '') +
+        (g.id === 'p3' ? '<a class="btn btn-line btn-sm" href="/p3/models/"><span class="btn2l"><span class="btn2n">النماذج الاسترشادية</span><span class="btn2p">PDF</span></span></a>' : '') +
         '<a class="btn btn-line btn-sm" href="' + D.links.telegram.url + '" rel="noopener">' + ICONS.tg + ' التليجرام</a>' +
       '</div>';
 
@@ -3055,8 +3055,8 @@
         '<div class="cover"><strong>النماذج الاسترشادية</strong><small>تالتة إعدادي · PDF</small></div>' +
         '<div class="binfo"><h3>النماذج الاسترشادية — تالتة إعدادي</h3>' +
         '<p>١٥ نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
-        '<p class="small">٤٩ صفحة · PDF</p>' +
-        '<a class="btn btn-sm" href="/p3/models/" data-nospa>نزّل النماذج (مجانًا)</a>' +
+        '<p class="small">٥٠ صفحة · PDF</p>' +
+        '<a class="btn btn-sm" href="/p3/models/">نزّل النماذج (مجانًا)</a>' +
         '</div></div></div>' +
       '<div class="note" style="margin-top:14px">' + ICONS.info +
         '<span>للطلب أو للسؤال عن مذكرة صف تاني، كلّم الأستاذ على واتساب: ' +
@@ -4157,7 +4157,17 @@
     /* صفحة النماذج: محتواها جاهز من السيرفر — مش بنرسمها بالجافاسكريبت */
     if (parts[0] === 'models') {
       if (document.querySelector('[data-models]')) return;
-      location.assign('/' + parts[1] + '/models/');
+      /* جوّه الشل: بنجيب صفحة النماذج ونركّبها بدل تحميل صفحة كاملة (كان بيطلّع من التطبيق) */
+      var _mp = '/' + parts[1] + '/models/';
+      if (app) app.innerHTML = '<div class="view"><p class="page-sub">بنجهّز النماذج…</p></div>';
+      try { setActive('grades'); } catch (eM0) {}
+      fetch(_mp, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+        var mm = h.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+        if (!mm) throw new Error('no main');
+        if (app) app.innerHTML = mm[1];
+        try { setActive('grades'); } catch (eM1) {}
+        fixHashLinks(app);
+      }).catch(function () { try { location.assign(_mp); } catch (eM2) {} });
       return;
     }
     /* صفحة لعبة ستاتيك (/games/<type>/<gid>/<idx>/): محتوى الدرس لازم يتحمّل الأول

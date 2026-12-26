@@ -12,6 +12,10 @@ node check-textlen.mjs
 node check-fragments-a0b2d87e.mjs
 node check-dupes.mjs
 node check-approved.mjs
+# حارس شرائح الأذكار: صف أول ٣ (الصباح/المساء/النوم) + صف تاني ٢ (التوفيق/الامتحان)
+if ! grep -q "grid-template-columns:repeat(3,1fr)" assets/style.css || ! grep -q ".atab:nth-child(5){grid-column:2/3}" assets/style.css; then
+  echo "✗ قاعدة شرائح الأذكار (صفين) مش موجودة في assets/style.css — البناء اتوقف"; exit 1
+fi
 rm -rf games listen   # صفحات الألعاب/الاستماع بتتولّد من جديد — من غير مسح بتفضل نسخ قديمة
 node build-seo.mjs
 node precache.mjs
