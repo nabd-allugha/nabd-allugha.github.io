@@ -657,7 +657,15 @@ const adminBody = `
 </form>
 <p class="rempty" id="boot" hidden><span id="bootTxt">بندخل على حسابك…</span> <a href="#" id="retry" hidden>جرّب تاني</a></p>
 <div id="panel" hidden>
-  <div class="arow" style="justify-content:space-between;margin:0 0 12px">
+<div class="card" id="stBox" style="margin:0 0 12px;background:#FDF2DC;border:1px solid #C9A227">
+    <h3 class="rhead" style="margin-top:0">فتحات الموقع</h3>
+    <div class="arow" style="gap:16px">
+      <span class="rtext">النهاردة: <b id="stToday">—</b></span>
+      <span class="rtext">آخر ٧ أيام: <b id="stWeek">—</b></span>
+    </div>
+    <p class="hint" style="margin:6px 0 0">من غير فتحات جهازك ومتصفحات الاختبار.</p>
+  </div>
+    <div class="arow" style="justify-content:space-between;margin:0 0 12px">
     <span class="rempty" id="count"></span>
     <button type="button" class="btn btn-line btn-sm" id="out">خروج</button>
   </div>
@@ -696,14 +704,6 @@ const adminBody = `
     <div id="cPrev" class="rlist"></div>
   </div>
 </div>
-  <div class="card" id="stBox" style="margin-top:14px;background:#FDF2DC;border:1px solid #C9A227">
-    <h3 class="rhead" style="margin-top:0">فتحات الموقع</h3>
-    <div class="arow" style="gap:16px">
-      <span class="rtext">النهاردة: <b id="stToday">—</b></span>
-      <span class="rtext">آخر ٧ أيام: <b id="stWeek">—</b></span>
-    </div>
-    <p class="hint" style="margin:6px 0 0">من غير فتحات جهازك ومتصفحات الاختبار.</p>
-  </div>
 <script>
 (function(){
   var API_P='https://nabd-allugha.pages.dev/api/admin';

@@ -127,7 +127,7 @@
     medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="5.2"/><path d="m8.6 14.2-1.1 6 4.5-2.3 4.5 2.3-1.1-6"/></svg>',
     wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C7 3.5 3.5 7 3.5 11.6c0 2.3 1.2 4.4 3.1 5.7L6 21l3.3-1.5c.85.2 1.75.3 2.7.3 5 0 8.5-3.5 8.5-8.1S17 3.5 12 3.5Z"/><path transform="translate(6.25,5.5) scale(0.5)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>',
   tg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.5 10.8l4.6 1.6L10 19l3-3.4 4.4 2z"/><path d="m8.1 12.4 8.2-5.6-6 7.4"/></svg>',
-    yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><path d"m10.5 9.5 4 2.5-4 2.5z"/></svg>',
+    yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.4 9.4 14.6 12l-4.2 2.6z" style="fill:currentColor;stroke:none"/></svg>',
     fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 8.5H17V5h-2.5A3.5 3.5 0 0 0 11 8.5V11H8.5v3.5H11V21h3.5v-6.5H17L17.5 11h-3V9a.5.5 0 0 1 .5-.5z"/></svg>',
     waCh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a2 2 0 0 1 2-2h1l1-2h8l1 2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/></svg>',
     group: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="10" r="2.4"/><path d="M15.6 15.3c2.6.2 4.4 1.9 4.4 4.7"/></svg>',
