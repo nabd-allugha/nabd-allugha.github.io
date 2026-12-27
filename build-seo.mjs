@@ -135,6 +135,15 @@ const dictTable = (sec, gid, li) => {
 };
 
 const normAr = (x) => String(x || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
+/* تطبيع نص السؤال للمقارنة بين الشكلين (مفتوح/اختيارات): تشكيل + همزات + ترقيم + ترقيم أول + بادئة قبل الشرطة + «ما» قبل معنى/مضاد */
+const sqNorm = (x) => normAr(x)
+  .replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/[«»"'؟?:.،؛!,]/g, ' ')
+  .replace(/\s+/g, ' ').trim()
+  .replace(/^[\u0660-\u0669\d]+\s*[.)\-]\s*/, '')
+  .replace(/^[^—]{1,24}—\s*/, '')
+  .replace(/^ما\s+(?=(معني|مضاد|جمع|مفرد|مفرده|وزن|مصدر|فعل|اسم))/, '')
+  .trim();
 const boxesCard = (sec, gid, li) => {
   const heads = sec.dictHeads || [];
   const rr = sec.dictRows;
@@ -1374,6 +1383,7 @@ for (const g of D.grades) {
           Array.from({ length: nc }, (_, c) => '<span class="tcell"' + (_hd2 && ri > 0 ? ' data-l="' + esc(lblOf(_hd2[c])) + '"' : '') + '>' + (r[c] ? rich(r[c]) : '') + '</span>').join('') +
           '</div>').join('') + '</div>';
       } else if (sec.table) body += (/أحسّن خطّي|أحسن خطي/.test(sec.h || '') ? '<div class="khatt">' + vocabTable(sec, true) + '</div>' : vocabTable(sec, true));
+      const _dupSet = new Set((sec.exercises || []).filter((x) => x && x.q).map((x) => sqNorm(x.q)));
       /* ترتيب مخصّص بين البنود التفاعلية والأسئلة المفتوحة (flow: e0/f1/…) */
       if (sec.flow && sec.flow.length) {
         let _n = 0;
@@ -1389,6 +1399,7 @@ for (const g of D.grades) {
           } else {
             const t = (sec.free || [])[+mm[2]];
             if (!t) return;
+            if (t && typeof t === 'object' && t.q && _dupSet.has(sqNorm(t.q))) return;   /* نفس السؤال موجود كاختيارات → مرة واحدة */
             if (t && typeof t === 'object' && t.q) {
               body += '<div class="sq"><p>' + rich(t.q) + '</p>' +
                 (t.open || !t.a ? '' : '<details class="acc"><summary>الإجابة النموذجية</summary><div class="bfree-ans">' + rich(t.a) + '</div></details>') + '</div>';
@@ -1398,7 +1409,7 @@ for (const g of D.grades) {
       }
       /* مهام مفتوحة: سؤال + الإجابة النموذجية مقفولة */
       if (!(sec.flow && sec.flow.length) && sec.free && sec.free.length) {
-        body += '<ul class="bfree-list">' + sec.free.map((t) => {
+        body += '<ul class="bfree-list">' + sec.free.filter((t) => !(t && typeof t === 'object' && t.q && _dupSet.has(sqNorm(t.q)))).map((t) => {
           if (t && typeof t === 'object' && t.q) {
             return '<li class="bfree-item"><div class="bfree-q">' + rich(t.q) + '</div>' +
               (t.open || !t.a ? '' : '<details class="acc"><summary>الإجابة النموذجية</summary><div class="bfree-ans">' + rich(t.a) + '</div></details>') + '</li>';

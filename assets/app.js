@@ -1766,7 +1766,10 @@
             var t = normAr(String(q || ''))
               .replace(/[«»\"'؟?:.،؛!,]/g, ' ')            /* علامات الترقيم */
               .replace(/\s+/g, ' ').trim();
-            return t.replace(/^[^—]{1,24}—\s*/, '').trim();   /* شيل بادئة زي «أَخْتَارُ — » أو «كَلِمَاتِي الْجَدِيدَةُ — » */
+            return t.replace(/^[\u0660-\u0669\d]+\s*[.)\-]\s*/, '')   /* ترقيم أول السؤال */
+              .replace(/^[^—]{1,24}—\s*/, '')                     /* بادئة زي «أَخْتَارُ — » */
+              .replace(/^ما\s+(?=(معني|مضاد|جمع|مفرد|مفرده|وزن|مصدر|فعل|اسم))/, '')
+              .trim();
           };
           var _exN = (sec.exercises || []).map(function (x) { return _bare(x && x.q); }).filter(Boolean);
           var _isDup = function (q) { var n = _bare(q); return !!n && _exN.indexOf(n) >= 0; };
