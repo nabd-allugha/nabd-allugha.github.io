@@ -342,6 +342,20 @@ const withExercises = (html, urlPath) => {
 /* sw.js: SW حقيقي بيتولّد مع كل بناء — تنقّل من الشبكة، أصول متفيّمة من الكاش، وترقية ذاتية */
 try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.message); }
 
+const GUARD_PAGES = ['/', '/araa/', '/athkar/', '/reviews/', '/admin/'];
+const GUARD = `<script>/* nabd-update-bar-guard: يشيل أي شريط تحديث ملزوق تحت الشاشة جوه التطبيق — النافذة #nabdUpd وشريط التنقل بيفضلوا */
+(function(){try{if(location.hostname!=='appassets.androidplatform.net')return}catch(e){return}
+var MARK=/نسخة جديدة|نسخه جديدة|إصدار جديد|اصدار جديد/,WORD=/التطبيق|تحديث/;
+function kill(el){try{if(!el||el.nodeType!==1)return;if(el.id==='nabdUpd')return;if(el.classList&&el.classList.contains('bottom-nav'))return;
+var t=el.textContent||'';if(t.length>400)return;if(!MARK.test(t)||!WORD.test(t))return;
+var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
+var r=el.getBoundingClientRect();if(r.height<=0||r.height>150)return;if(r.bottom<innerHeight-70)return;el.remove()}catch(e){}}
+function sweep(){try{var k=document.body.children;for(var i=k.length-1;i>=0;i--)kill(k[i]);
+var c=document.querySelectorAll('[style*="bottom:0"],[style*="bottom: 0"]');for(var j=0;j<c.length;j++)kill(c[j])}catch(e){}}
+function boot(){sweep();try{var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;sweep()},250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(sweep,1200);setTimeout(sweep,3000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
+</script>`;
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF).replace(/@@SHARE_V@@/g, VER_SH);
   html = html.replace(/@@BUILD_ID@@/g, BUILD_ID);
@@ -396,6 +410,8 @@ if (_lm && LESSON_CHUNKS.has(_lm[1] + ':' + _lm[2])) {
   }
   html = html.replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/,
     '<main id="app" tabindex="-1"><div class="view">' + body + '</div></main>');
+  /* حارس شريط التحديث القديم: في الصفحات الخمس اللي بتفتح جوه التطبيق بس */
+  if (GUARD && GUARD_PAGES.indexOf(urlPath) > -1) html = html.replace('</body>', GUARD + '\n</body>');
   return withExercises(html, urlPath);
 }
 
