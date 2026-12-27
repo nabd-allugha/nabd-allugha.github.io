@@ -5,14 +5,28 @@ import crypto from 'node:crypto';
 
 const UI = ['/index.html', '/araa/index.html', '/athkar/index.html', '/reviews/index.html', '/admin/index.html',
   '/assets/app.min.js', '/assets/style.min.css', '/assets/gindex.js', '/assets/reviews-list.json',
-  '/assets/reviews-page.min.js', '/version.json'];
+  '/assets/reviews-page.min.js', '/version.json',
+  /* محرّك الألعاب وأصوله — قسم الألعاب جوه التطبيق */
+  '/assets/games.min.js', '/assets/data-core.min.js', '/assets/cert.min.js', '/assets/progress.min.js',
+  '/assets/listen.min.js', '/assets/sound.min.js'];
+
+/* كل صفحات الألعاب: games/<type>/<grade>/<lesson>/index.html */
+const GPAGES = [];
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = dir + '/' + e.name;
+    if (e.isDirectory()) walk(p);
+    else if (e.name === 'index.html') GPAGES.push('/' + p);
+  }
+})('games');
+GPAGES.sort();
 const ai = process.argv.indexOf('--min-apk');
 const MIN_APK = ai > -1 ? Number(process.argv[ai + 1]) : 14;
 
 const sha1_16 = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0, 16);
 const qdir = 'assets/q';
 const qfiles = fs.existsSync(qdir) ? fs.readdirSync(qdir).filter((f) => f.endsWith('.min.js')).sort() : [];
-const all = [...UI, ...qfiles.map((f) => '/assets/q/' + f)];
+const all = [...UI, ...GPAGES, ...qfiles.map((f) => '/assets/q/' + f)];
 
 const files = {};
 for (const p of all) {
