@@ -1518,11 +1518,13 @@
       (l.author ? '<p class="page-author">' + esc(l.author) + '</p>' : '') +
       nameBlock() +
       '<div class="quick">' +
+        (g.group ? '<a class="btn btn-line btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
+        '<a class="btn btn-line btn-sm" href="https://t.me/proftameem2025" rel="noopener" target="_blank">' + ICONS.tg + ' قناة التليجرام</a>' +
+        '<a class="btn btn-line btn-sm" href="https://whatsapp.com/channel/0029Vb6l0MtEAKWFsuy5W331" rel="noopener" target="_blank">' + ICONS.waCh + ' قناة الواتس</a>' +
+        (g.book ? '<a class="btn btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
         ((window.NABD_GAME_INDEX || {})[gid + ':' + i]
           ? '<a class="btn btn-sm btn-play" href="#/grade/' + gid + '/games/' + i + '">العب على الدرس دا</a>'
           : (c && gameData(l) ? '<button type="button" class="btn btn-sm btn-play" data-play="1">العب على الدرس دا</button>' : '')) +
-        (g.book ? '<a class="btn btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
-        (g.group ? '<a class="btn btn-line btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
       '</div>';
 
     if (!c) {
