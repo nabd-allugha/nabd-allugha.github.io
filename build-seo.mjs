@@ -942,10 +942,15 @@ const adminBody = `
     tryHosts({action:'login',password:p},false)
       .then(function(o){
         lsub.disabled=false;
-        if(!o||!o.ok||!o.j||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
+        if(!o||!o.ok||!o.j||!o.j.ok){
+          var ee=(o&&o.j&&o.j.error)||'';
+          lmsg.className='rmsg err';
+          lmsg.textContent = ee==='quota' ? 'الحصة خلصت — جرّب بعد ٢ الصبح' : (ee==='auth_unavailable' ? 'السيرفر مش متاح دلوقتي — جرّب بعد شوية' : 'كلمة السر غلط');
+          return;
+        }
         settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; showBoot(); load();
       })
-      .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
+      .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مش قادر أوصل للسيرفر — اتأكد من النت، واقفل الصفحة وافتحها تاني.'; });
   });
   document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} showLogin('',0); });
   (function(){
