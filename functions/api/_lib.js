@@ -3,7 +3,7 @@ export const REPO = 'nabd-allugha/nabd-allugha.github.io';
 export const BRANCH = 'reviews-data';
 export const FILE = 'reviews.json';
 export const MAX_ITEMS = 400;
-const ORIGINS = ['https://nabd-allugha.github.io', 'https://nabd-allugha.pages.dev'];
+const ORIGINS = ['https://nabd-allugha.github.io', 'https://nabd-allugha.pages.dev', 'https://appassets.androidplatform.net'];
 
 export function cors(origin) {
   const ok = ORIGINS.includes(origin) ? origin : ORIGINS[0];

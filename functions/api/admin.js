@@ -3,6 +3,34 @@ import { json, preflight, clean, newId, readAll, mutate, readJson, writeJson, MA
 const TTL = 90 * 24 * 3600 * 1000;
 const HIST_MAX = 10;
 
+/* ================= كلمة السر: KV هو المصدر، وADMIN_HASH هو الـfallback =================
+   مشروع Pages في حساب Cloudflare تاني غير الـKV، فمفيش binding مباشر.
+   الـWorker (nabd-admin) هو اللي شايل KV، والصفحة بتسأله عن حالة كلمة السر.
+   الترتيب في الاتنين واحد: KV (admin:hash) الأول، وبعده ADMIN_HASH. */
+const WORKER_API = 'https://nabd-admin.nabd-allugha.workers.dev/api/admin';
+
+async function sha256hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || '')));
+  return Array.from(new Uint8Array(d)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+}
+async function tagOf(hash) { return hash ? (await sha256hex(hash)).slice(0, 12) : ''; }
+
+async function pwState(env) {
+  let st = null;
+  try {
+    const r = await fetch(WORKER_API, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'pw-tag' })
+    });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.ok) st = { ok: true, has: !!j.has, tag: j.has ? String(j.tag || '') : await tagOf(env.ADMIN_HASH) };
+    }
+  } catch (e) { st = null; }
+  if (!st) return { ok: false, has: false, tag: await tagOf(env.ADMIN_HASH) };  /* مش قادرين نسأل الـWorker — بنرفض بدل ما نقبل كلمة سر قديمة */
+  return st;
+}
+
 function b64url(s) { return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64url(s) { return atob(s.replace(/-/g, '+').replace(/_/g, '/')); }
 
@@ -32,14 +60,18 @@ async function auth(request, env) {
   const h = request.headers.get('Authorization') || '';
   const tok = h.replace(/^Bearer\s+/i, '');
   const dot = tok.lastIndexOf('.');
-  if (dot < 1) return false;
+  if (dot < 1) return 0;
   const payload = tok.slice(0, dot), sig = tok.slice(dot + 1);
   const want = await hmac(env.ADMIN_SECRET || 'x', payload);
-  if (want !== sig) return false;
-  try {
-    const j = JSON.parse(unb64url(payload));
-    return j && j.exp > Date.now();
-  } catch (e) { return false; }
+  if (want !== sig) return 0;
+  let j = null;
+  try { j = JSON.parse(unb64url(payload)); } catch (e) { return 0; }
+  if (!(j && j.exp > Date.now())) return 0;
+  /* بصمة كلمة السر: أي جلسة اتعملت قبل تغيير كلمة السر بتبقى لاغية */
+  const st = await pwState(env);
+  if (!st.ok) return -1;   /* مش قادرين نسأل الـWorker — مش بنطرد الجلسة، بنرجّع 503 */
+  if (j.v) return j.v === st.tag ? 1 : 0;
+  return st.has ? 0 : 1;   /* توكن قديم من غير بصمة: مقبول بس طول ما كلمة السر ما اتغيرتش */
 }
 
 /* تاريخ التراجع: بيقبل الشكل القديم (نسخة واحدة) والجديد (لستة) */
@@ -61,15 +93,50 @@ async function handle({ request, env }) {
   const action = b.action;
 
   if (action === 'login') {
-    if (!env.ADMIN_HASH) return json({ ok: false, error: 'no_admin' }, 500, origin);
-    const ok = await checkPassword(b.password, env.ADMIN_HASH);
+    const st = await pwState(env);
+    if (!st.ok) return json({ ok: false, error: 'auth_unavailable' }, 503, origin);
+    let ok = false;
+    if (st.has) {
+      /* كلمة السر اتغيّرت من اللوحة: الـWorker هو المرجع */
+      try {
+        const r = await fetch(WORKER_API, {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'pw-check', password: String(b.password == null ? '' : b.password) })
+        });
+        if (!r.ok) return json({ ok: false, error: 'auth_unavailable' }, 503, origin);
+        const j = await r.json();
+        ok = !!(j && j.ok);
+      } catch (e) { return json({ ok: false, error: 'auth_unavailable' }, 503, origin); }
+    } else {
+      if (!env.ADMIN_HASH) return json({ ok: false, error: 'no_admin' }, 500, origin);
+      ok = await checkPassword(b.password, env.ADMIN_HASH);
+    }
     if (!ok) { await new Promise((r) => setTimeout(r, 400)); return json({ ok: false, error: 'bad_password' }, 401, origin); }
-    const payload = b64url(JSON.stringify({ r: 'admin', exp: Date.now() + TTL }));
+    const payload = b64url(JSON.stringify({ r: 'admin', exp: Date.now() + TTL, v: st.tag }));
     const sig = await hmac(env.ADMIN_SECRET || 'x', payload);
     return json({ ok: true, token: payload + '.' + sig }, 200, origin);
   }
 
-  if (!(await auth(request, env))) return json({ ok: false, error: 'unauthorized' }, 401, origin);
+  const astat = await auth(request, env);
+  if (astat !== 1) return json({ ok: false, error: astat === 0 ? 'unauthorized' : 'auth_unavailable' }, astat === 0 ? 401 : 503, origin);
+
+  /* تغيير كلمة السر من اللوحة — الكتابة على KV بتحصل في الـWorker، والصفحة بتوكّل عليه */
+  if (action === 'change-password') {
+    const next = (typeof b.next === 'string') ? b.next : '';
+    const current = (typeof b.current === 'string') ? b.current : '';
+    if (next.length < 8) return json({ ok: false, error: 'weak_password', min: 8 }, 400, origin);
+    if (!current) return json({ ok: false, error: 'bad_password' }, 401, origin);
+    try {
+      const r = await fetch(WORKER_API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'Authorization': request.headers.get('Authorization') || '' },
+        body: JSON.stringify({ action: 'change-password', current: current, next: next })
+      });
+      const j = await r.json().catch(function () { return null; });
+      if (!j) return json({ ok: false, error: 'auth_unavailable' }, 503, origin);
+      return json(j, r.status, origin);
+    } catch (e) { return json({ ok: false, error: 'auth_unavailable' }, 503, origin); }
+  }
 
   if (action === 'list') {
     try {

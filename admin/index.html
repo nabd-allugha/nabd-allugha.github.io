@@ -102,7 +102,7 @@
 <div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
 <h1 class="page-title">الإدارة</h1>
-<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>3b6fe0</bdi></p>
+<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>4a4478</bdi></p>
 <form id="lf" class="rcard alogin" novalidate>
   <label class="rlab" for="lpw">كلمة السر</label>
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
@@ -125,6 +125,7 @@
   <div class="atabs">
     <button type="button" class="atab on" data-tab="reviews">الآراء</button>
     <button type="button" class="atab" data-tab="content">المحتوى</button>
+    <button type="button" class="atab" data-tab="pass">كلمة السر</button>
   </div>
   <div class="rcard" id="twBox">
     <h3 style="margin:0 0 4px;font-size:15px">تعليق الأستاذ المباشر</h3>
@@ -155,6 +156,20 @@
       <span class="rmsg" id="cMsg"></span></div>
     <h3 class="rhead">معاينة</h3>
     <div id="cPrev" class="rlist"></div>
+  </div>
+  <div id="pBox" hidden>
+    <div class="rcard">
+      <h3 style="margin:0 0 4px;font-size:15px">تغيير كلمة السر</h3>
+      <p class="rempty" style="margin:0 0 10px">اكتب كلمة السر الحالية، وبعدين الجديدة مرتين. باقي الأجهزة اللي داخلة بحسابك هتخرج لوحدها، والجهاز ده هيفضل داخل.</p>
+      <label class="rlab" for="pwCur">كلمة السر الحالية</label>
+      <input id="pwCur" class="rinput" type="password" autocomplete="current-password" dir="ltr">
+      <label class="rlab" for="pwNew">كلمة السر الجديدة</label>
+      <input id="pwNew" class="rinput" type="password" autocomplete="new-password" dir="ltr">
+      <label class="rlab" for="pwNew2">تأكيد الجديدة</label>
+      <input id="pwNew2" class="rinput" type="password" autocomplete="new-password" dir="ltr">
+      <div class="arow"><button type="button" class="btn" id="pwSave">تغيير كلمة السر</button><span class="rmsg" id="pwMsg"></span></div>
+      <p class="hint" style="margin:8px 0 0">٨ حروف على الأقل.</p>
+    </div>
   </div>
 </div>
 <script>
@@ -323,6 +338,34 @@
       .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
   });
   document.getElementById('out').addEventListener('click',function(){ settok(''); try{ localStorage.removeItem('nabd:adminUnlocked'); }catch(e){} showLogin('',0); });
+  (function(){
+    var btn=document.getElementById('pwSave'); if(!btn) return;
+    var c=document.getElementById('pwCur'), n1=document.getElementById('pwNew'), n2=document.getElementById('pwNew2'), m=document.getElementById('pwMsg');
+    function say(t,err){ m.className='rmsg'+(err?' err':' ok'); m.textContent=t; }
+    btn.addEventListener('click',function(){
+      var cur=c.value||'', nw=n1.value||'', nw2=n2.value||'';
+      if(!cur){ say('اكتب كلمة السر الحالية',1); return; }
+      if(nw.length<8){ say('الجديدة لازم ٨ حروف على الأقل',1); return; }
+      if(nw!==nw2){ say('التأكيد مش مطابق',1); return; }
+      btn.disabled=true; say('بنغيّر…');
+      call({action:'change-password', current:cur, next:nw}).then(function(o){
+        btn.disabled=false;
+        if(!o||!o.j){ say('مشكلة اتصال',1); return; }
+        if(o.j.ok){
+          c.value=''; n1.value=''; n2.value='';
+          if(o.j.token){ settok(o.j.token); say('اتغيرت — الأجهزة التانية خرجت، والجهاز ده لسه داخل'); }
+          else { settok(''); showLogin('كلمة السر اتغيرت — ادخل بالجديدة',0); }
+          return;
+        }
+        var e=o.j.error;
+        if(e==='bad_password'){ say('كلمة السر الحالية غلط',1); return; }
+        if(e==='weak_password'){ say('الجديدة لازم ٨ حروف على الأقل',1); return; }
+        if(e==='unauthorized'){ settok(''); showLogin('الجلسة انتهت — اكتب كلمة السر تاني',1); return; }
+        if(e==='auth_unavailable'){ say('مش قادر أوصل للسيرفر — جرّب تاني',1); return; }
+        say('ماحصلش — جرّب تاني',1);
+      }).catch(function(){ btn.disabled=false; say('مشكلة اتصال',1); });
+    });
+  })();
   if(tok()){ showBoot(); load(); } else { show(false); }
 })();
 </script>
@@ -475,12 +518,15 @@
   var tabs=document.querySelectorAll('.atab');
   for(var i=0;i<tabs.length;i++){ (function(t){ t.addEventListener('click',function(){
     for(var k=0;k<tabs.length;k++) tabs[k].className='atab'+(tabs[k]===t?' on':'');
-    var isC=t.getAttribute('data-tab')==='content';
+    var tabName=t.getAttribute('data-tab');
+    var isC=tabName==='content', isP=tabName==='pass';
     document.getElementById('cpanel').hidden=!isC;
-    document.getElementById('alist').hidden=isC;
-    var twb=document.getElementById('twBox'); if(twb) twb.hidden=isC;
-    document.querySelector('#panel .arow').style.display=isC?'none':'';
+    var pbox=document.getElementById('pBox'); if(pbox) pbox.hidden=!isP;
+    document.getElementById('alist').hidden=isC||isP;
+    var twb=document.getElementById('twBox'); if(twb) twb.hidden=isC||isP;
+    document.querySelector('#panel .arow').style.display=(isC||isP)?'none':'';
     if(isC) loadC();
+    if(isP){ var pmsg=document.getElementById('pwMsg'); if(pmsg){ pmsg.className='rmsg'; pmsg.textContent=''; } }
   }); })(tabs[i]); }
   var loaded=false, loadOk=false;
   function loadC(){
