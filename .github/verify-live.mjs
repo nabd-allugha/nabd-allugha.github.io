@@ -27,4 +27,14 @@ line('/ota app.min.js', await shaOf(`${SITE}/ota/assets/app.min.js?cb=${Date.now
 line('/site app.min.js', await shaOf(`${WORKER}/site/assets/app.min.js?t=${Date.now()}`), want.files['/assets/app.min.js']);
 const home = await fetch(SITE + '/?cb=' + Date.now()).then((r) => r.status).catch(() => 0);
 line('/ HTTP', home, 200);
+/* التلاتة لازم يخدموا نفس بايتات البناء بالظبط */
+line('index.html على github.io', await shaOf(`${SITE}/index.html?cb=${Date.now()}`), want.files['/index.html']);
+line('index.html على /ota/', await shaOf(`${SITE}/ota/index.html?cb=${Date.now()}`), want.files['/index.html']);
+line('index.html على KV', await shaOf(`${WORKER}/site/index.html?t=${Date.now()}`), want.files['/index.html']);
+line('version.json على github.io', await shaOf(`${SITE}/version.json?cb=${Date.now()}`), want.files['/version.json']);
+line('version.json على KV', await shaOf(`${WORKER}/site/version.json?t=${Date.now()}`), want.files['/version.json']);
+const buildId = JSON.parse(fs.readFileSync('version.json', 'utf8')).v;
+const swTxt = await fetch(`${SITE}/sw.js?cb=${Date.now()}`).then((r) => r.text()).catch(() => '');
+line('sw.js فيه BUILD_ID الحالي', swTxt.includes(JSON.stringify(buildId)), true);
+line('v واحد في التلاتة', [o && o.v, k && k.v, want.v].every((x) => x === want.v), true);
 process.exit(ok ? 0 : 1);

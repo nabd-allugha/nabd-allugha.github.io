@@ -42,15 +42,15 @@ jobs:
       - name: تجهيز قناة /ota/
         run: node .github/ota-prepare.mjs --min-apk 14
 
-      - name: كوميت نواتج /ota/
+      - name: كوميت نواتج البناء (الصفحات + /ota/)
         run: |
           git config user.name "nabd-bot"
           git config user.email "bot@nabd-allugha.local"
-          git add ota
+          git add -A
           if git diff --cached --quiet; then
-            echo "ota: مفيش تغيير"
+            echo "build: مفيش تغيير"
           else
-            git commit -m "ota: manifest [skip-ci]"
+            git commit -m "build: نواتج البناء [skip-ci]"
             git push
           fi
 
