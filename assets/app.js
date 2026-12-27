@@ -1587,7 +1587,6 @@
       (introLines ? '<p class="page-intro">' + introLines.map(function (x) { return rich(x); }).join(' ') + '</p>' : '') +
       (l.author ? '<p class="page-author">' + esc(l.author) + '</p>' : '') +
       nameBlock() +
-      vidCard((c && c.video) || l.video, 'شاهد شرح الدرس') +
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-line btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
         '<a class="btn btn-line btn-sm" href="https://t.me/proftameem2025" rel="noopener" target="_blank">' + ICONS.tg + ' قناة التليجرام</a>' +
@@ -1671,7 +1670,7 @@
           }
         }
         var isNahw = g.id === 'p4' && /نحو/.test(sec.h || '');
-        var inner = '<div class="card lsec">' + vidCard(sec.video, 'شاهد شرح ' + (sec.h || 'القسم'));
+        var inner = '<div class="card lsec">';
         if (_ex && sec === _shSec) inner += '<div class="auhead"><span class="aubadge full">شرح</span><span class="aulbl">' + esc(_shLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i, _ex);
         if (_sm && sec === _mlSec) inner += '<div class="auhead sum"><span class="aubadge sum">ملخص</span><span class="aulbl">' + esc(_mlLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i + ':s', _sm, 'la-navy');
         if (_nh && sec === _nhSec) inner += '<div class="auhead nahw"><span class="aubadge nahw">نحو</span><span class="aulbl">' + esc(_nhLbl) + '</span></div>' + audioPlayer('l:' + g.id + ':' + i + ':n', _nh, 'la-navy');
@@ -1983,29 +1982,6 @@
       '<div class="card lsec">' + head +
       rest.map(function (t) { return '<p>' + rich(String(t)) + '</p>'; }).join('') + '</div></section>';
   }
-
-  /* فيديو الشرح: ميتحمّلش غير لما الطالب يدوس (lazy) */
-  function vidCard(id, label) {
-    if (!id) return '';
-    return '<div class="vcard" data-vid="' + esc(id) + '">' +
-      '<button type="button" class="vplay" data-vplay="1">' +
-        '<span class="vico" aria-hidden="true">▶</span>' +
-        '<span class="vtxt">' + esc(label || 'شاهد شرح الدرس') + '</span>' +
-        '<span class="vsub">فيديو — يفتح لما تدوس</span>' +
-      '</button></div>';
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var b = t.closest('[data-vplay]');
-    if (!b) return;
-    var card = b.closest('[data-vid]');
-    if (!card || card.getAttribute('data-loaded')) return;
-    var id = card.getAttribute('data-vid');
-    card.setAttribute('data-loaded', '1');
-    card.innerHTML = '<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) +
-      '?rel=0&hl=ar" loading="lazy" title="فيديو شرح الدرس" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
-  });
 
   function quizShell() {
     /* مفيش خانة اسم ولا شريط طالب جوه كارت التدريب: الاسم مرة واحدة فوق الدرس ومن البروفايل */
