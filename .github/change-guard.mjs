@@ -27,6 +27,7 @@ if (SINCE_GIT) {
   const touched = Array.from(new Set(wt.concat(lastCommit)));
   const t = touched.join('\n');
   if (/assets\/app\.js|assets\/app\.min\.js/.test(t)) allow.add('/assets/app.min.js');
+  if (/assets\/games\.js|assets\/games\.min\.js/.test(t)) allow.add('/assets/games.min.js');
   if (/assets\/style\.css|assets\/style\.min\.css/.test(t)) allow.add('/assets/style.min.css');
   if (/build-seo\.mjs|_template\.html/.test(t)) Object.keys(files).forEach((p) => allow.add(p)); /* مولّد الصفحات: التغيير مقصود */
   if (/assets\/data\.js|assets\/d\/|assets\/quiz\.js/.test(t)) { allow.add('/assets/gindex.js'); allow.add('/assets/precache.js'); Object.keys(files).forEach((p) => { if (/^\/assets\/q\//.test(p)) allow.add(p); }); } /* البيانات اتغيرت: فهارس مولّدة */
