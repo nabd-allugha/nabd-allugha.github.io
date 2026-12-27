@@ -1763,10 +1763,6 @@
           });
           _flushE(); _flushF();
         }
-        var _freeHtml = '';
-        if (!_flow && sec.free && sec.free.length) {
-          var freeHtml = '';
-          /* نفس السؤال لو بقى موجود كاختيار من متعدد في نفس القسم → يتعرض مرة واحدة بس (الاختيارات) */
           var _bare = function (q) {
             /* البادئة والترقيم بيتشالوا من النص الخام الأول — لأن normAr بيحوّل الشرطة لمسافة */
             var raw = String(q || '')
@@ -1775,6 +1771,10 @@
               .replace(/^ما\s+(?=(معنى|مضاد|جمع|مفرد|مفردة|وزن|مصدر|فعل|اسم))/, '');
             return normAr(raw).trim();
           };
+        var _freeHtml = '';
+        if (!_flow && sec.free && sec.free.length) {
+          var freeHtml = '';
+          /* نفس السؤال لو بقى موجود كاختيار من متعدد في نفس القسم → يتعرض مرة واحدة بس (الاختيارات) */
           var _exN = (sec.exercises || []).map(function (x) { return _bare(x && x.q); }).filter(Boolean);
           var _isDup = function (q) { var n = _bare(q); return !!n && _exN.indexOf(n) >= 0; };
           sec.free.forEach(function (t, fi) {
