@@ -1,5 +1,5 @@
 {
- "v": "ota-398d720683d1",
+ "v": "ota-97349f648f4f",
  "minApk": 14,
  "count": 223,
  "files": {
@@ -13,7 +13,7 @@
   "/assets/gindex.js": "7c382e68092df3b7",
   "/assets/reviews-list.json": "3dac17ada3bd1513",
   "/assets/reviews-page.min.js": "618c3d8a1d059a2c",
-  "/version.json": "d34f7fedb96cad3e",
+  "/version.json": "6bb7f64102d1c700",
   "/assets/games.min.js": "3643d17d895ae379",
   "/assets/data-core.min.js": "0611ef86c310b7ec",
   "/assets/cert.min.js": "02e33a903508f647",

@@ -482,9 +482,16 @@ const MODELS = {
   grade: 'p3',
   on: true,
   title: 'النماذج الاسترشادية — تالتة إعدادي',
-  count: 15,
-  pages: 50,
-  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf'
+  count: 17,
+  pages: 55,
+  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf',
+  /* النموذجان ١٦ و١٧ — ملفات مستقلة، الـ١٥ ملف بتاعهم ما اتغيّرش */
+  extra: [
+    { n: 16, name: 'النموذج الاسترشادي السادس عشر', pages: 3, withAnswers: true,
+      url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-model-16.pdf' },
+    { n: 17, name: 'النموذج الاسترشادي السابع عشر', pages: 2, withAnswers: false,
+      url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-model-17.pdf' }
+  ]
 };
 function modelsCard(g) {
   if (!MODELS.on || g.id !== MODELS.grade) return '';
@@ -494,7 +501,7 @@ if (MODELS.on) {
   const mg = D.grades.find((x) => x.id === MODELS.grade);
   const mBody = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + MODELS.grade + '/">' + esc(mg.label) + '</a> / النماذج</p>' +
     '<h1 class="page-title">' + esc(MODELS.title) + '</h1>' +
-    '<p class="page-sub">' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات</p>' +
+    '<p class="page-sub">' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول · ' + ar(MODELS.pages) + ' صفحة · أسئلة بدون إجابات (النموذج ١٦ بالإجابة)</p>' +
     '<div class="quick">' +
       (mg.group ? '<a class="btn btn-sm" href="' + esc(mg.group) + '" rel="noopener"><span class="qico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.2"/><path d="M9 13c-3.6 0-6.2 2.2-6.2 5.4 0 .9.7 1.6 1.6 1.6h9.2c.9 0 1.6-.7 1.6-1.6C15.2 15.2 12.6 13 9 13z"/><circle cx="17.3" cy="9.5" r="2.5"/><path d="M17.3 13.5c2.9 0 4.9 1.8 4.9 4.3 0 .8-.6 1.4-1.4 1.4h-3.6c.3-2.3-.4-4.2-1.8-5.4.6-.2 1.2-.3 1.9-.3z"/></svg></span>جروب الصف</a>' : '') +
       '<a class="btn btn-line btn-sm" href="' + esc(D.links.telegram.url) + '" rel="noopener"><span class="qico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2 3.1 2.4 10.6c-.7.3-.7 1.3 0 1.6l4.7 1.6 1.7 5.1c.2.7 1.1.9 1.6.3l2.5-2.9 4.3 3.2c.6.4 1.4.1 1.6-.6l3.2-14.2c.2-.9-.6-1.7-1.8-1.6z"/></svg></span>التليجرام</a>' +
@@ -507,11 +514,19 @@ if (MODELS.on) {
     '<p><a class="btn" href="' + esc(MODELS.url) + '" rel="noopener" download>نزّل النماذج (PDF)</a></p>' +
     '<p class="small">الملف بينزّل على جهازك، وتقدر تفتحه بأي قارئ PDF أو تطبعه.</p>' +
     '</div></section>' +
-    '<div class="note"><span>النماذج أسئلة بدون إجابات.</span></div>';
+    '<div class="note"><span>النماذج من ١ لـ١٥ أسئلة بدون إجابات، والنموذج ١٦ بالإجابة.</span></div>' +
+    '<section class="section" data-models-extra="1"><div class="card lsec">' +
+    '<h3>النموذجان ١٦ و١٧</h3>' +
+    '<p>النموذجان الجديدان، كل واحد في ملف لوحده.</p>' +
+    MODELS.extra.map(function (m) {
+      return '<p><a class="btn btn-sm" href="' + esc(m.url) + '" rel="noopener" download>' + esc(m.name) + ' (PDF)</a> ' +
+        '<span class="small">' + ar(m.pages) + ' صفحات' + (m.withAnswers ? ' · بالإجابة' : '') + '</span></p>';
+    }).join('') +
+    '</div></section>';
   fs.mkdirSync(MODELS.grade + '/models', { recursive: true });
   fs.writeFileSync(MODELS.grade + '/models/index.html', page({
     title: MODELS.title + ' | ' + BRAND,
-    desc: 'النماذج الاسترشادية لتالتة إعدادي من الأستاذ تميم عبدالتواب: ' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول، أسئلة بدون إجابات، PDF.',
+    desc: 'النماذج الاسترشادية لتالتة إعدادي من الأستاذ تميم عبدالتواب: ' + ar(MODELS.count) + ' نموذجًا على شكل امتحان الترم الأول، أسئلة بدون إجابات، والنموذج ١٦ بالإجابة، PDF.',
     urlPath: '/' + MODELS.grade + '/models/', body: mBody
   }));
   urls.push(['/' + MODELS.grade + '/models/', '0.7']);
@@ -541,7 +556,7 @@ const notesBody = '<p class="crumbs"><a href="/">الرئيسية</a> / المذ
   (MODELS.on ? '<section class="section" data-models-card="1"><div class="card lsec"><div class="booklet">' +
     '<div class="cover"><strong>النماذج الاسترشادية</strong><small>تالتة إعدادي · PDF</small></div>' +
     '<div class="binfo"><h3>' + esc(MODELS.title) + '</h3>' +
-    '<p>' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات.</p>' +
+    '<p>' + ar(MODELS.count) + ' نموذجًا استرشاديًا على شكل امتحان الترم الأول، أسئلة بدون إجابات، والنموذج ١٦ بالإجابة.</p>' +
     '<p class="small">' + ar(MODELS.pages) + ' صفحة · PDF</p>' +
     '<p><a class="btn btn-sm" href="/' + MODELS.grade + '/models/" data-nospa>نزّل النماذج (مجانًا)</a></p>' +
     '</div></div></div></section>' : '') +
