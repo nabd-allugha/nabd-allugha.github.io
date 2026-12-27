@@ -1580,7 +1580,6 @@
       '<div class="quick">' +
         (g.group ? '<a class="btn btn-line btn-sm" href="' + g.group + '" rel="noopener">' + ICONS.group + ' جروب الصف</a>' : '') +
         '<a class="btn btn-line btn-sm" href="https://t.me/proftameem2025" rel="noopener" target="_blank">' + ICONS.tg + ' قناة التليجرام</a>' +
-        '<a class="btn btn-line btn-sm" href="https://whatsapp.com/channel/0029Vb6l0MtEAKWFsuy5W331" rel="noopener" target="_blank">' + ICONS.waCh + ' قناة الواتس</a>' +
         (g.book ? '<a class="btn btn-sm" href="' + g.book.url + '" rel="noopener">' + ICONS.pdf + ' كتاب الوزارة PDF</a>' : '') +
         ((window.NABD_GAME_INDEX || {})[gid + ':' + i]
           ? '<a class="btn btn-sm btn-play" href="#/grade/' + gid + '/games/' + i + '">العب على الدرس دا</a>'
@@ -1749,6 +1748,7 @@
           });
           _flushE(); _flushF();
         }
+        var _freeHtml = '';
         if (!_flow && sec.free && sec.free.length) {
           var freeHtml = '';
           sec.free.forEach(function (t, fi) {
@@ -1770,7 +1770,8 @@
             }
           });
           var _anyAns = sec.free.some(function (t) { return t && typeof t === 'object' && t.q && t.a; });
-          inner += '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
+          _freeHtml = '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + freeHtml + '</ul></div>';
+          if (!isShape(sec)) inner += _freeHtml;
         }
         if (sec.dictHeads && sec.dictHeads.length) {
           inner += boxesCard(sec, g.id, i);
@@ -1778,6 +1779,7 @@
           inner += dictTable(sec, g.id, i);
         } else if (sec.table && isShape(sec)) {
           inner += shapeMap(sec);
+          if (_freeHtml) inner += _freeHtml;
         } else if (sec.table && sec.table.length) {
           inner += sectionTable(sec);
         }
