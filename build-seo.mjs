@@ -696,6 +696,21 @@ const adminBody = `
     <textarea id="twText" class="rinput rta" rows="3" maxlength="600" placeholder="اكتب تعليقك…"></textarea>
     <div class="arow"><button type="button" class="btn btn-sm" id="twSave">انشر التعليق</button><span class="rmsg" id="twMsg"></span></div>
   </div>
+  <style>
+  .rfilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .rfbtn{font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid rgba(32,56,100,.28);background:#fff;color:#203864;border-radius:999px;padding:6px 11px;line-height:1.4}
+  .rfbtn b{font-weight:800}
+  .rfbtn.on{background:#203864;color:#FDF2DC;border-color:#203864;box-shadow:inset 0 0 0 1px rgba(201,162,39,.55)}
+  .rfbtn.on b{color:#C9A227}
+  </style>
+  <div class="rfilters" id="rFilters">
+    <button type="button" class="rfbtn on" data-f="all">الكل (<b>0</b>)</button>
+    <button type="button" class="rfbtn" data-f="noreply">غير المردود (<b>0</b>)</button>
+    <button type="button" class="rfbtn" data-f="replied">تم الرد (<b>0</b>)</button>
+    <button type="button" class="rfbtn" data-f="hidden">مخفي (<b>0</b>)</button>
+    <button type="button" class="rfbtn" data-f="deleted">ممسوح (<b>0</b>)</button>
+    <button type="button" class="rfbtn" data-f="featured">مميز (<b>0</b>)</button>
+  </div>
   <div id="alist" class="rlist"></div>
   <div id="cpanel" hidden>
     <div class="rcard">
@@ -755,6 +770,8 @@ const adminBody = `
        لأنه اللي بيكتب content.json على GitHub — وهو نفس المكان اللي الصفحة بتقرأ منه.
        (الـWorker بيكتب المحتوى في KV، والصفحة مش بتقرأ من هناك — فالتعديل كان بيضيع.) */
     var a=String((body&&body.action)||'');
+    /* تسجيل الدخول وتغيير كلمة السر: الـWorker هو المرجع (KV) — مفيش pages.dev خالص */
+    if(a==='login'||a==='change-password') return [API_W];
     if(a.indexOf('content-')===0) return [API_P,API_W];
     return [API_W,API_P];
   }
@@ -813,52 +830,31 @@ const adminBody = `
     h+='</div>';
     return h;
   }
-  function render(items, archive){
-    items=items||[]; archive=archive||[];
-    /* تعليق الأستاذ: نعبّي خانته ونحفظ الـid عشان التعديل */
-    (function(){
-      var t=null; for(var i=0;i<items.length;i++) if(items[i] && items[i].teacher===true){ t=items[i]; break; }
-      var ta=document.getElementById('twText'); if(!ta) return;
-      ta.value = t ? (t.text||'') : '';
-      ta.setAttribute('data-tid', t ? t.id : '');
-    })();
-    var hid=0, z;
-    for(z=0;z<items.length;z++) if(items[z].approved===false) hid++;
-    cnt.textContent='عدد الآراء: '+items.length+(hid?' (منهم '+hid+' مخفي)':'')+(archive.length?' · ممسوح ومحفوظ: '+archive.length:'');
-    if(!items.length){ alist.innerHTML='<p class="rempty">مفيش آراء لسه.</p>'; }
-    else {
-      var h=''; for(var i=0;i<items.length;i++) h+=item(items[i]);
-      alist.innerHTML=h;
-      var nodes=alist.getElementsByClassName('aitem');
-      for(var k=0;k<nodes.length;k++){ (function(n){
-        var id=n.getAttribute('data-id'), ta=n.querySelector('textarea'), m=n.querySelector('.js-m');
-        function items_cur_feat(x){ for(var q=0;q<items.length;q++) if(items[q].id===x) return !!items[q].featured; return false; }
-        function say(t,err){ m.className='rmsg js-m'+(err?' err':' ok'); m.textContent=t; }
-        n.querySelector('.js-save').addEventListener('click',function(){
-          var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
-          say('بنحفظ…');
-          call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
-            .catch(function(){ say('مشكلة اتصال',1); });
-        });
-        var clr=n.querySelector('.js-clear');
-        if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
-        var hb=n.querySelector('.js-hide');
-        if(hb) hb.addEventListener('click',function(){ call({action:'approve',id:id,approved:false}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
-        var fb=n.querySelector('.js-feat');
-        if(fb) fb.addEventListener('click',function(){ call({action:'featured',id:id,featured:!items_cur_feat(id)}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
-        var sb=n.querySelector('.js-show');
-        if(sb) sb.addEventListener('click',function(){ call({action:'approve',id:id,approved:true}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
-        n.querySelector('.js-del').addEventListener('click',function(){
-          if(!confirm('تمسح الرأي ده من القايمة؟ بيتحفظ في «ممسوح» وتقدر ترجّعه.')) return;
-          call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){});
-        });
-      })(nodes[k]); }
-    }
-    if(archive.length){
-      var box=document.createElement('div');
-      box.innerHTML='<h3 class="rhead">آراء ممسوحة (تقدر ترجّعها)</h3>'+archive.map(archItem).join('');
-      alist.appendChild(box);
-      var an=box.getElementsByClassName('aitem');
+  var RSTATE={items:[],archive:[],f:'all'};
+  var RF=[['all','الكل',function(it){return true;}],
+    ['noreply','غير المردود',function(it){return it.approved!==false && !(it.reply&&it.reply.text);}],
+    ['replied','تم الرد',function(it){return it.approved!==false && !!(it.reply&&it.reply.text);}],
+    ['hidden','مخفي',function(it){return it.approved===false;}],
+    ['featured','مميز',function(it){return !!it.featured;}]];
+  function rfCounts(){
+    var c={deleted:RSTATE.archive.length};
+    for(var i=0;i<RF.length;i++){ var n=0,f=RF[i][2]; for(var j=0;j<RSTATE.items.length;j++){ try{ if(f(RSTATE.items[j])) n++; }catch(e){} } c[RF[i][0]]=n; }
+    return c;
+  }
+  function rfPaint(){
+    var c=rfCounts(), bs=document.querySelectorAll('#rFilters .rfbtn');
+    for(var i=0;i<bs.length;i++){ (function(b){
+      var k=b.getAttribute('data-f');
+      b.className='rfbtn'+(RSTATE.f===k?' on':'');
+      var n=b.querySelector('b'); if(n) n.textContent=String(c[k]||0);
+    })(bs[i]); }
+  }
+  function rfList(){
+    var items=RSTATE.items, archive=RSTATE.archive;
+    if(RSTATE.f==='deleted'){
+      if(!archive.length){ alist.innerHTML='<p class="rempty">مفيش آراء ممسوحة.</p>'; return; }
+      alist.innerHTML='<h3 class="rhead">آراء ممسوحة (تقدر ترجّعها)</h3>'+archive.map(archItem).join('');
+      var an=alist.getElementsByClassName('aitem');
       for(var q=0;q<an.length;q++){ (function(n){
         var aid=n.getAttribute('data-aid'), am=n.querySelector('.js-am');
         n.querySelector('.js-rest').addEventListener('click',function(){
@@ -868,7 +864,51 @@ const adminBody = `
           }).catch(function(){ am.className='rmsg js-am err'; am.textContent='مشكلة اتصال'; });
         });
       })(an[q]); }
+      return;
     }
+    var f=null; for(var i=0;i<RF.length;i++) if(RF[i][0]===RSTATE.f) f=RF[i][2];
+    var show=[]; for(var j=0;j<items.length;j++){ var keep=true; if(f){ try{ keep=!!f(items[j]); }catch(e){ keep=false; } } if(keep) show.push(items[j]); }
+    if(!show.length){ alist.innerHTML='<p class="rempty">'+(items.length?'مفيش آراء في الفلتر ده.':'مفيش آراء لسه.')+'</p>'; return; }
+    var h=''; for(var k=0;k<show.length;k++) h+=item(show[k]);
+    alist.innerHTML=h;
+    var nodes=alist.getElementsByClassName('aitem');
+    for(var z=0;z<nodes.length;z++){ (function(n){
+      var id=n.getAttribute('data-id'), ta=n.querySelector('textarea'), m=n.querySelector('.js-m');
+      function cur_feat(x){ for(var q=0;q<RSTATE.items.length;q++) if(RSTATE.items[q].id===x) return !!RSTATE.items[q].featured; return false; }
+      function say(t,err){ m.className='rmsg js-m'+(err?' err':' ok'); m.textContent=t; }
+      n.querySelector('.js-save').addEventListener('click',function(){
+        var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
+        say('بنحفظ…');
+        call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
+          .catch(function(){ say('مشكلة اتصال',1); });
+      });
+      var clr=n.querySelector('.js-clear');
+      if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      var hb=n.querySelector('.js-hide');
+      if(hb) hb.addEventListener('click',function(){ call({action:'approve',id:id,approved:false}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      var fb=n.querySelector('.js-feat');
+      if(fb) fb.addEventListener('click',function(){ call({action:'featured',id:id,featured:!cur_feat(id)}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      var sb=n.querySelector('.js-show');
+      if(sb) sb.addEventListener('click',function(){ call({action:'approve',id:id,approved:true}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      n.querySelector('.js-del').addEventListener('click',function(){
+        if(!confirm('تمسح الرأي ده من القايمة؟ بيتحفظ في «ممسوح» وتقدر ترجّعه.')) return;
+        call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){});
+      });
+    })(nodes[z]); }
+  }
+  function render(items, archive){
+    RSTATE.items=items||[]; RSTATE.archive=archive||[];
+    /* تعليق الأستاذ: نعبّي خانته ونحفظ الـid عشان التعديل */
+    (function(){
+      var t=null; for(var i=0;i<RSTATE.items.length;i++) if(RSTATE.items[i] && RSTATE.items[i].teacher===true){ t=RSTATE.items[i]; break; }
+      var ta=document.getElementById('twText'); if(!ta) return;
+      ta.value = t ? (t.text||'') : '';
+      ta.setAttribute('data-tid', t ? t.id : '');
+    })();
+    var hid=0, z;
+    for(z=0;z<RSTATE.items.length;z++) if(RSTATE.items[z].approved===false) hid++;
+    cnt.textContent='عدد الآراء: '+RSTATE.items.length+(hid?' (منهم '+hid+' مخفي)':'')+(RSTATE.archive.length?' · ممسوح ومحفوظ: '+RSTATE.archive.length:'');
+    rfPaint(); rfList();
   }
   function load(){
     call({action:'list'}).then(function(o){
@@ -1078,6 +1118,15 @@ const adminBody = `
       }).catch(function(){ m.className='rmsg err'; m.textContent='مشكلة اتصال'; });
     });
   })();
+  (function(){
+    var box=document.getElementById('rFilters'); if(!box) return;
+    box.addEventListener('click',function(e){
+      var t=e.target; while(t && t!==box && !(t.className||'').split(' ').indexOf('rfbtn')>-1) t=t.parentNode;
+      if(!t || t===box) return;
+      RSTATE.f=t.getAttribute('data-f')||'all';
+      rfPaint(); rfList();
+    });
+  })();
   var tabs=document.querySelectorAll('.atab');
   for(var i=0;i<tabs.length;i++){ (function(t){ t.addEventListener('click',function(){
     for(var k=0;k<tabs.length;k++) tabs[k].className='atab'+(tabs[k]===t?' on':'');
@@ -1086,6 +1135,7 @@ const adminBody = `
     document.getElementById('cpanel').hidden=!isC;
     var pbox=document.getElementById('pBox'); if(pbox) pbox.hidden=!isP;
     document.getElementById('alist').hidden=isC||isP;
+    var rfb=document.getElementById('rFilters'); if(rfb) rfb.hidden=isC||isP;
     var twb=document.getElementById('twBox'); if(twb) twb.hidden=isC||isP;
     document.querySelector('#panel .arow').style.display=(isC||isP)?'none':'';
     if(isC) loadC();
