@@ -1,5 +1,5 @@
 {
- "v": "ota-e0f79efcdf6b",
+ "v": "ota-e9ecc50ad83f",
  "minApk": 14,
  "count": 119,
  "files": {
@@ -7,13 +7,13 @@
   "/araa/index.html": "017dac53b95a1f98",
   "/athkar/index.html": "e52f7bb1c5dc2c55",
   "/reviews/index.html": "9df848b29f539345",
-  "/admin/index.html": "23830b30a3abdd16",
+  "/admin/index.html": "b3e4aaf8cd2c5426",
   "/assets/app.min.js": "00062349ef7ff6d0",
   "/assets/style.min.css": "326cd229e9b50ebe",
   "/assets/gindex.js": "f31dcd5f9931aac3",
   "/assets/reviews-list.json": "3dac17ada3bd1513",
   "/assets/reviews-page.min.js": "618c3d8a1d059a2c",
-  "/version.json": "c9d111ee739e9410",
+  "/version.json": "002064989167589b",
   "/assets/q/p1-0.min.js": "6ef01c1d0212f123",
   "/assets/q/p1-1.min.js": "dc1b65e3c10078e3",
   "/assets/q/p1-10.min.js": "e356ca35a0bea6e4",
