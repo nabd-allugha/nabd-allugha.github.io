@@ -55,6 +55,11 @@ function counts(html) {
     'أشكال': c(/data-mmap/g) + c(/<svg\b/g),
   };
 }
+/* استثناءات الحذف: .github/deletions-allowed.json = [{path, item, reason}] — reason = نص كلام الأستاذ الحرفي */
+let lossAllow = [];
+try { lossAllow = JSON.parse(fs.readFileSync('.github/deletions-allowed.json', 'utf8')); } catch (e) { lossAllow = []; }
+const lossAllowed = (file, item) => lossAllow.some((x) => x && (x.path === file || x.path === '*' ) && (x.item === item || x.item === '*'));
+
 const lost = [];
 for (const p of Object.keys(files)) {
   const old = headFile(p);
@@ -62,7 +67,11 @@ for (const p of Object.keys(files)) {
   let cur = null;
   try { cur = fs.readFileSync('.' + p, 'utf8'); } catch (e) { continue; }
   const a = counts(old.toString('utf8')), b = counts(cur);
-  for (const k of Object.keys(a)) if (b[k] < a[k]) lost.push(p + ' · ' + k + ' · ' + a[k] + ' ← ' + b[k]);
+  for (const k of Object.keys(a)) if (b[k] < a[k]) {
+    const line = p + ' · ' + k + ' · ' + a[k] + ' ← ' + b[k];
+    const ex = lossAllow.find((x) => x && (x.path === p || x.path === '*') && (x.item === k || x.item === '*'));
+    if (ex) { console.log('⚠️ حذف بتعليم: ' + line + ' — التعليم: «' + ex.reason + '»'); } else lost.push(line);
+  }
 }
 
 /* ===== منع الفقدان في ملفات البيانات (أسئلة الدروس بتترسم من assets/d و assets/q) ===== */
@@ -107,7 +116,22 @@ for (const f of dataFiles) {
   try { curCode = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
   const a = dataCounts(oldCode), b = dataCounts(curCode);
   if (!a || !b) continue;
-  for (const k of Object.keys(a)) if (b[k] < a[k]) dataLost.push(f + ' · ' + k + ' · ' + a[k] + ' ← ' + b[k]);
+  for (const k of Object.keys(a)) if (b[k] < a[k]) {
+    const line = f + ' · ' + k + ' · ' + a[k] + ' ← ' + b[k];
+    const ex = lossAllow.find((x) => x && (x.path === f || x.path === '*') && (x.item === k || x.item === '*'));
+    if (ex) { console.log('⚠️ حذف بتعليم: ' + line + ' — التعليم: «' + ex.reason + '»'); } else dataLost.push(line);
+  }
+}
+
+/* ملفات اختفت من المانيفست أو من القرص */
+let headMan = {};
+try { headMan = JSON.parse(git(['show', 'HEAD:ota/manifest.json']) || '{}').files || {}; } catch (e) { headMan = {}; }
+const filesLost = [];
+for (const p of Object.keys(headMan)) {
+  if (p in files) continue;
+  const ex = lossAllow.find((x) => x && (x.path === p || x.path === '*') && (x.item === 'ملف' || x.item === '*'));
+  if (ex) console.log('⚠️ حذف بتعليم: ملف ' + p + ' — التعليم: «' + ex.reason + '»');
+  else filesLost.push(p);
 }
 
 const bad = [];
@@ -128,6 +152,12 @@ if (dataLost.length) {
   if (!SOFT) process.exit(1);
 } else {
   console.log('✓ منع الفقدان في البيانات: ' + dataFiles.length + ' ملف، مفيش سؤال ولا قسم قل عدده');
+}
+if (filesLost.length) {
+  console.log((SOFT ? '⚠️' : '✗') + ' ملفات اختفت (' + filesLost.length + '): ' + filesLost.slice(0, 15).join(' · '));
+  if (!SOFT) process.exit(1);
+} else {
+  console.log('✓ مفيش ملف اختفى');
 }
 if (bad.length) {
   console.log((SOFT ? '⚠️' : '✗') + ' تغييرات من غير طلب (' + bad.length + '): ' + bad.slice(0, 25).join(' · ') + (bad.length > 25 ? ' …' : ''));
