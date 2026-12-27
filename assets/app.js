@@ -4024,10 +4024,20 @@
     } catch (e) {}
     return false;
   }
-  function statHit(k) {
-    if (!k || window.NABD_STATS === false || statsOff()) return;
+  /* العدّاد: بنجمع في الذاكرة وبعت رسالة واحدة بس للجلسة/الصفحة (pageviews + visits).
+     مفيش مفتاح لكل صفحة/درس ومفيش devices — ده كان بيكلّف كتابات كتير على KV. */
+  var STATBUF = {}, STAT_HOOKED = 0;
+  function statBump(k) { STATBUF[k] = (STATBUF[k] || 0) + 1; }
+  function statSend() {
+    if (window.NABD_STATS === false) return;
     try {
-      var u = STATS_URL + '?k=' + encodeURIComponent(k) + '&r=' + Math.random().toString(36).slice(2, 7);
+      var ks = [], k;
+      for (k in STATBUF) { if (STATBUF[k] > 0) ks.push(k + ':' + STATBUF[k]); }
+      if (!ks.length) return;
+      var body = ks.join(',');
+      STATBUF = {};
+      var u = STATS_URL + '?b=' + encodeURIComponent(body) + '&r=' + Math.random().toString(36).slice(2, 7);
+      if (navigator.sendBeacon) { try { if (navigator.sendBeacon(u)) return; } catch (e) {} }
       if (window.fetch) fetch(u, { mode: 'cors', keepalive: true, cache: 'no-store' }).catch(function () {});
       else { var im = new Image(); im.src = u; }
     } catch (e) {}
@@ -4039,39 +4049,25 @@
       if (!d) {
         d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         localStorage.setItem('nabd:dev', d);
-        statHit('devices');
       }
       return d;
     } catch (e) { return ''; }
   }
 
-  function pageKey(parts) {
-    if (!parts.length) return 'page-home';
-    if (parts[0] === 'lesson') return 'page-lesson-' + parts[1] + '-' + parts[2];
-    if (parts[0] === 'grade') return 'page-grade-' + parts[1];
-    return 'page-' + parts.slice(0, 2).join('-');
-  }
-
   function track(parts) {
     try {
+      if (window.NABD_STATS === false || statsOff()) return;
       deviceId();
-      statHit('pageviews');
+      statBump('pageviews');
       try {
-        if (!sessionStorage.getItem('nabd:sess')) {
-          sessionStorage.setItem('nabd:sess', '1');
-          statHit('visits');
-        }
+        if (!sessionStorage.getItem('nabd:sess')) { sessionStorage.setItem('nabd:sess', '1'); statBump('visits'); }
       } catch (e2) {}
-      var k = pageKey(parts);
-      statHit(k);
-      if (parts[0] === 'lesson') { statHit('lesson-' + parts[1] + '-' + parts[2]); }
-      if (parts[0] === 'book') { statHit('book-download'); }
-      try {
-        if (isStandalone() && !localStorage.getItem('nabd:standalone')) {
-          localStorage.setItem('nabd:standalone', '1');
-          statHit('standalone');
-        }
-      } catch (e3) {}
+      if (!STAT_HOOKED) {
+        STAT_HOOKED = 1;
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') statSend(); });
+        window.addEventListener('pagehide', statSend);
+        setTimeout(statSend, 6000); /* شبكة أمان لو الصفحة فضلت مفتوحة */
+      }
     } catch (e) {}
   }
 
@@ -4555,7 +4551,6 @@
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
     wireInstall();
-    statHit('install');
   });
 
   var hb = document.getElementById('installBtn');
