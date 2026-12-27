@@ -252,7 +252,8 @@ const VER_SH = stamp('icons/share.png');
 const VER = { js: stamp('assets/app.min.js'), quiz: stamp('assets/quiz.min.js'), css: stamp('assets/style.min.css'),
   ex: stamp('assets/exercises.min.js'), excss: stamp('assets/exercises.min.css'), d: stamp('assets/data.js') };
 const BUILD_ID = [VER.js, VER.css, VER.quiz, VER.ex, VER.d].join('-');
-fs.writeFileSync('version.json', JSON.stringify({ v: BUILD_ID, t: Date.now() }));
+/* مفيش وقت جوه version.json: الوقت كان بيخلّي المانيفست يتغيّر من غير أي تغيير في المحتوى */
+fs.writeFileSync('version.json', JSON.stringify({ v: BUILD_ID }));
 const nowCairo = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).split(',')[0].split('/');
 const SW_SRC = `/* مولّد وقت البناء — نسخة ${BUILD_ID} */
 const V = ${JSON.stringify(BUILD_ID)};

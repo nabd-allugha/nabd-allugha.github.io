@@ -10,17 +10,10 @@ const UI = ['/index.html', '/araa/index.html', '/athkar/index.html', '/reviews/i
   '/assets/games.min.js', '/assets/data-core.min.js', '/assets/cert.min.js', '/assets/progress.min.js',
   '/assets/listen.min.js', '/assets/sound.min.js'];
 
-/* صفحات الألعاب الستاتيك: المدخل وصفحات الأنواع بس.
-   التطبيق SPA وبيرسم الألعاب من البيانات + gindex، فصفحات /games/<type>/<grade>/<lesson>/
-   مش محتاجة تتنزّل — و٩٤٢ ملف في المزامنة بيخلّيها تفشل (المزامنة بتلغي كل حاجة لو ملف واحد فشل). */
-const GPAGES = ['/games/index.html'];
-const gdir = 'games';
-if (fs.existsSync(gdir)) {
-  for (const e of fs.readdirSync(gdir, { withFileTypes: true })) {
-    if (e.isDirectory() && fs.existsSync(gdir + '/' + e.name + '/index.html')) GPAGES.push('/games/' + e.name + '/index.html');
-  }
-}
-GPAGES.sort();
+/* صفحات الألعاب الستاتيك مش في المانيفست: التطبيق SPA وبيرسم الألعاب من /assets/d + gindex،
+   وأي ملف فاشل في المزامنة بيلغي المزامنة كلها. صفحات /games/* لسه منشورة على الموقع للـSEO. */
+const GPAGES = [];
+
 const ai = process.argv.indexOf('--min-apk');
 const MIN_APK = ai > -1 ? Number(process.argv[ai + 1]) : 14;
 
@@ -42,8 +35,11 @@ for (const p of all) {
   fs.writeFileSync(dst, buf);
   files[p] = sha1_16(buf);
 }
+/* v = هاش على محتوى files بس: مسار + هاش لكل ملف بترتيب ثابت.
+   مفيش وقت ولا ترتيب عشوائي، فـv يفضل ثابت مهما اتعاد البناء بنفس المحتوى. */
 const v = 'ota-' + crypto.createHash('sha1')
-  .update(JSON.stringify(files, Object.keys(files).sort())).digest('hex').slice(0, 12);
+  .update(Object.keys(files).sort().map((p) => p + ':' + files[p]).join('\n'))
+  .digest('hex').slice(0, 12);
 const manifest = { v, minApk: MIN_APK, count: Object.keys(files).length, files };
 fs.writeFileSync('ota/manifest.json', JSON.stringify(manifest, null, 1) + '\n');
 console.log('ota manifest v=' + v + ' count=' + manifest.count + ' minApk=' + MIN_APK);
