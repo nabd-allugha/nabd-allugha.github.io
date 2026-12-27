@@ -10,15 +10,16 @@ const UI = ['/index.html', '/araa/index.html', '/athkar/index.html', '/reviews/i
   '/assets/games.min.js', '/assets/data-core.min.js', '/assets/cert.min.js', '/assets/progress.min.js',
   '/assets/listen.min.js', '/assets/sound.min.js'];
 
-/* كل صفحات الألعاب: games/<type>/<grade>/<lesson>/index.html */
-const GPAGES = [];
-(function walk(dir) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = dir + '/' + e.name;
-    if (e.isDirectory()) walk(p);
-    else if (e.name === 'index.html') GPAGES.push('/' + p);
+/* صفحات الألعاب الستاتيك: المدخل وصفحات الأنواع بس.
+   التطبيق SPA وبيرسم الألعاب من البيانات + gindex، فصفحات /games/<type>/<grade>/<lesson>/
+   مش محتاجة تتنزّل — و٩٤٢ ملف في المزامنة بيخلّيها تفشل (المزامنة بتلغي كل حاجة لو ملف واحد فشل). */
+const GPAGES = ['/games/index.html'];
+const gdir = 'games';
+if (fs.existsSync(gdir)) {
+  for (const e of fs.readdirSync(gdir, { withFileTypes: true })) {
+    if (e.isDirectory() && fs.existsSync(gdir + '/' + e.name + '/index.html')) GPAGES.push('/games/' + e.name + '/index.html');
   }
-})('games');
+}
 GPAGES.sort();
 const ai = process.argv.indexOf('--min-apk');
 const MIN_APK = ai > -1 ? Number(process.argv[ai + 1]) : 14;
