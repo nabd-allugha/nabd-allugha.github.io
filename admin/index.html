@@ -102,7 +102,7 @@
 <div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
 <h1 class="page-title">الإدارة</h1>
-<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>1f70bd</bdi></p>
+<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>3b6fe0</bdi></p>
 <form id="lf" class="rcard alogin" novalidate>
   <label class="rlab" for="lpw">كلمة السر</label>
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
@@ -190,11 +190,17 @@
       .catch(function(e){ if(t) clearTimeout(t); throw e; });
   }
   function tryHosts(body,withAuth){
-    var list=apiOrder(body), i=0;
+    /* بنجرّب المضيفين بالترتيب. لو واحد رجّع 401 بنكمّل على التاني قبل ما نقرر،
+       عشان توكن الجلسة ما يتشالش من الجهاز بسبب رفض مؤقت من مضيف واحد. */
+    var list=apiOrder(body), i=0, unauth=null;
     function next(){
-      if(i>=list.length) return Promise.reject(new Error('all_hosts_failed'));
+      if(i>=list.length) return unauth?Promise.resolve(unauth):Promise.reject(new Error('all_hosts_failed'));
       var u=list[i++];
-      return post(u,body,withAuth).then(function(o){ try{ localStorage.setItem(APIK, u===API_W?'w':'p'); }catch(e){} return o; })
+      return post(u,body,withAuth).then(function(o){
+          if(!o.ok && o.j && o.j.error==='unauthorized'){ if(!unauth) unauth=o; return next(); }
+          try{ localStorage.setItem(APIK, u===API_W?'w':'p'); }catch(e){}
+          return o;
+        })
         .catch(function(){ return next(); });
     }
     return next();
@@ -515,7 +521,7 @@
   <p class="foot-channel"><a href="https://whatsapp.com/channel/0029Vb6l0MtEAKWFsuy5W331" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 12 20a8 8 0 0 1-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg><span>قناة الواتساب</span></a></p>
   <p class="foot-groups"><a href="/contact/" aria-label="جروبات الواتساب للصفوف الستة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 12 20a8 8 0 0 1-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg><span>جروبات الواتساب · ٦ صفوف</span></a></p>
   <p class="foot-credit"><span class="fl">صدقة جارية - تطبيق مذاكرة وتدريبات تفاعلية من</span><span class="fl">إعداد <b>أستاذ/ تميم عبدالتواب</b> (غفر الله له ولِوالدَيْه)،</span><span class="fl">المحتوى من كتاب الطالب الرسمي، وزارة التربية والتعليم المصرية،</span><span class="fl">العام الدراسي 2026/2027، الفصل الدراسي الأول،</span><span class="fl">والشرح والملخص بأسلوبنا</span></p>
-  <p class="foot-ver" dir="rtl">النسخة <bdi data-build>2026.12.26 · ec4917</bdi></p>
+  <p class="foot-ver" dir="rtl">النسخة <bdi data-build>2026.12.27 · ec4917</bdi></p>
 </footer>
 
 <nav class="bottom-nav" aria-label="تنقل سريع">

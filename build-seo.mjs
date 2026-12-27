@@ -737,11 +737,17 @@ const adminBody = `
       .catch(function(e){ if(t) clearTimeout(t); throw e; });
   }
   function tryHosts(body,withAuth){
-    var list=apiOrder(body), i=0;
+    /* بنجرّب المضيفين بالترتيب. لو واحد رجّع 401 بنكمّل على التاني قبل ما نقرر،
+       عشان توكن الجلسة ما يتشالش من الجهاز بسبب رفض مؤقت من مضيف واحد. */
+    var list=apiOrder(body), i=0, unauth=null;
     function next(){
-      if(i>=list.length) return Promise.reject(new Error('all_hosts_failed'));
+      if(i>=list.length) return unauth?Promise.resolve(unauth):Promise.reject(new Error('all_hosts_failed'));
       var u=list[i++];
-      return post(u,body,withAuth).then(function(o){ try{ localStorage.setItem(APIK, u===API_W?'w':'p'); }catch(e){} return o; })
+      return post(u,body,withAuth).then(function(o){
+          if(!o.ok && o.j && o.j.error==='unauthorized'){ if(!unauth) unauth=o; return next(); }
+          try{ localStorage.setItem(APIK, u===API_W?'w':'p'); }catch(e){}
+          return o;
+        })
         .catch(function(){ return next(); });
     }
     return next();
