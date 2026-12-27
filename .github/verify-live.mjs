@@ -55,12 +55,13 @@ line('version.json على KV', s.kvv, VERJ);
 line('/ota app.min.js', s.appo, APP);
 line('/site app.min.js', s.appk, APP);
 line('/ HTTP', s.home, 200);
-const buildId = JSON.parse(fs.readFileSync('version.json', 'utf8')).v;
-let swTxt = '';
-for (let i = 0; i < 6; i++) {
-  swTxt = await fetch(`${SITE}/sw.js?cb=${Date.now()}`).then((r) => r.text()).catch(() => '');
-  if (swTxt.includes(JSON.stringify(buildId))) break;
+/* sw.js بيتولّد من precache.mjs (V = هاش قائمة الـprecache، مش BUILD_ID) — نقارن البايتات */
+const swLocal = sha1_16(fs.readFileSync('sw.js'));
+let swLive = '';
+for (let i = 0; i < 8; i++) {
+  swLive = await shaOf(`${SITE}/sw.js?cb=${Date.now()}`);
+  if (swLive === swLocal) break;
   await new Promise((r) => setTimeout(r, 8000));
 }
-line('sw.js فيه BUILD_ID الحالي', swTxt.includes(JSON.stringify(buildId)), true);
+line('sw.js على github.io', swLive, swLocal);
 process.exit(ok ? 0 : 1);
