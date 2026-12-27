@@ -8,6 +8,7 @@ const TOK = process.env.CLOUDFLARE_API_TOKEN;
 const GH = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY || 'nabd-allugha/nabd-allugha.github.io';
 const ACC = '6404e2f3d7e87faf59141bffe4f4d1dd';
+const DRY = process.argv.includes('--dry-run');
 const NS = '6ee39e6b20ca4d93977c3ebd8f3eb144';
 const MAX_RUNS = 6;
 
@@ -49,6 +50,29 @@ const getRaw = async (key) => {
   return await r.text();
 };
 
+const LAST_KEY = 'site:__lastmanifest';
+let last = {}, lastSrc = LAST_KEY;
+try { last = JSON.parse(await getRaw(LAST_KEY) || '{}') || {}; } catch (e) { last = {}; }
+if (!Object.keys(last).length) {
+  /* أول نشرة بعد التغيير: مفيش __lastmanifest — بنستخدم files اللي في site:__manifest */
+  try {
+    const cur = JSON.parse(await getRaw('site:__manifest') || 'null');
+    if (cur && cur.files) { last = cur.files; lastSrc = 'site:__manifest'; }
+  } catch (e) {}
+}
+if (DRY) {
+  const files0 = manifest.files || {};
+  const changed0 = Object.keys(files0).filter((k) => last[k] !== files0[k]);
+  const removed0 = Object.keys(last).filter((k) => !(k in files0));
+  const lastChanged0 = JSON.stringify(files0, Object.keys(files0).sort()) !== JSON.stringify(last, Object.keys(last).sort());
+  for (const p of changed0) {
+    const h = crypto.createHash('sha1').update(fs.readFileSync('ota' + p)).digest('hex').slice(0, 16);
+    if (h !== files0[p]) console.log('LOCAL_HASH_MISMATCH ' + p);
+  }
+  console.log('delta(dry): changed=' + changed0.length + ' [' + changed0.join(', ') + '] removed=' + removed0.length + ' writes=' + (changed0.length + removed0.length + (lastChanged0 ? 1 : 0) + 1) + ' src=' + lastSrc + ' v=' + manifest.v + ' count=' + manifest.count);
+  process.exit(0);
+}
+
 /* فحص الحصة قبل أي كتابة: كتابة جزئية بتسيب القناة مش متسقة */
 let probe = null, pbody = '';
 for (let i = 0; i < 3; i++) {
@@ -65,9 +89,6 @@ if (!probe.ok) {
 }
 
 /* ===== دفع دلتا: بنكتب بس اللي اتغيّر، وبنمسح بس اللي اختفى ===== */
-const LAST_KEY = 'site:__lastmanifest';
-let last = {};
-try { last = JSON.parse(await getRaw(LAST_KEY) || '{}') || {}; } catch (e) { last = {}; }
 const files = manifest.files || {};
 const changed = Object.keys(files).filter((k) => last[k] !== files[k]);
 const removed = Object.keys(last).filter((k) => !(k in files));
