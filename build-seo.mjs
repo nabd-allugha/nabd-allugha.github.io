@@ -817,7 +817,7 @@ const adminBody = `
     return h;
   }
   /* فلترة الآراء — نفس أسماء وشكل v584 (257bcde50f0) وبنفس الترتيب اللي طلبه الأستاذ */
-  var FILTERS=[['all','الكل'],['feat','المميزة'],['replied','المردود عليها'],['noreply','من غير رد'],['hidden','المخفية'],['deleted','الممسوحة']];
+  var FILTERS=[['all','الكل'],['feat','المميزة'],['noreply','من غير رد'],['replied','المردود عليها'],['hidden','مخفي'],['deleted','ممسوح']];
   var curF='all', ALL=[], ARCH=[];
   var fbar=document.getElementById('rvFilters');
   function chip(on){
