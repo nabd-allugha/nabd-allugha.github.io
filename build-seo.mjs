@@ -361,9 +361,13 @@ var t=el.textContent||'';if(t.length>400)return;if(!MARK.test(t)||!WORD.test(t))
 var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
 var r=el.getBoundingClientRect();if(r.height<=0||r.height>150)return;if(r.bottom<innerHeight-70)return;el.remove()}catch(e){}}
 function sweep(){try{var k=document.body.children;for(var i=k.length-1;i>=0;i--)kill(k[i]);
-var c=document.querySelectorAll('[style*="bottom:0"],[style*="bottom: 0"]');for(var j=0;j<c.length;j++)kill(c[j])}catch(e){}}
-function boot(){sweep();try{var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;sweep()},250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setTimeout(sweep,1200);setTimeout(sweep,3000)}
+var c=document.querySelectorAll('[style*="bottom:0"],[style*="bottom: 0"],[data-update-bar],[class*="update"],[id*="update"],[id*="upd"]');
+for(var j=0;j<c.length;j++)kill(c[j])}catch(e){}}
+function boot(){sweep();try{var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;sweep()},200)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}catch(e){}
+/* الشريط بيتحقن بعد التحميل وبعد أي تحديث للـDOM — فنتفقّده كل ثانية كمان، مش مرة واحدة */
+setTimeout(sweep,800);setTimeout(sweep,1500);setTimeout(sweep,3000);setTimeout(sweep,6000);
+setInterval(sweep,1000);
+document.addEventListener('scroll',sweep,{passive:true});window.addEventListener('resize',sweep)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
 </script>`;
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {

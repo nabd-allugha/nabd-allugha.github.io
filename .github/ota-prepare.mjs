@@ -19,8 +19,11 @@ const MIN_APK = ai > -1 ? Number(process.argv[ai + 1]) : 14;
 
 const sha1_16 = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0, 16);
 /* بيانات الدروس: الألعاب والتدريبات بتقراها من هنا — من غيرها قسم الألعاب جوه التطبيق فاضي */
+/* ملفات الدروس /assets/d: مدمجة في الـAPK بنفس المسار، والمزامنة عندها all-or-nothing
+   (أي ملف يفشل بيلغي كل حاجة) — و٥.٢٥ ميجا على اتصال ضعيف معناها إن المزامنة عمرها ما تخلص.
+   فمش بنبعتها في المانيفست: التطبيق بيقراها من المدمج جوه الـAPK. */
 const ddir = 'assets/d';
-const dfiles = fs.existsSync(ddir) ? fs.readdirSync(ddir).filter((f) => f.endsWith('.min.js')).sort() : [];
+const dfiles = [];
 const qdir = 'assets/q';
 const qfiles = fs.existsSync(qdir) ? fs.readdirSync(qdir).filter((f) => f.endsWith('.min.js')).sort() : [];
 const all = [...UI, ...GPAGES, ...dfiles.map((f) => '/assets/d/' + f), ...qfiles.map((f) => '/assets/q/' + f)];

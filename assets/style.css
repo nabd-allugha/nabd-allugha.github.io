@@ -751,7 +751,7 @@ body.search-open{overflow:hidden}
 
 /* ---------- صفحة الألعاب ---------- */
 .gpage{padding-bottom:28px}
-.gpfam{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
+.gpfam{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}
 .gpfam::--scrollbar{display:none}
 .gpfam-l{flex:0 0 auto;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}
 .gpchip{flex:0 0 auto;width:auto;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
