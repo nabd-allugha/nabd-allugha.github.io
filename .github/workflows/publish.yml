@@ -49,10 +49,21 @@ jobs:
           git add -A
           if git diff --cached --quiet; then
             echo "build: مفيش تغيير"
-          else
-            git commit -m "build: نواتج البناء [skip-ci]"
-            git push
+            exit 0
           fi
+          git commit -m "build: نواتج البناء [skip-ci]"
+          # ممكن يكون في دفع تاني حصل وإحنا بنبني — بنعمل rebase ونعيد المحاولة
+          for i in 1 2 3 4 5 6; do
+            git rebase --abort >/dev/null 2>&1 || true
+            if git pull --rebase --autostash origin main >/dev/null 2>&1 && git push >/dev/null 2>&1; then
+              echo "اتدفع (محاولة $i)"
+              exit 0
+            fi
+            echo "الدفع اترفض (محاولة $i) — بنعيد بعد $((i * 5)) ثانية"
+            sleep $((i * 5))
+          done
+          echo "❌ الدفع فشل بعد 6 محاولات"
+          exit 1
 
       - name: دفع KV (site:*)
         env:

@@ -23,10 +23,12 @@ try {
   runs = (j.workflow_runs || []).filter((x) => /publish/i.test(x.name || x.path || '')).length;
 } catch (e) { runs = 0; }
 console.log('تشغيلات النهاردة: ' + runs);
-if (runs > MAX_RUNS) {
-  console.log('⚠️ أكتر من ' + MAX_RUNS + ' تشغيل النهاردة — مش هدفع KV عشان ما ناكلش الحصة. الموقع و/ota/ اتحدّثوا خلاص.');
+const skipKv = (why) => {
+  console.log('⚠️ ' + why + ' — مش هدفع KV، والقناة سايبة على نسختها القديمة (متسقة مع نفسها).');
+  if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'KV_SKIPPED=1\n');
   process.exit(0);
-}
+};
+if (runs > MAX_RUNS) skipKv('أكتر من ' + MAX_RUNS + ' تشغيل النهاردة');
 
 const manifest = JSON.parse(fs.readFileSync('ota/manifest.json', 'utf8'));
 const put = async (key, body) => {
@@ -35,14 +37,18 @@ const put = async (key, body) => {
   if (!r.ok) { console.error('FAIL ' + key + ' ' + r.status + ' ' + (await r.text()).slice(0, 200)); process.exit(1); }
 };
 /* فحص الحصة قبل أي كتابة: كتابة جزئية بتسيب القناة مش متسقة، فبنسأل بمفتاح صغير الأول */
-const probe = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACC}/storage/kv/namespaces/${NS}/values/${encodeURIComponent('site:__quota_probe')}`,
-  { method: 'PUT', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/octet-stream' }, body: Buffer.from('1') });
+let probe = null, body = '';
+for (let i = 0; i < 3; i++) {
+  probe = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACC}/storage/kv/namespaces/${NS}/values/${encodeURIComponent('site:__quota_probe')}`,
+    { method: 'PUT', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/octet-stream' }, body: Buffer.from('1') });
+  if (probe.ok) break;
+  body = (await probe.text()).slice(0, 200);
+  if (probe.status !== 429) break;
+  await new Promise((r) => setTimeout(r, 20000));
+}
 if (!probe.ok) {
-  const body = (await probe.text()).slice(0, 200);
   const quota = probe.status === 429 || /10048|free usage limit/i.test(body);
-  console.log((quota ? '⚠️ حصة KV خلصت النهاردة' : '⚠️ KV مش راضي يكتب') + ' — مش هدفع أي ملف، والقناة سايبة زي ما هي (' + probe.status + ') ' + body);
-  if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'KV_SKIPPED=1\n');
-  process.exit(0);
+  skipKv((quota ? 'حصة KV اليومية خلصت (' + probe.status + ')' : 'KV مش راضي يكتب (' + probe.status + ')') + ' ' + body);
 }
 let n = 0;
 for (const p of Object.keys(manifest.files)) {
