@@ -65,6 +65,51 @@ for (const p of Object.keys(files)) {
   for (const k of Object.keys(a)) if (b[k] < a[k]) lost.push(p + ' · ' + k + ' · ' + a[k] + ' ← ' + b[k]);
 }
 
+/* ===== منع الفقدان في ملفات البيانات (أسئلة الدروس بتترسم من assets/d و assets/q) ===== */
+function dataCounts(code) {
+  const sandbox = {};
+  try {
+    const fn = new Function('window', 'globalThis', code);
+    fn(sandbox, sandbox);
+  } catch (e) { return null; }
+  let sections = 0, questions = 0;
+  const L = sandbox.NABD_L || {};
+  for (const key of Object.keys(L)) {
+    const c = (L[key] && L[key].l && L[key].l.content) || {};
+    const secs = c.sections || [];
+    sections += secs.length;
+    for (const sec of secs) {
+      questions += (sec.free || []).filter((x) => x && (typeof x === 'string' ? x.trim() : x.q)).length;
+      questions += (sec.exercises || []).filter((x) => x && (x.q || typeof x === 'string')).length;
+      if (Array.isArray(sec.table)) questions += sec.table.filter((r) => Array.isArray(r) && r[1] && /\.\.\./.test(String(r[1]))).length;
+    }
+  }
+  const Q = sandbox.NABD_QUIZ || {};
+  for (const key of Object.keys(Q)) {
+    const v = Q[key];
+    if (Array.isArray(v)) questions += v.filter((x) => x && x.q).length;
+    else if (v && Array.isArray(v.items)) questions += v.items.filter((x) => x && x.q).length;
+  }
+  return { 'أقسام': sections, 'أسئلة': questions };
+}
+
+const dataFiles = [];
+for (const dir of ['assets/d', 'assets/q']) {
+  let list = [];
+  try { list = fs.readdirSync(dir).filter((f) => f.endsWith('.js')); } catch (e) { list = []; }
+  for (const f of list) dataFiles.push(dir + '/' + f);
+}
+const dataLost = [];
+for (const f of dataFiles) {
+  const oldCode = git(['show', 'HEAD:' + f]);
+  if (!oldCode) continue;
+  let curCode = null;
+  try { curCode = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
+  const a = dataCounts(oldCode), b = dataCounts(curCode);
+  if (!a || !b) continue;
+  for (const k of Object.keys(a)) if (b[k] < a[k]) dataLost.push(f + ' · ' + k + ' · ' + a[k] + ' ← ' + b[k]);
+}
+
 const bad = [];
 for (const p of changed.concat(added).concat(removed)) if (!allow.has(p)) bad.push(p);
 
@@ -76,6 +121,13 @@ if (lost.length) {
   if (!SOFT) process.exit(1);
 } else {
   console.log('✓ منع الفقدان: مفيش أي عنصر قل عدده في أي صفحة');
+}
+if (dataLost.length) {
+  console.log((SOFT ? '⚠️' : '✗') + ' منع الفقدان في ملفات البيانات (' + dataFiles.length + ' ملف): ' + dataLost.length + ' قل عدده:');
+  dataLost.slice(0, 25).forEach((x) => console.log('   ' + x));
+  if (!SOFT) process.exit(1);
+} else {
+  console.log('✓ منع الفقدان في البيانات: ' + dataFiles.length + ' ملف، مفيش سؤال ولا قسم قل عدده');
 }
 if (bad.length) {
   console.log((SOFT ? '⚠️' : '✗') + ' تغييرات من غير طلب (' + bad.length + '): ' + bad.slice(0, 25).join(' · ') + (bad.length > 25 ? ' …' : ''));
