@@ -4305,7 +4305,7 @@
        اللينك مطلق على الدومين مش نسبي — جوه التطبيق الـWebView بيفتح من origin مختلف
        (appassets) فالمسار النسبي بيروح لملف مش موجود ويعلّق الصفحة. ولو التحميل فشل
        فيه حالة خطأ بعد ٤ ثواني بدل ما تفضل «بنجهّز الألعاب…» للأبد. */
-    if ((parts[0] === 'grade' && parts[2] === 'games') || parts[0] === 'lesson') {
+    if ((parts[0] === 'grade' && parts[2] === 'games') || parts[0] === 'lesson' || parts[0] === 'games') {
       if (!window.NABD_GAME_INDEX && !window.__NABD_GIX_FAILED) {
         if (app && !app.querySelector('.q-loading')) app.innerHTML = '<div class="view q-loading"><p class="page-sub">بنجهّز الألعاب…</p></div>';
         var _gixDone = false;

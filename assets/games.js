@@ -356,6 +356,11 @@
         else if (tid === 'wordsearch') ok = wordsFor(l, 4).length >= 4;
         else if (tid === 'order') ok = !!(orderLines(l) || verseSection(l));
         else ok = !!gameData(l, tid);
+        /* جوه التطبيق (أوفلاين) محتوى الدرس مش محمّل — نستخدم فهرس الألعاب اللي بيتولّد وقت البناء */
+        if (!ok && window.NABD_GAME_INDEX) {
+          var gi = window.NABD_GAME_INDEX[g.id + ':' + i];
+          ok = !!(gi && gi.t && gi.t.indexOf(tid) >= 0);
+        }
         if (ok) res.push({ gid: g.id, gshort: g.short || g.label, idx: i, title: l.title, type: l.type, lesson: l });
       });
     });

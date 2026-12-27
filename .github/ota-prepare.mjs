@@ -24,9 +24,12 @@ const ai = process.argv.indexOf('--min-apk');
 const MIN_APK = ai > -1 ? Number(process.argv[ai + 1]) : 14;
 
 const sha1_16 = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0, 16);
+/* بيانات الدروس: الألعاب والتدريبات بتقراها من هنا — من غيرها قسم الألعاب جوه التطبيق فاضي */
+const ddir = 'assets/d';
+const dfiles = fs.existsSync(ddir) ? fs.readdirSync(ddir).filter((f) => f.endsWith('.min.js')).sort() : [];
 const qdir = 'assets/q';
 const qfiles = fs.existsSync(qdir) ? fs.readdirSync(qdir).filter((f) => f.endsWith('.min.js')).sort() : [];
-const all = [...UI, ...GPAGES, ...qfiles.map((f) => '/assets/q/' + f)];
+const all = [...UI, ...GPAGES, ...dfiles.map((f) => '/assets/d/' + f), ...qfiles.map((f) => '/assets/q/' + f)];
 
 const files = {};
 for (const p of all) {
