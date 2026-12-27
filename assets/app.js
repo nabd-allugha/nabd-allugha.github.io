@@ -1761,7 +1761,11 @@
         var _freeHtml = '';
         if (!_flow && sec.free && sec.free.length) {
           var freeHtml = '';
+          /* نفس السؤال لو بقى موجود كاختيار من متعدد في نفس القسم → يتعرض مرة واحدة بس (الاختيارات) */
+          var _exN = (sec.exercises || []).map(function (x) { return normAr(String((x && x.q) || '')); }).filter(Boolean);
+          var _isDup = function (q) { var n = normAr(String(q || '')); return !!n && _exN.indexOf(n) >= 0; };
           sec.free.forEach(function (t, fi) {
+            if (t && typeof t === 'object' && t.q && _isDup(t.q)) return;
             if (t && typeof t === 'object' && t.q) {
               var fk = g.id + ':' + i + ':' + k + ':' + fi;
               var fstate = (window.NABD_PROGRESS && window.NABD_PROGRESS.assessed) ? window.NABD_PROGRESS.assessed(fk) : '';
