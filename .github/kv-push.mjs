@@ -34,6 +34,16 @@ const put = async (key, body) => {
     { method: 'PUT', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/octet-stream' }, body });
   if (!r.ok) { console.error('FAIL ' + key + ' ' + r.status + ' ' + (await r.text()).slice(0, 200)); process.exit(1); }
 };
+/* فحص الحصة قبل أي كتابة: كتابة جزئية بتسيب القناة مش متسقة، فبنسأل بمفتاح صغير الأول */
+const probe = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACC}/storage/kv/namespaces/${NS}/values/${encodeURIComponent('site:__quota_probe')}`,
+  { method: 'PUT', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/octet-stream' }, body: Buffer.from('1') });
+if (!probe.ok) {
+  const body = (await probe.text()).slice(0, 200);
+  const quota = probe.status === 429 || /10048|free usage limit/i.test(body);
+  console.log((quota ? '⚠️ حصة KV خلصت النهاردة' : '⚠️ KV مش راضي يكتب') + ' — مش هدفع أي ملف، والقناة سايبة زي ما هي (' + probe.status + ') ' + body);
+  if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'KV_SKIPPED=1\n');
+  process.exit(0);
+}
 let n = 0;
 for (const p of Object.keys(manifest.files)) {
   const buf = fs.readFileSync('ota' + p);

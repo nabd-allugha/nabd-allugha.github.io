@@ -910,6 +910,15 @@ const adminBody = `
     cnt.textContent='عدد الآراء: '+RSTATE.items.length+(hid?' (منهم '+hid+' مخفي)':'')+(RSTATE.archive.length?' · ممسوح ومحفوظ: '+RSTATE.archive.length:'');
     rfPaint(); rfList();
   }
+  (function(){
+    var box=document.getElementById('rFilters'); if(!box) return;
+    box.addEventListener('click',function(e){
+      var t=e.target; while(t && t!==box && !(t.className||'').split(' ').indexOf('rfbtn')>-1) t=t.parentNode;
+      if(!t || t===box) return;
+      RSTATE.f=t.getAttribute('data-f')||'all';
+      rfPaint(); rfList();
+    });
+  })();
   function load(){
     call({action:'list'}).then(function(o){
       if(!o.ok||!o.j.ok){
@@ -1116,15 +1125,6 @@ const adminBody = `
         if(!o.ok||!o.j.ok){ m.className='rmsg err'; m.textContent='ماحصلش — جرّب تاني'; return; }
         m.className='rmsg ok'; m.textContent='اتنشر ✓ — ظاهر في صفحة الآراء'; (window.__NABD_LOAD||function(){})();
       }).catch(function(){ m.className='rmsg err'; m.textContent='مشكلة اتصال'; });
-    });
-  })();
-  (function(){
-    var box=document.getElementById('rFilters'); if(!box) return;
-    box.addEventListener('click',function(e){
-      var t=e.target; while(t && t!==box && !(t.className||'').split(' ').indexOf('rfbtn')>-1) t=t.parentNode;
-      if(!t || t===box) return;
-      RSTATE.f=t.getAttribute('data-f')||'all';
-      rfPaint(); rfList();
     });
   })();
   var tabs=document.querySelectorAll('.atab');
