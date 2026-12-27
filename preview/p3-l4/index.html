@@ -188,6 +188,14 @@
   <script defer src="/assets/progress.min.js"></script>
   <script defer src="/assets/games.min.js"></script>
 <script defer src="/preview/d/p3-4.js?v=8196b51e"></script>
+<script>
+/* معاينة: نثبّت بيانات المعاينة قبل ما التطبيق يحمّل ملف الدرس الحي */
+try{
+  var _pv=window.NABD_L["p3:4"];
+  Object.defineProperty(window.NABD_L,"p3:4",{value:_pv,writable:false,configurable:false,enumerable:true});
+  location.hash="#/grade/p3/lesson/4";
+}catch(e){}
+</script>
   <script defer src="/assets/app.min.js?v=4fb042b2"></script>
 </body>
 </html>

@@ -612,7 +612,7 @@
     var ok = rows.every(function (r) { return Array.isArray(r) && r[1] && /^[.\u2026\s\u0640]{3,}$/.test(String(r[1])); });
     if (!ok) return false;
     var t = rows.map(function (r) { return normAr(String(r[0] || '')); }).join(' ');
-    return /المركزية|اعلى اليمين|اعلى اليسار|اسفل الشكل/.test(t);
+    return /المركزيه|اعلي اليمين|اعلي اليسار|اسفل الشكل/.test(t);
   }
 
   /* عنوان العقدة: نشيل المواضع (بين قوسين أو بعد الشرطة) ونسيب العنوان بس */
@@ -620,7 +620,7 @@
     var t = String(lab || '');
     t = t.replace(/\s*[—–-]\s*[^—–-]*$/, '');                                  /* اللي بعد الشرطة */
     t = t.replace(/\s*\(([^)]*)\)/g, function (m, inner) {
-      return /المركزية|اعلى|أعلى|اسفل|أسفل|اليمين|اليسار|دائرة/.test(normAr(inner)) ? '' : m;
+      return /المركزيه|اعلي|اسفل|اليمين|اليسار|دايره/.test(normAr(inner)) ? '' : m;
     });
     return t.replace(/\s{2,}/g, ' ').trim();
   }
@@ -629,9 +629,9 @@
     var rows = sec.table || [];
     function kind(lab) {
       var t = normAr(String(lab || ''));
-      if (/المركزية/.test(t)) return 'c';
-      if (/اعلى اليمين/.test(t)) return 'tr';
-      if (/اعلى اليسار/.test(t)) return 'tl';
+      if (/المركزيه/.test(t)) return 'c';
+      if (/اعلي اليمين/.test(t)) return 'tr';
+      if (/اعلي اليسار/.test(t)) return 'tl';
       if (/اسفل/.test(t)) return 'b';
       return 'x';
     }
