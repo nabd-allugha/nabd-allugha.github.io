@@ -1731,6 +1731,11 @@
           return '<div class="bfree"><span class="bfree-t">' + (_anyAns ? 'أسئلة مفتوحة — اكتب إجابتك ثم اضغط «قارن إجابتك»، وبعدها قيّم نفسك' : 'خانات مفتوحة — اكتب إجابتك هنا') + '</span><ul>' + lis.map(_freeLi).join('') + '</ul></div>';
         };
         var _flow = (sec.flow && sec.flow.length) ? sec.flow : null;
+        /* لو الـflow مش مغطّي كل تدريبات القسم: نعرضها كلها في بلوك واحد بدل ما الباقي يختفي */
+        var _exCovered = {};
+        if (_flow) _flow.forEach(function (t) { var m = /^e(\d+)$/.exec(String(t)); if (m) _exCovered[+m[1]] = 1; });
+        var _exMissing = (sec.exercises || []).some(function (x, ix) { return !_exCovered[ix]; });
+        if (_exMissing) _flow = null;
         if (_flow) {
           var _runE = [], _runF = [];
           var _flushE = function () {
@@ -1805,12 +1810,15 @@
         } else if (sec.table && sec.table.length) {
           inner += sectionTable(sec);
         }
-        if (!_flow && sec.exercises && sec.exercises.length) {
+        /* كل تدريبات القسم تتعرض — حتى لو القسم فيه flow من غير توكنات أسئلة (e) */
+        var _flowHasE = !!(sec.flow && sec.flow.length && sec.flow.some(function (t) { return /^e\d+$/.test(String(t)); }));
+        if (!_flowHasE && sec.exercises && sec.exercises.length) {
           var bq = bqStore.length;
           bqStore.push(sec.exercises);
           inner += '<div class="bq" data-bq="' + bq + '" data-total="' + sec.exercises.length + '">' + quizShell() + '</div>';
         }
-        var mine = inlineQ.filter(function (x) { return x.si === k; });
+        var _exQ = (sec.exercises || []).filter(function (x) { return x && x.q; }).map(function (x) { return _bare(x.q); });
+        var mine = inlineQ.filter(function (x) { return x.si === k && (!x.q || _exQ.indexOf(_bare(x.q)) < 0); });
         if (mine.length) {
           var bi = bqStore.length;
           bqStore.push(mine);
