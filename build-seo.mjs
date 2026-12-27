@@ -931,11 +931,11 @@ const adminBody = `
     var p=lpw.value||'';
     if(!p){ lmsg.className='rmsg err'; lmsg.textContent='اكتب كلمة السر'; return; }
     lsub.disabled=true; lmsg.className='rmsg'; lmsg.textContent='بندخل…';
+    /* tryHosts بترجّع {ok,j} جاهزة — مش Response، فمفيش r.json() هنا */
     tryHosts({action:'login',password:p},false)
-      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
       .then(function(o){
         lsub.disabled=false;
-        if(!o.ok||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
+        if(!o||!o.ok||!o.j||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
         settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; showBoot(); load();
       })
       .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });

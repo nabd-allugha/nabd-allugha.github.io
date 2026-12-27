@@ -102,7 +102,7 @@
 <div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
 <h1 class="page-title">الإدارة</h1>
-<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>189908</bdi></p>
+<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>e95d19</bdi></p>
 <form id="lf" class="rcard alogin" novalidate>
   <label class="rlab" for="lpw">كلمة السر</label>
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
@@ -368,11 +368,11 @@
     var p=lpw.value||'';
     if(!p){ lmsg.className='rmsg err'; lmsg.textContent='اكتب كلمة السر'; return; }
     lsub.disabled=true; lmsg.className='rmsg'; lmsg.textContent='بندخل…';
+    /* tryHosts بترجّع {ok,j} جاهزة — مش Response، فمفيش r.json() هنا */
     tryHosts({action:'login',password:p},false)
-      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
       .then(function(o){
         lsub.disabled=false;
-        if(!o.ok||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
+        if(!o||!o.ok||!o.j||!o.j.ok){ lmsg.className='rmsg err'; lmsg.textContent='كلمة السر غلط'; return; }
         settok(o.j.token); try{ localStorage.setItem('nabd:adminUnlocked','1'); }catch(e){} lpw.value=''; lmsg.textContent=''; showBoot(); load();
       })
       .catch(function(){ lsub.disabled=false; lmsg.className='rmsg err'; lmsg.textContent='مشكلة اتصال'; });
