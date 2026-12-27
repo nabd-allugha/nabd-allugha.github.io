@@ -438,7 +438,7 @@ const homeBody =
   '<button type="button" class="hsearch-x" data-hclear aria-label="مسح البحث" hidden>&times;</button></div>' +
   '<div id="homeSearchResults" class="hres" hidden></div></form></section>' +
   '<section class="section"><div class="section-head"><h2>الصفوف</h2></div><div class="card"><ul>' + homeCards + '</ul></div></section>' +
-  '<section class="section"><div class="card"><h3>عن الموقع والمحتوى</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
+  '<section class="section"><div class="card"><h3>عن الموقع</h3><p>نبض اللغة العربية موقع الأستاذ تميم عبدالتواب: شرح كل درس من كتاب الوزارة، والقواعد النحوية والإملائية اللي معاه، وتدريبات تفاعلية على كل درس، وشهادة تقدير بعد كل تدريب.</p></div></section>' +
   '<section class="section" data-twcard hidden><div class="card twcard">' +
   '<p class="twhead">كلمة من الأستاذ تميم عبدالتواب</p>' +
   '<p class="twbody" data-twbody></p></div></section>' +
