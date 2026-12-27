@@ -131,6 +131,7 @@ try { headMan = JSON.parse(git(['show', 'HEAD:ota/manifest.json']) || '{}').file
 const filesLost = [];
 for (const p of Object.keys(headMan)) {
   if (p in files) continue;
+  if (fs.existsSync('.' + p)) continue;   /* اتشال من المانيفست بس والملف لسه موجود — مش حذف */
   const ex = lossAllow.find((x) => x && (x.path === p || x.path === '*') && (x.item === 'ملف' || x.item === '*'));
   if (ex) console.log('⚠️ حذف بتعليم: ملف ' + p + ' — التعليم: «' + ex.reason + '»');
   else filesLost.push(p);
