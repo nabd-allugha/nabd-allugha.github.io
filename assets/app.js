@@ -1763,13 +1763,12 @@
           var freeHtml = '';
           /* نفس السؤال لو بقى موجود كاختيار من متعدد في نفس القسم → يتعرض مرة واحدة بس (الاختيارات) */
           var _bare = function (q) {
-            var t = normAr(String(q || ''))
-              .replace(/[«»\"'؟?:.،؛!,]/g, ' ')            /* علامات الترقيم */
-              .replace(/\s+/g, ' ').trim();
-            return t.replace(/^[\u0660-\u0669\d]+\s*[.)\-]\s*/, '')   /* ترقيم أول السؤال */
-              .replace(/^[^—]{1,24}—\s*/, '')                     /* بادئة زي «أَخْتَارُ — » */
-              .replace(/^ما\s+(?=(معني|مضاد|جمع|مفرد|مفرده|وزن|مصدر|فعل|اسم))/, '')
-              .trim();
+            /* البادئة والترقيم بيتشالوا من النص الخام الأول — لأن normAr بيحوّل الشرطة لمسافة */
+            var raw = String(q || '')
+              .replace(/^[\u0660-\u0669\d]+\s*[.)\-]\s*/, '')
+              .replace(/^[^—]{1,24}—\s*/, '')
+              .replace(/^ما\s+(?=(معنى|مضاد|جمع|مفرد|مفردة|وزن|مصدر|فعل|اسم))/, '');
+            return normAr(raw).trim();
           };
           var _exN = (sec.exercises || []).map(function (x) { return _bare(x && x.q); }).filter(Boolean);
           var _isDup = function (q) { var n = _bare(q); return !!n && _exN.indexOf(n) >= 0; };
