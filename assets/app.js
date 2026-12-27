@@ -1762,8 +1762,14 @@
         if (!_flow && sec.free && sec.free.length) {
           var freeHtml = '';
           /* نفس السؤال لو بقى موجود كاختيار من متعدد في نفس القسم → يتعرض مرة واحدة بس (الاختيارات) */
-          var _exN = (sec.exercises || []).map(function (x) { return normAr(String((x && x.q) || '')); }).filter(Boolean);
-          var _isDup = function (q) { var n = normAr(String(q || '')); return !!n && _exN.indexOf(n) >= 0; };
+          var _bare = function (q) {
+            var t = normAr(String(q || ''))
+              .replace(/[«»\"'؟?:.،؛!,]/g, ' ')            /* علامات الترقيم */
+              .replace(/\s+/g, ' ').trim();
+            return t.replace(/^[^—]{1,24}—\s*/, '').trim();   /* شيل بادئة زي «أَخْتَارُ — » أو «كَلِمَاتِي الْجَدِيدَةُ — » */
+          };
+          var _exN = (sec.exercises || []).map(function (x) { return _bare(x && x.q); }).filter(Boolean);
+          var _isDup = function (q) { var n = _bare(q); return !!n && _exN.indexOf(n) >= 0; };
           sec.free.forEach(function (t, fi) {
             if (t && typeof t === 'object' && t.q && _isDup(t.q)) return;
             if (t && typeof t === 'object' && t.q) {
