@@ -58,16 +58,18 @@ jobs:
           fi
           git commit -m "build: نواتج البناء [skip-ci]"
           # ممكن يكون في دفع تاني حصل وإحنا بنبني — بنعمل rebase ونعيد المحاولة
-          for i in 1 2 3 4 5 6; do
+          for i in $(seq 1 10); do
             git rebase --abort >/dev/null 2>&1 || true
-            if git pull --rebase --autostash origin main >/dev/null 2>&1 && git push >/dev/null 2>&1; then
+            git fetch origin main >/dev/null 2>&1 || true
+            if git pull --rebase --autostash --no-edit origin main >/dev/null 2>&1 && git push origin HEAD:main >/dev/null 2>&1; then
               echo "اتدفع (محاولة $i)"
               exit 0
             fi
-            echo "الدفع اترفض (محاولة $i) — بنعيد بعد $((i * 5)) ثانية"
-            sleep $((i * 5))
+            wait=$(( i * 6 )); [ "$wait" -gt 60 ] && wait=60
+            echo "الدفع اترفض (محاولة $i/10) — بنعيد بعد $wait ثانية"
+            sleep "$wait"
           done
-          echo "❌ الدفع فشل بعد 6 محاولات"
+          echo "❌ الدفع فشل بعد 10 محاولات"
           exit 1
 
       - name: دفع KV (site:*)
