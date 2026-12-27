@@ -807,6 +807,13 @@ const adminBody = `
     h+='</div>';
     return h;
   }
+  function errMsg(o){
+    var e=(o&&o.j&&o.j.error)||'';
+    if(e==='quota') return 'الحصة خلصت — الكتابة هترجع ٢ الصبح. جرّب بعد كده.';
+    if(e==='unauthorized') return 'الجلسة انتهت — ادخل بكلمة السر تاني.';
+    if(e==='kv_failed') return 'مشكلة في التخزين — جرّب تاني.';
+    return 'ماحصلش — جرّب تاني';
+  }
   function archItem(it){
     var h='<div class="aitem" data-aid="'+esc(it.id)+'">';
     h+='<div class="rname">'+esc(it.name||'طالب')+' <span class="rmsg" style="display:inline">— ممسوح '+esc(fmt(it.deletedAt||it.ts))+'</span></div>';
@@ -862,7 +869,7 @@ const adminBody = `
         n.querySelector('.js-rest').addEventListener('click',function(){
           call({action:'restore',id:aid}).then(function(o){
             if(o.ok&&o.j.ok){ load(); }
-            else { am.className='rmsg js-am err'; am.textContent='ماحصلش'; }
+            else { am.className='rmsg js-am err'; am.textContent=errMsg(o); }
           }).catch(function(){ am.className='rmsg js-am err'; am.textContent='مشكلة اتصال'; });
         });
       })(an[q]); }
@@ -879,20 +886,20 @@ const adminBody = `
       n.querySelector('.js-save').addEventListener('click',function(){
         var v=(ta.value||'').trim(); if(!v){ say('اكتب الردّ الأول',1); return; }
         say('بنحفظ…');
-        call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say('ماحصلش — جرّب تاني',1); return; } say('اتحفظ'); load(); })
+        call({action:'reply',id:id,text:v}).then(function(o){ if(!o.ok||!o.j.ok){ say(errMsg(o),1); return; } say('اتحفظ'); load(); })
           .catch(function(){ say('مشكلة اتصال',1); });
       });
       var clr=n.querySelector('.js-clear');
-      if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      if(clr) clr.addEventListener('click',function(){ call({action:'unreply',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); else say(errMsg(o),1); }).catch(function(){ say('مشكلة اتصال',1); }); });
       var hb=n.querySelector('.js-hide');
-      if(hb) hb.addEventListener('click',function(){ call({action:'approve',id:id,approved:false}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      if(hb) hb.addEventListener('click',function(){ call({action:'approve',id:id,approved:false}).then(function(o){ if(o.ok&&o.j.ok) load(); else say(errMsg(o),1); }).catch(function(){ say('مشكلة اتصال',1); }); });
       var fb=n.querySelector('.js-feat');
-      if(fb) fb.addEventListener('click',function(){ call({action:'featured',id:id,featured:!cur_feat(id)}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      if(fb) fb.addEventListener('click',function(){ call({action:'featured',id:id,featured:!cur_feat(id)}).then(function(o){ if(o.ok&&o.j.ok) load(); else say(errMsg(o),1); }).catch(function(){ say('مشكلة اتصال',1); }); });
       var sb=n.querySelector('.js-show');
-      if(sb) sb.addEventListener('click',function(){ call({action:'approve',id:id,approved:true}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){}); });
+      if(sb) sb.addEventListener('click',function(){ call({action:'approve',id:id,approved:true}).then(function(o){ if(o.ok&&o.j.ok) load(); else say(errMsg(o),1); }).catch(function(){ say('مشكلة اتصال',1); }); });
       n.querySelector('.js-del').addEventListener('click',function(){
         if(!confirm('تمسح الرأي ده من القايمة؟ بيتحفظ في «ممسوحة» وتقدر ترجّعه.')) return;
-        call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); }).catch(function(){});
+        call({action:'delete',id:id}).then(function(o){ if(o.ok&&o.j.ok) load(); else alert(errMsg(o)); }).catch(function(){ alert('مشكلة اتصال'); });
       });
     })(nodes[z]); }
   }
@@ -965,6 +972,7 @@ const adminBody = `
         if(e==='weak_password'){ say('الجديدة لازم ٨ حروف على الأقل',1); return; }
         if(e==='unauthorized'){ settok(''); showLogin('الجلسة انتهت — اكتب كلمة السر تاني',1); return; }
         if(e==='auth_unavailable'){ say('مش قادر أوصل للسيرفر — جرّب تاني',1); return; }
+        if(e==='quota'){ say('الحصة خلصت — الكتابة هترجع ٢ الصبح',1); return; }
         say('ماحصلش — جرّب تاني',1);
       }).catch(function(){ btn.disabled=false; say('مشكلة اتصال',1); });
     });

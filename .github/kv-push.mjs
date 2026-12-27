@@ -28,7 +28,7 @@ const skipKv = (why) => {
   if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'KV_SKIPPED=1\n');
   process.exit(0);
 };
-if (runs > MAX_RUNS) skipKv('أكتر من ' + MAX_RUNS + ' تشغيل النهاردة');
+/* حارس عدد التشغيلات اتشال: مع الدلتا النشرة بتكلف ~٤ كتابات، والحماية الحقيقية هي فحص الحصة تحت */
 
 const manifest = JSON.parse(fs.readFileSync('ota/manifest.json', 'utf8'));
 const put = async (key, body) => {
@@ -36,28 +36,53 @@ const put = async (key, body) => {
     { method: 'PUT', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/octet-stream' }, body });
   if (!r.ok) { console.error('FAIL ' + key + ' ' + r.status + ' ' + (await r.text()).slice(0, 200)); process.exit(1); }
 };
-/* فحص الحصة قبل أي كتابة: كتابة جزئية بتسيب القناة مش متسقة، فبنسأل بمفتاح صغير الأول */
-let probe = null, body = '';
+const del = async (key) => {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACC}/storage/kv/namespaces/${NS}/values/${encodeURIComponent(key)}`,
+    { method: 'DELETE', headers: { Authorization: 'Bearer ' + TOK } });
+  if (!r.ok) { console.error('FAIL delete ' + key + ' ' + r.status + ' ' + (await r.text()).slice(0, 200)); process.exit(1); }
+};
+const getRaw = async (key) => {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACC}/storage/kv/namespaces/${NS}/values/${encodeURIComponent(key)}`,
+    { headers: { Authorization: 'Bearer ' + TOK } });
+  if (r.status === 404) return null;
+  if (!r.ok) { console.error('FAIL read ' + key + ' ' + r.status); process.exit(1); }
+  return await r.text();
+};
+
+/* فحص الحصة قبل أي كتابة: كتابة جزئية بتسيب القناة مش متسقة */
+let probe = null, pbody = '';
 for (let i = 0; i < 3; i++) {
   probe = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACC}/storage/kv/namespaces/${NS}/values/${encodeURIComponent('site:__quota_probe')}`,
     { method: 'PUT', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/octet-stream' }, body: Buffer.from('1') });
   if (probe.ok) break;
-  body = (await probe.text()).slice(0, 200);
+  pbody = (await probe.text()).slice(0, 200);
   if (probe.status !== 429) break;
   await new Promise((r) => setTimeout(r, 20000));
 }
 if (!probe.ok) {
-  const quota = probe.status === 429 || /10048|free usage limit/i.test(body);
-  skipKv((quota ? 'حصة KV اليومية خلصت (' + probe.status + ')' : 'KV مش راضي يكتب (' + probe.status + ')') + ' ' + body);
+  const quota = probe.status === 429 || /10048|free usage limit/i.test(pbody);
+  skipKv((quota ? 'حصة KV اليومية خلصت (' + probe.status + ')' : 'KV مش راضي يكتب (' + probe.status + ')') + ' ' + pbody);
 }
-let n = 0;
-for (const p of Object.keys(manifest.files)) {
+
+/* ===== دفع دلتا: بنكتب بس اللي اتغيّر، وبنمسح بس اللي اختفى ===== */
+const LAST_KEY = 'site:__lastmanifest';
+let last = {};
+try { last = JSON.parse(await getRaw(LAST_KEY) || '{}') || {}; } catch (e) { last = {}; }
+const files = manifest.files || {};
+const changed = Object.keys(files).filter((k) => last[k] !== files[k]);
+const removed = Object.keys(last).filter((k) => !(k in files));
+let writes = 0;
+for (const p of changed) {
   const buf = fs.readFileSync('ota' + p);
   const h = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16);
-  if (h !== manifest.files[p]) { console.error('HASH_MISMATCH ' + p); process.exit(1); }
-  await put('site:' + p, Buffer.from(buf.toString('base64')));
-  n++;
+  if (h !== files[p]) { console.error('LOCAL_HASH_MISMATCH ' + p); process.exit(1); }
+  await put('site:' + p, buf.toString('base64'));
+  writes++;
 }
-console.log('اتدفع ' + n + ' ملف على KV');
-await put('site:__manifest', fs.readFileSync('ota/manifest.json'));   /* خام JSON — آخر حاجة */
-console.log('site:__manifest اتدفع');
+for (const p of removed) { await del('site:' + p); writes++; }
+const lastChanged = JSON.stringify(files, Object.keys(files).sort()) !== JSON.stringify(last, Object.keys(last).sort());
+if (lastChanged) { await put(LAST_KEY, Buffer.from(JSON.stringify(files))); writes++; }
+/* المانيفست آخر حاجة دايمًا */
+await put('site:__manifest', Buffer.from(JSON.stringify(manifest)));
+writes++;
+console.log('delta: changed=' + changed.length + ' removed=' + removed.length + ' writes=' + writes + ' v=' + manifest.v + ' count=' + manifest.count);
