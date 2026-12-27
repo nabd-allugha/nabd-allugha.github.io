@@ -520,7 +520,7 @@ if (MODELS.on) {
     '<p>النموذجان الجديدان، كل واحد في ملف لوحده.</p>' +
     MODELS.extra.map(function (m) {
       return '<p><a class="btn btn-sm" href="' + esc(m.url) + '" rel="noopener" download>' + esc(m.name) + ' (PDF)</a> ' +
-        '<span class="small">' + ar(m.pages) + ' صفحات' + (m.withAnswers ? ' · بالإجابة' : '') + '</span></p>';
+        '<span class="small">' + (m.pages === 2 ? 'صفحتان' : ar(m.pages) + ' صفحات') + (m.withAnswers ? ' · بالإجابة' : '') + '</span></p>';
     }).join('') +
     '</div></section>';
   fs.mkdirSync(MODELS.grade + '/models', { recursive: true });
