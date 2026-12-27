@@ -615,6 +615,16 @@
     return /المركزية|اعلى اليمين|اعلى اليسار|اسفل الشكل/.test(t);
   }
 
+  /* عنوان العقدة: نشيل المواضع (بين قوسين أو بعد الشرطة) ونسيب العنوان بس */
+  function shapeLabel(lab) {
+    var t = String(lab || '');
+    t = t.replace(/\s*[—–-]\s*[^—–-]*$/, '');                                  /* اللي بعد الشرطة */
+    t = t.replace(/\s*\(([^)]*)\)/g, function (m, inner) {
+      return /المركزية|اعلى|أعلى|اسفل|أسفل|اليمين|اليسار|دائرة/.test(normAr(inner)) ? '' : m;
+    });
+    return t.replace(/\s{2,}/g, ' ').trim();
+  }
+
   function shapeMap(sec) {
     var rows = sec.table || [];
     function kind(lab) {
@@ -630,8 +640,8 @@
       var k = kind(r[0]);
       var third = r[2] && !/^[.\u2026\s]+$/.test(String(r[2])) ? String(r[2]) : '';
       html += '<div class="mm-node mm-' + k + '">' +
-        '<span class="mm-lab">' + rich(String(r[0] || '')) + '</span>' +
-        '<input class="mm-in" type="text" data-mm="' + i + '" placeholder="اكتب إجابتك…" aria-label="' + esc(String(r[0] || '')) + '">' +
+        '<span class="mm-lab">' + rich(shapeLabel(r[0])) + '</span>' +
+        '<input class="mm-in" type="text" data-mm="' + i + '" placeholder="اكتب إجابتك…" aria-label="' + esc(shapeLabel(r[0])) + '">' +
         (third ? '<span class="mm-ans" data-mmans="' + i + '" hidden>' + rich(third) + '</span>' : '') +
         '</div>';
     });
