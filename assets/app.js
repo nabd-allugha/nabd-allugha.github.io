@@ -605,6 +605,66 @@
   /* جدول واحد لكل أقسام الموقع: صف عناوين (.vhead) فوق صفوف (.trow)،
      وكل خلية معاها اسم عمودها في data-l عشان تتحوّل كارت باسم العمود على الموبايل.
      المفردات: الكلمة والمعنى جنب بعض زي تصميم الأستاذ، والمثال تحته بعنوانه. */
+  /* ===== «أملأ الشكل»: خريطة ذهنية قابلة للملء (دائرة مركزية + فروع) ===== */
+  function isShape(sec) {
+    var rows = sec.table || [];
+    if (rows.length < 3) return false;
+    var ok = rows.every(function (r) { return Array.isArray(r) && r[1] && /^[.\u2026\s\u0640]{3,}$/.test(String(r[1])); });
+    if (!ok) return false;
+    var t = rows.map(function (r) { return normAr(String(r[0] || '')); }).join(' ');
+    return /المركزية|اعلى اليمين|اعلى اليسار|اسفل الشكل/.test(t);
+  }
+
+  function shapeMap(sec) {
+    var rows = sec.table || [];
+    function kind(lab) {
+      var t = normAr(String(lab || ''));
+      if (/المركزية/.test(t)) return 'c';
+      if (/اعلى اليمين/.test(t)) return 'tr';
+      if (/اعلى اليسار/.test(t)) return 'tl';
+      if (/اسفل/.test(t)) return 'b';
+      return 'x';
+    }
+    var html = '<div class="mmap" data-mmap>';
+    rows.forEach(function (r, i) {
+      var k = kind(r[0]);
+      var third = r[2] && !/^[.\u2026\s]+$/.test(String(r[2])) ? String(r[2]) : '';
+      html += '<div class="mm-node mm-' + k + '">' +
+        '<span class="mm-lab">' + rich(String(r[0] || '')) + '</span>' +
+        '<input class="mm-in" type="text" data-mm="' + i + '" placeholder="اكتب إجابتك…" aria-label="' + esc(String(r[0] || '')) + '">' +
+        (third ? '<span class="mm-ans" data-mmans="' + i + '" hidden>' + rich(third) + '</span>' : '') +
+        '</div>';
+    });
+    html += '<div class="mm-acts">' +
+      '<button type="button" class="btn btn-sm" data-mmcmp="1">قارن إجابتي</button>' +
+      '<button type="button" class="btn btn-line btn-sm" data-mmclr="1">امسح</button>' +
+      '<span class="mm-msg" data-mmmsg></span></div></div>';
+    return html;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var box = t.closest('[data-mmap]');
+    if (!box) return;
+    var msg = box.querySelector('[data-mmmsg]');
+    if (t.hasAttribute('data-mmclr')) {
+      box.querySelectorAll('.mm-in').forEach(function (i) { i.value = ''; });
+      box.querySelectorAll('.mm-ans').forEach(function (a) { a.hidden = true; });
+      if (msg) msg.textContent = '';
+      return;
+    }
+    if (t.hasAttribute('data-mmcmp')) {
+      var filled = 0;
+      box.querySelectorAll('.mm-in').forEach(function (i) { if ((i.value || '').trim()) filled++; });
+      if (!filled) { if (msg) msg.textContent = 'اكتب إجابتك الأول في الخانات.'; return; }
+      var ans = box.querySelectorAll('.mm-ans');
+      if (!ans.length) { if (msg) msg.textContent = 'الإجابة النموذجية للشكل ده مش متاحة — قارن إجابتك بالشرح.'; return; }
+      ans.forEach(function (a) { a.hidden = false; });
+      if (msg) msg.textContent = 'دي الإجابة النموذجية — قارن بها.';
+    }
+  });
+
   function sectionTable(sec) {
     var rows = (sec.table || []).slice();
     var vocab = isVocab(sec);
@@ -1716,6 +1776,8 @@
           inner += boxesCard(sec, g.id, i);
         } else if (sec.table && /اصنع قاموسي/.test(normAr(sec.h))) {
           inner += dictTable(sec, g.id, i);
+        } else if (sec.table && isShape(sec)) {
+          inner += shapeMap(sec);
         } else if (sec.table && sec.table.length) {
           inner += sectionTable(sec);
         }
