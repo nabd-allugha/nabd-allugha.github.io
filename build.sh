@@ -22,3 +22,5 @@ node precache.mjs
 node gen-manifest.mjs
 cp index.html 200.html
 echo "✅ البناء تم (الفحص + الصفحات + 200.html + الملفات المضغوطة)"
+# قناة التحديث: المانيفست يتولّد بعد البناء عشان البصمات تطابق الملفات المنشورة
+node .github/ota-prepare.mjs --min-apk 14
