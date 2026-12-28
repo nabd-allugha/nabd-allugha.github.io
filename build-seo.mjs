@@ -792,6 +792,8 @@ const adminBody = `
 (function(){
   var API_P='https://nabd-allugha.pages.dev/api/admin';
   var API_W='https://nabd-admin.nabd-allugha.workers.dev/api/admin';
+  /* مسار بديل مش بيبدأ بـ/api/ — تطبيق الأندرويد بيعترض أي مسار /api/ على أي دومين ويرجّع المحتوى المتخزن */
+  var API_A='https://nabd-allugha.pages.dev/adm/admin';
   var APIK='nabd_admin_api';
   var KEY='nabd_admin_token';
   var lf=document.getElementById('lf'), lpw=document.getElementById('lpw'), lmsg=document.getElementById('lmsg'), lsub=document.getElementById('lsub');
@@ -809,7 +811,7 @@ const adminBody = `
        (الـWorker بيكتب المحتوى في KV، والصفحة مش بتقرأ من هناك — فالتعديل كان بيضيع.) */
     var a=String((body&&body.action)||'');
     /* تسجيل الدخول وتغيير كلمة السر: الـWorker هو المرجع (KV) — مفيش pages.dev خالص */
-    if(a==='login'||a==='change-password') return [API_W];
+    if(a==='login'||a==='change-password') return [API_A,API_W];
     if(a.indexOf('content-')===0) return [API_P,API_W];
     return [API_W,API_P];
   }

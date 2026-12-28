@@ -6,6 +6,9 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/NotoKufiArabic-Bold.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/NotoKufiArabic-Regular.woff2" crossorigin>
 <link rel="preload" as="image" href="/icons/brand-mark.png">
+<style>/* نافذة/شريط التحديث اللي التطبيق بيحقنه: مخفي من أول رسم — ممنوع يظهر ولو للحظة قبل الحارس */
+#nabdUpd,[id*="nabdUpd"],[data-update-bar],[id*="updBar"],[id*="upd-bar"],[class*="updBar"],[class*="upd-bar"],[id*="updateBar"],[class*="updateBar"],[id*="update-bar"],[class*="update-bar"]{display:none!important;visibility:hidden!important}
+</style>
 <style>/* CSS حرج للهيدر: يتطبق قبل ما ستايل الصفحة يوصل — عشان الاسم واللوجو مايتحركوش */
 .site-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}

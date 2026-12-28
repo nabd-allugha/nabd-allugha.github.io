@@ -1,3 +1,4 @@
+#nabdUpd,[id*="nabdUpd"],[data-update-bar],[id*="updBar"],[id*="upd-bar"],[class*="updBar"],[class*="upd-bar"],[id*="updateBar"],[class*="updateBar"],[id*="update-bar"],[class*="update-bar"]{display:none!important;visibility:hidden!important}
 @font-face{font-family:'NabdKufi';src:url('fonts/NotoKufiArabic-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'NabdKufi';src:url('fonts/NotoKufiArabic-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'NabdNaskh';src:url('fonts/NotoNaskhArabic-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
