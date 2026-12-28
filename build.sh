@@ -27,4 +27,26 @@ node .github/ota-prepare.mjs --min-apk 14
 # مزامنة التطبيق بتقرا /content-manifest.json — وكان بيحوي ٢٦٧٠ ملف (فوق ٥ ميجا)،
 # والمزامنة عند التطبيق كل-أو-لا-شيء، فكانت عمرها ما بتخلص والجهاز يفضل على النسخة القديمة.
 # فبقى نفس قائمة /ota/ المختارة (الواجهة + بنوك الأسئلة) = مزامنة بتنتهي في ثواني.
-node -e "const fs=require('fs');const o=JSON.parse(fs.readFileSync('ota/manifest.json','utf8'));try{fs.copyFileSync('content-manifest.json','content-manifest.full.json')}catch(e){}fs.writeFileSync('content-manifest.json',JSON.stringify({v:o.v,count:o.count,files:o.files})+String.fromCharCode(10));console.log('app-sync manifest = '+o.v+' · '+o.count+' ملف');"
+node -e "
+const fs=require('fs'),crypto=require('crypto');
+const o=JSON.parse(fs.readFileSync('ota/manifest.json','utf8'));
+try{fs.copyFileSync('content-manifest.json','content-manifest.full.json')}catch(e){}
+const files=Object.assign({},o.files);
+/* صفحات الدروس والصفوف: التطبيق بيخدمها من نسخته المحفوظة (المدمج في الـAPK) —
+   ولو مش في المزامنة، الدرس بيفضل بنسخة الـAPK القديمة حتى لو باقي الموقع اتحدّث. */
+let n=0;
+for(const g of ['p1','p2','p3','p4','p5','p6']){
+  const gp=g+'/index.html';
+  if(fs.existsSync(gp)){ files['/'+gp]=crypto.createHash('sha1').update(fs.readFileSync(gp)).digest('hex').slice(0,16); n++; }
+  const ld=g+'/lesson';
+  if(!fs.existsSync(ld)) continue;
+  for(const d of fs.readdirSync(ld)){
+    const f=ld+'/'+d+'/index.html';
+    if(!fs.existsSync(f)) continue;
+    files['/'+f]=crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,16); n++;
+  }
+}
+const v='sync-'+crypto.createHash('sha1').update(Object.keys(files).sort().map(k=>k+':'+files[k]).join('\n')).digest('hex').slice(0,12);
+fs.writeFileSync('content-manifest.json',JSON.stringify({v,count:Object.keys(files).length,files})+String.fromCharCode(10));
+console.log('app-sync manifest = '+v+' · '+Object.keys(files).length+' ملف (منهم '+n+' صفحة درس/صف)');
+"
