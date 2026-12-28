@@ -37,7 +37,7 @@ jobs:
             -H "Authorization: Bearer ${CF_TOKEN}" -H "Content-Type: application/json" \
             --data-binary @<(python3 -c "import json,os;print(json.dumps({'name':'GITHUB_TOKEN','text':os.environ['GH_PAT'],'type':'secret_text'}))"))
           echo "set secret HTTP ${code}"
-          test "$code" = "200"
+          test "$code" = "200" -o "$code" = "201"
 
       - name: نشر الـWorker
         env:
@@ -60,4 +60,4 @@ jobs:
           git add deploy/last-deploy.json
           git commit -m "نشر الـWorker: نتيجة آخر محاولة [skip-ci]" || true
           git push origin HEAD:main || true
-          test "$code" = "200"
+          test "$code" = "200" -o "$code" = "201"
