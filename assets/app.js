@@ -312,7 +312,7 @@
   function flatLessons(g) {
     var out = [];
     g.units.forEach(function (u) {
-      u.lessons.forEach(function (l) { out.push({ l: l, unit: u }); });
+      u.lessons.forEach(function (l) { if (l.hidden) return; out.push({ l: l, unit: u }); });
     });
     return out;
   }
@@ -1648,10 +1648,13 @@
       if (_vids.length) {
         secs.push({ id: 'video', h: 'فيديو الدرس', open: true,
           body: _vids.map(function (v) {
+            var _u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
             return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(v.id) + '">' +
-              '<button type="button" class="vidplay" data-ytplay="' + esc(v.id) + '" aria-label="تشغيل الفيديو">' +
+              '<a class="vidplay" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
               '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-              '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div>' +
+              '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
+              '<a class="vidbar" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
+              '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
               (v.t ? '<p class="vidcap">' + esc(v.t) + '</p>' : '') + '</div>';
           }).join('') });
       }
@@ -2533,7 +2536,7 @@
 
   function gradeFlat(g) {
     var arr = [];
-    g.units.forEach(function (u) { u.lessons.forEach(function (l) { arr.push({ u: u, l: l, i: arr.length }); }); });
+    g.units.forEach(function (u) { u.lessons.forEach(function (l) { var _i = arr.length; arr.push({ u: u, l: l, i: _i }); }); });
     return arr;
   }
 
@@ -3004,7 +3007,7 @@
         '</button>' +
         '<div class="unit-body"' + (ui === 0 ? '' : ' hidden') + '>' +
           (unitTags ? '<div class="ltags" style="margin:0 0 10px">' + unitTags + '</div>' : '') +
-          '<ol class="lessons">' + u.lessons.map(function (l, li) { return lessonRow(l, ui * u.lessons.length + li, g.id); }).join('') + '</ol>' +
+          '<ol class="lessons">' + u.lessons.filter(function (l) { return !l.hidden; }).map(function (l) { var _gi = 0; for (var _u = 0; _u < g.units.length; _u++) { if (g.units[_u] === u) break; _gi += g.units[_u].lessons.length; } _gi += u.lessons.indexOf(l); return lessonRow(l, _gi, g.id); }).join('') + '</ol>' +
         '</div>' +
       '</div>';
     });
@@ -3773,14 +3776,12 @@
 
   /* ---------------- مسارات حقيقية + بيانات الصفحة لمحركات البحث ---------------- */
   var SITE = 'https://nabd-allugha.github.io';
+/* الفيديو بيفتح بره: جوه التطبيق بننقّل الصفحة نفسها عشان أندرويد يفتح يوتيوب/المتصفح */
 document.addEventListener('click', function (e) {
   var t = e.target;
   while (t && t !== document.body) {
-    if (t.hasAttribute && t.hasAttribute('data-ytplay')) {
-      e.preventDefault();
-      var id = t.getAttribute('data-ytplay'), box = t.parentNode;
-      box.innerHTML = '<iframe class="vidframe" src="https://www.youtube-nocookie.com/embed/' + id +
-        '?autoplay=1&rel=0&modestbranding=1" title="فيديو الدرس" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    if (t.hasAttribute && t.hasAttribute('data-ytlink')) {
+      if (location.hostname === 'appassets.androidplatform.net') { e.preventDefault(); location.href = t.getAttribute('href'); }
       return;
     }
     t = t.parentNode;

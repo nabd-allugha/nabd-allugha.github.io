@@ -5,6 +5,8 @@ const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('assets/data.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('assets/quiz.js', 'utf8'), ctx);
 const D = ctx.window.NABD, Q = ctx.window.NABD_QUIZ || {};
+import { applyLessons } from './lessons-overlay.mjs';
+applyLessons(D);
 let REV = {};
 try { REV = JSON.parse(fs.readFileSync('assets/reviews.json', 'utf8')); } catch (e) { REV = {}; }
 

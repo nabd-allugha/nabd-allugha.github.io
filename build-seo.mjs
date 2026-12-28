@@ -14,6 +14,9 @@ vm.runInContext(fs.readFileSync('assets/data.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('assets/quiz.js', 'utf8'), ctx);
 const D = ctx.window.NABD;
 const Q = ctx.window.NABD_QUIZ || {};
+/* طبقة تعديلات الأستاذ من اللوحة */
+import { applyLessons } from './lessons-overlay.mjs';
+applyLessons(D);
 vm.runInContext(fs.readFileSync('assets/reviews.js', 'utf8'), ctx);
 const RV = ctx.window.NABD_REVIEWS || {};
 
@@ -374,10 +377,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    مش بنحمّل أي iframe غير لما المستخدم يدوس: الصورة من i.ytimg.com بس.
    الإطار بيتبني وقت الضغط من youtube-nocookie (مفيش كوكيز إعلانات قبل التشغيل). */
 function videoCard(id, label) {
+  const u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
   return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(id) + '">' +
-    '<button type="button" class="vidplay" data-ytplay="' + esc(id) + '" aria-label="تشغيل الفيديو">' +
+    '<a class="vidplay" data-ytlink="1" href="' + u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
     '<img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-    '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div>' +
+    '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
+    '<a class="vidbar" data-ytlink="1" href="' + u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
+    '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
     (label ? '<p class="vidcap">' + esc(label) + '</p>' : '') + '</div>';
 }
 function videoSection(list) {
@@ -385,12 +391,9 @@ function videoSection(list) {
     '<span class="hint">' + esc(list.length > 1 ? (list.length + ' فيديوهات') : (list[0].t || 'شرح الدرس')) + '</span></div>' +
     list.map((v) => videoCard(v.id, v.t)).join('') + '</section>';
 }
-const VIDJS = `<script>/* nabd-lesson-video: lazy — الإطار بيتحط وقت الضغط بس */
-(function(){function play(b){var id=b.getAttribute('data-ytplay');var box=b.parentNode;var f=document.createElement('iframe');
-f.setAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1');
-f.setAttribute('title','فيديو الدرس');f.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen');
-f.setAttribute('allowfullscreen','');f.setAttribute('loading','lazy');f.className='vidframe';box.innerHTML='';box.appendChild(f);}
-document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document.body){if(t.hasAttribute&&t.hasAttribute('data-ytplay')){e.preventDefault();play(t);return}t=t.parentNode}});})();
+const VIDJS = `<script>/* nabd-lesson-video: الفيديو بيفتح بره — جوه التطبيق بننقّل الصفحة نفسها
+   عشان الـWebView يسلّم الرابط لأندرويد (يوتيوب أب لو موجود، وإلا المتصفح). */
+(function(){document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document.body){if(t.hasAttribute&&t.hasAttribute('data-ytlink')){if(location.hostname==='appassets.androidplatform.net'){e.preventDefault();location.href=t.getAttribute('href');}return;}t=t.parentNode;}});})();
 </script>`;
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF).replace(/@@SHARE_V@@/g, VER_SH);
@@ -448,7 +451,7 @@ if (_lm && LESSON_CHUNKS.has(_lm[1] + ':' + _lm[2])) {
     '<main id="app" tabindex="-1"><div class="view">' + body + '</div></main>');
   /* حارس شريط التحديث القديم: في الصفحات الخمس اللي بتفتح جوه التطبيق بس */
   if (GUARD && GUARD_PAGES.indexOf(urlPath) > -1) html = html.replace('</body>', GUARD + '\n</body>');
-  if (html.indexOf('data-ytplay=') > -1) html = html.replace('</body>', VIDJS + '\n</body>');
+  if (html.indexOf('data-ytlink=') > -1) html = html.replace('</body>', VIDJS + '\n</body>');
   return withExercises(html, urlPath);
 }
 
@@ -792,8 +795,8 @@ const adminBody = `
 (function(){
   var API_P='https://nabd-allugha.pages.dev/api/admin';
   var API_W='https://nabd-admin.nabd-allugha.workers.dev/api/admin';
-  /* مسار بديل مش بيبدأ بـ/api/ — تطبيق الأندرويد بيعترض أي مسار /api/ على أي دومين ويرجّع المحتوى المتخزن */
-  var API_A='https://nabd-allugha.pages.dev/adm/admin';
+  /* مسار بديل على نفس الـWorker مش بيبدأ بـ/api/ — تطبيق الأندرويد بيعترض أي مسار /api/ */
+  var API_A='https://nabd-admin.nabd-allugha.workers.dev/adm/admin';
   var APIK='nabd_admin_api';
   var KEY='nabd_admin_token';
   var lf=document.getElementById('lf'), lpw=document.getElementById('lpw'), lmsg=document.getElementById('lmsg'), lsub=document.getElementById('lsub');
@@ -811,7 +814,7 @@ const adminBody = `
        (الـWorker بيكتب المحتوى في KV، والصفحة مش بتقرأ من هناك — فالتعديل كان بيضيع.) */
     var a=String((body&&body.action)||'');
     /* تسجيل الدخول وتغيير كلمة السر: الـWorker هو المرجع (KV) — مفيش pages.dev خالص */
-    if(a==='login'||a==='change-password') return [API_A,API_W];
+    if(a==='login'||a==='change-password'||a.indexOf('lesson')===0) return [API_A];
     if(a.indexOf('content-')===0) return [API_P,API_W];
     return [API_W,API_P];
   }
@@ -1271,7 +1274,7 @@ for (const g of D.grades) {
   const all = flat(g);
   const readyCount = ready(g);
   const unitsHtml = g.units.map((u) => {
-    const rows = u.lessons.map((l) => {
+    const rows = u.lessons.filter((l) => !l.hidden).map((l) => {
       const i = all.findIndex((x) => x.l === l);
       const head = '<strong>' + esc(l.title) + '</strong> <small>(' + esc(l.type) + ')</small>';
       return '<li>' + (l.content ? '<a href="/' + g.id + '/lesson/' + i + '/">' + head + '</a>' : head +
@@ -1312,6 +1315,20 @@ for (const g of D.grades) {
   all.forEach((cur, i) => {
     const l = cur.l, c = l.content;
     if (!c) return;
+    /* درس مخفي من اللوحة: صفحته بتفضل موجودة بس بتقول إنه مش متاح، ومش في أي قائمة ولا خريطة موقع */
+    if (l.hidden) {
+      const dir = g.id + '/lesson/' + i;
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(dir + '/index.html', page({
+        title: 'الدرس مش متاح — ' + g.short + ' | ' + BRAND,
+        desc: 'الدرس مش متاح حاليًا.',
+        urlPath: '/' + dir + '/', noindex: true,
+        body: '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a></p>' +
+          '<h1 class="page-title">الدرس مش متاح دلوقتي</h1><p class="page-sub">الأستاذ راجع الدرس ده وهيرجع قريب إن شاء الله.</p>' +
+          '<p><a class="btn btn-line" href="/' + g.id + '/">ارجع لصفحة ' + esc(g.short) + '</a></p>'
+      }));
+      return;
+    }
     let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
