@@ -1250,7 +1250,8 @@ const adminBody = `
     var box=document.getElementById('llist'); if(!box) return;
     if(LESSONS && LSTATE){ paintL(); return; }
     box.innerHTML='<p class="rempty">بنجهّز قايمة الدروس…</p>';
-    fetch('/assets/lessons-admin.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    var _src = window.__LESSONS_ADMIN ? Promise.resolve({lessons:window.__LESSONS_ADMIN}) : fetch('/assets/lessons-admin.json',{cache:'no-store'}).then(function(r){ return r.json(); });
+    _src.then(function(j){
       LESSONS=(j&&j.lessons)||[];
       return call({action:'lessons-index'});
     }).then(function(o){
@@ -2373,6 +2374,14 @@ try {
   }
   LIDX.sort((a, b) => (a.gid === b.gid ? a.i - b.i : a.gid < b.gid ? -1 : 1));
   fs.writeFileSync('assets/lessons-admin.json', JSON.stringify({ v: 1, count: LIDX.length, lessons: LIDX }) + '\n');
+  try {
+    const ap = 'admin/index.html';
+    let ah = fs.readFileSync(ap, 'utf8');
+    if (ah.indexOf('__LESSONS_ADMIN') < 0) {
+      ah = ah.replace('</body>', '<script>window.__LESSONS_ADMIN=' + JSON.stringify(LIDX) + ';</script>\n</body>');
+      fs.writeFileSync(ap, ah);
+    }
+  } catch (e) { console.log('lessons-inline: ' + e.message); }
   console.log('lessons-admin:', LIDX.length);
 } catch (e) { console.log('lessons-admin: ' + e.message); }
 

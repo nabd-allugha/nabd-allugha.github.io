@@ -109,7 +109,7 @@ try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ad=ms[i].
 <div data-admin-static>
 <p class="crumbs"><a href="/">الرئيسية</a> / الإدارة</p>
 <h1 class="page-title">الإدارة</h1>
-<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>bd0099</bdi></p>
+<p class="rempty" id="abuild" style="margin:0 0 10px;font-size:12px">نسخة الصفحة: <bdi>f6d941</bdi></p>
 <form id="lf" class="rcard alogin" novalidate>
   <label class="rlab" for="lpw">كلمة السر</label>
   <input id="lpw" class="rinput" type="password" autocomplete="current-password">
@@ -609,7 +609,8 @@ try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ad=ms[i].
     var box=document.getElementById('llist'); if(!box) return;
     if(LESSONS && LSTATE){ paintL(); return; }
     box.innerHTML='<p class="rempty">بنجهّز قايمة الدروس…</p>';
-    fetch('/assets/lessons-admin.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    var _src = window.__LESSONS_ADMIN ? Promise.resolve({lessons:window.__LESSONS_ADMIN}) : fetch('/assets/lessons-admin.json',{cache:'no-store'}).then(function(r){ return r.json(); });
+    _src.then(function(j){
       LESSONS=(j&&j.lessons)||[];
       return call({action:'lessons-index'});
     }).then(function(o){
