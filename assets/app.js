@@ -1,6 +1,17 @@
 (function () {
-  /* إخفاء شريط «نسخة جديدة» اللي التطبيق بيحقنه: نعلّمه إنه اتشاف بدل ما يفضل يظهر */
+  /* شريط «نسخة جديدة» اللي التطبيق بيحقنه: (١) نعلّمه إنه اتشاف عشان الحقن مايحصلش تاني،
+     (٢) ونشيله فورًا لو ظهر قبل كده — الصفحات القديمة المدفونة مش فيها CSS الإخفاء. */
+  function killUpdateBar() {
+    try {
+      var bad = document.querySelectorAll('#nabdUpd,[id*="nabdUpd"],[data-update-bar],[id*="updBar"],[id*="upd-bar"],[class*="updBar"],[class*="upd-bar"],[id*="updateBar"],[class*="updateBar"],[id*="update-bar"],[class*="update-bar"]');
+      for (var i = 0; i < bad.length; i++) { if (bad[i] && bad[i].parentNode) bad[i].parentNode.removeChild(bad[i]); }
+    } catch (e) {}
+  }
   try { if (window.NabdApp && window.NabdApp.dismissUpdate) window.NabdApp.dismissUpdate(); } catch (e) {}
+  killUpdateBar();
+  try {
+    new MutationObserver(killUpdateBar).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
 
   var D = window.NABD;
   var app = document.getElementById('app');

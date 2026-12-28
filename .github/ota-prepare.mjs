@@ -11,6 +11,8 @@ const UI = ['/index.html', '/araa/index.html', '/athkar/index.html', '/reviews/i
   ...ATHKAR_SUB,
   '/assets/app.min.js', '/assets/style.min.css', '/assets/gindex.js', '/assets/reviews-list.json',
   '/assets/reviews-page.min.js', '/version.json',
+  /* فهرس الدروس اللي تاب «الدروس» بيقراه — من غيره التاب بيقول «مش قادر أجيب القايمة» جوه التطبيق */
+  '/assets/lessons-admin.json',
   /* محرّك الألعاب وأصوله — قسم الألعاب جوه التطبيق */
   '/assets/games.min.js', '/assets/data-core.min.js', '/assets/cert.min.js', '/assets/progress.min.js',
   '/assets/listen.min.js', '/assets/sound.min.js'];
