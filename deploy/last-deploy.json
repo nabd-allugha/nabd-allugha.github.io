@@ -1,12 +1,12 @@
 {
   "result": {
     "created_on": "2026-12-26T04:42:24.136307Z",
-    "modified_on": "2026-12-28T11:35:38.488252Z",
+    "modified_on": "2026-12-28T12:15:05.49254Z",
     "id": "nabd-admin",
     "tag": "4daa9158848b49fcbfdf41d18066f9fb",
     "entry_point": "nabd-admin-worker.js",
     "tags": null,
-    "deployment_id": "aa26095bb0b44892894c2a36e176a2f4",
+    "deployment_id": "3b1b332b1a134b33a0ba35d6760eceba",
     "tail_consumers": null,
     "logpush": false,
     "has_assets": false,
