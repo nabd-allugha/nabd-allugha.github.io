@@ -794,6 +794,7 @@
         }
         if (tLeft === 0) {
           stopTimer();
+          recordGame();
           if (S) S.timeUp();
           if (tEl) tEl.textContent = 'خلص الوقت';
           stage.innerHTML = '<div class="gdone"><b>خلص الوقت! مجموعك ' + ar(score) + ' من ' + ar(Q.length * 10) + '</b>' +
@@ -803,8 +804,25 @@
     }
     function next() { i++; if (i < Q.length) ixEl.textContent = (i + 1) + '/' + Q.length; return i < Q.length; }
 
+    /* تسجيل نتيجة اللعبة في تقدّم الطالب — كانت الألعاب مش بتسجّل أي حاجة خالص */
+    var _recDone = false;
+    function recordGame() {
+      if (_recDone) return;
+      _recDone = true;
+      try {
+        if (!window.NABD_PROGRESS || !window.NABD_PROGRESS.game) return;
+        var max = Q.length * 10;
+        window.NABD_PROGRESS.game({
+          key: 'G|' + tid + '|' + gid + '|' + idx,
+          type: tid, grade: gid, index: idx,
+          score: score, max: max, good: Math.round(score / 10), total: Q.length, date: Date.now()
+        });
+      } catch (e) {}
+    }
+
     function finishLine() {
       stopTimer();
+      recordGame();
       stage.innerHTML = '<div class="gdone"><b>خلصت! مجموعك ' + ar(score) + ' من ' + ar(Q.length * 10) + '</b>' +
         '<a class="btn btn-sm" href="#/games/' + tid + '/">العاب تانية من نفس النوع</a></div>';
     }
