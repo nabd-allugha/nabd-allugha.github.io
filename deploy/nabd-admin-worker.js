@@ -55,6 +55,20 @@ async function pwTagOk(tok) {
   try { j = JSON.parse(atob(tok.slice(0, dot).replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return false; }
   return !!(j && j.v === await pwTagOf(h));
 }
+async function localTokOk(tok) {
+  try {
+    const h = await pwGet();
+    if (!h) return false;
+    const dot = String(tok || "").lastIndexOf(".");
+    if (dot < 1) return false;
+    const j = JSON.parse(atob(String(tok).slice(0, dot).replace(/-/g, "+").replace(/_/g, "/")));
+    if (!j || j.r !== "admin") return false;
+    if (j.v !== await pwTagOf(h)) return false;
+    if (j.exp && Number(j.exp) < Date.now()) return false;
+    return true;
+  } catch (e) { return false; }
+}
+__name(localTokOk, "localTokOk");
 async function pwLoginToken(password) {
   try {
     const r = await fetch(UP, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "login", password: String(password == null ? "" : password) }) });
@@ -91,6 +105,7 @@ async function tokenOk(tok) {
   const now = Date.now();
   const hit = OK.get(tok);
   if (hit && hit > now) return await pwTagOk(tok) ? 1 : 0;
+  if (await localTokOk(tok)) { OK.set(tok, now + 5 * 60 * 1e3); return 1; }
   try {
     const r = await fetch(UP, { method: "POST", headers: { "content-type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify({ action: "list" }) });
     if (r.status === 200) {
@@ -371,6 +386,17 @@ async function handle(req, env) {
     const ok = await pwCheck(b.password, h);
     if (!ok) await new Promise((r) => setTimeout(r, 400));
     return jout({ ok: ok, has: true, tag: await pwTagOf(h) });
+  }
+  if (action === "login") {
+    const h = await pwGet();
+    if (!h) return proxy(raw, req.headers.get("Authorization"));
+    const ok = await pwCheck(b.password, h);
+    if (!ok) { await new Promise((r) => setTimeout(r, 400)); return jout({ ok: false, error: "bad_password" }, 401); }
+    const tag = await pwTagOf(h);
+    const payload = btoa(JSON.stringify({ r: "admin", exp: Date.now() + 30 * 24 * 3600 * 1e3, v: tag })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const tok = payload + "." + tag;
+    OK.set(tok, Date.now() + 5 * 60 * 1e3);
+    return jout({ ok: true, token: tok });
   }
   if (!KV_ACTIONS.includes(action)) return proxy(raw, req.headers.get("Authorization"));
   const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
