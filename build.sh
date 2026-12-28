@@ -24,3 +24,7 @@ cp index.html 200.html
 echo "✅ البناء تم (الفحص + الصفحات + 200.html + الملفات المضغوطة)"
 # قناة التحديث: المانيفست يتولّد بعد البناء عشان البصمات تطابق الملفات المنشورة
 node .github/ota-prepare.mjs --min-apk 14
+# مزامنة التطبيق بتقرا /content-manifest.json — وكان بيحوي ٢٦٧٠ ملف (فوق ٥ ميجا)،
+# والمزامنة عند التطبيق كل-أو-لا-شيء، فكانت عمرها ما بتخلص والجهاز يفضل على النسخة القديمة.
+# فبقى نفس قائمة /ota/ المختارة (الواجهة + بنوك الأسئلة) = مزامنة بتنتهي في ثواني.
+node -e "const fs=require('fs');const o=JSON.parse(fs.readFileSync('ota/manifest.json','utf8'));try{fs.copyFileSync('content-manifest.json','content-manifest.full.json')}catch(e){}fs.writeFileSync('content-manifest.json',JSON.stringify({v:o.v,count:o.count,files:o.files})+String.fromCharCode(10));console.log('app-sync manifest = '+o.v+' · '+o.count+' ملف');"
