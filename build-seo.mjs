@@ -611,31 +611,52 @@ const aCard = (it) => '<article class="acard" data-aid="' + esc(it.id) + '">' +
   '<div class="ameta"><span class="acount">' + esc(it.count) + '</span>' +
   '<button type="button" class="acbtn" data-acount="' + esc(it.id) + '"><span class="acnum" data-acnum="' + esc(it.id) + '">٠</span> عدّاد</button></div>' +
   '<p class="asrc">' + esc(it.src) + ' — ' + esc(it.ruling) + '</p></article>';
+const aSection = (gr) => {
+  var list = ATH.filter(function (x) { return x.g === gr.id; });
+  return '<section class="section asection" data-agroup="' + esc(gr.id) + '">' +
+    list.map(aCard).join('') + '</section>';
+};
 const athkarBody =
   '<p class="crumbs"><a href="/">الرئيسية</a> / أذكار</p>' +
   '<h1 class="page-title">أذكار</h1>' +
-  '<p class="page-sub">أذكار الصباح والمساء والنوم وأدعية التوفيق — الثابتة عن النبي ﷺ، بعدّاد بيحفظ تقدّمك على الجهاز.</p>' +
-  '<div class="athkar-bar">' +
-    '<input id="athkarSearch" class="athkar-search" type="search" placeholder="دوّر على ذكر…" aria-label="بحث في الأذكار">' +
-  '</div>' +
-  '<div class="atabs" role="tablist">' +
+  '<p class="page-sub">أذكار الصباح والمساء والنوم وأدعية التوفيق وأدعية الامتحان والرقية الشرعية — الثابتة عن النبي ﷺ، بعدّاد بيحفظ تقدّمك على الجهاز.</p>' +
+  '<div class="acards">' +
     ATHG.map(function (gr, gi) {
-      return '<button type="button" class="atab' + (gi === 0 ? ' on' : '') + '" role="tab" data-atab="' + esc(gr.id) + '">' + esc(gr.title) + '</button>';
+      var _cn = ATH.filter(function (x) { return x.g === gr.id; }).length;
+      var _ct = _cn === 1 ? 'ذكر واحد' : (_cn === 2 ? 'ذكران' : (_cn <= 10 ? String(_cn) + ' أذكار' : String(_cn) + ' ذكرًا'));
+      return '<a class="acardbtn" href="/athkar/' + esc(gr.id) + '/">' +
+        '<span class="acb-n">' + String(gi + 1) + '</span>' +
+        '<span class="acb-mid"><span class="acb-t">' + esc(gr.title) + '</span>' +
+        '<span class="acb-c">' + _ct + '</span></span>' +
+        '<span class="acb-a" aria-hidden="true">\u2039</span></a>';
     }).join('') +
   '</div>' +
-  '<div data-athkar-static="1">' +
-  ATHG.map(function (gr, gi) {
-    var list = ATH.filter(function (x) { return x.g === gr.id; });
-    return '<section class="section asection" data-agroup="' + esc(gr.id) + '"' + (gi === 0 ? '' : ' hidden') + '>' +
-      '<p class="ahint">' + arWords(list.length, gr.kind) + ' · عدّادك بيتحفظ على الجهاز</p>' +
-      list.map(aCard).join('') + '</section>';
-  }).join('') +
-  '</div>' +
-  '<div class="note" style="margin-top:6px"><span>العدد بيتحفظ على الجهاز ده. لو مسحت بيانات المتصفح، العدّاد يبدأ من الأول.</span></div>' +
+  '<div class="note" style="margin-top:10px"><span>العدد بيتحفظ على الجهاز ده. لو مسحت بيانات المتصفح، العدّاد يبدأ من الأول.</span></div>' +
   '<script defer src="/assets/athkar.min.js"></script>';
+ATHG.forEach(function (gr) {
+  var _n = ATH.filter(function (x) { return x.g === gr.id; }).length;
+  var _dir = 'athkar/' + gr.id;
+  fs.mkdirSync(_dir, { recursive: true });
+  fs.writeFileSync(_dir + '/index.html', page({
+    title: gr.title + ' | ' + BRAND,
+    desc: gr.title + ' الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.',
+    urlPath: '/' + _dir + '/',
+    body: '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/athkar/">أذكار</a> / ' + esc(gr.title) + '</p>' +
+      '<h1 class="page-title">' + esc(gr.title) + '</h1>' +
+
+      '<div class="athkar-bar">' +
+        '<input id="athkarSearch" class="athkar-search" type="search" placeholder="دوّر على ذكر…" aria-label="بحث في الأذكار">' +
+      '</div>' +
+      '<div data-athkar-static="1">' + aSection(gr) + '</div>' +
+      '<p style="margin-top:14px"><a class="btn btn-line btn-sm" href="/athkar/">‹ كل الأقسام</a></p>' +
+      '<div class="note" style="margin-top:6px"><span>العدد بيتحفظ على الجهاز ده. لو مسحت بيانات المتصفح، العدّاد يبدأ من الأول.</span></div>' +
+      '<script defer src="/assets/athkar.min.js"></script>'
+  }));
+  urls.push(['/' + _dir + '/', '0.5']);
+});
 fs.writeFileSync('athkar/index.html', page({
-  title: 'أذكار الصباح والمساء والنوم وأدعية التوفيق | ' + BRAND,
-  desc: 'أذكار الصباح والمساء والنوم وأدعية التوفيق الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.',
+  title: 'أذكار الصباح والمساء والنوم وأدعية التوفيق والامتحان والرقية الشرعية | ' + BRAND,
+  desc: 'أذكار الصباح والمساء والنوم وأدعية التوفيق وأدعية الامتحان والرقية الشرعية الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.',
   urlPath: '/athkar/', body: athkarBody
 }));
 urls.push(['/athkar/', '0.7']);

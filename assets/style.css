@@ -1437,3 +1437,18 @@ a.icon-btn:hover{text-decoration:none}
 .vibico{font-size:14px;line-height:1;color:#C9A227}
 .vidcap{font-size:12.5px;color:var(--muted);margin:7px 3px 0}
 .vidsec .hint{color:var(--muted);font-size:13px}
+
+/* خانات أقسام الأذكار (بدل شريط التابات) */
+.acards{display:flex;flex-direction:column;gap:10px;margin:16px 0 14px}
+.acardbtn{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;
+  text-align:right;padding:12px 12px 11px;border-radius:14px;background:#fff;border:1.5px solid #E4D5B4;
+  color:#203864;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(32,56,100,.06);position:relative}
+.acardbtn.on{background:#203864;border-color:#203864;color:#FDF2DC;box-shadow:0 4px 14px rgba(32,56,100,.22)}
+.acb-n{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:#F6E7C6;color:#203864;font-weight:800;font-size:15px}
+.acardbtn.on .acb-n{background:#C9A227;color:#1a2c4d}
+.acb-mid{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.acb-t{font-weight:800;font-size:14px;line-height:1.3}
+.acb-c{font-size:11px;color:#7a6a4f;font-weight:600}
+.acardbtn.on .acb-c{color:#E8D9B8}
+.acb-a{font-size:18px;color:#C9A227;opacity:.9}
