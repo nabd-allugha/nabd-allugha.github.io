@@ -355,6 +355,12 @@ const withExercises = (html, urlPath) => {
 /* sw.js: SW حقيقي بيتولّد مع كل بناء — تنقّل من الشبكة، أصول متفيّمة من الكاش، وترقية ذاتية */
 try { fs.writeFileSync('sw.js', SW_SRC); } catch (e) { console.log('sw: ' + e.message); }
 
+/* حارس نافذة التحديث: أي عنصر id فيه nabdUpd يتشال فورًا قبل ما يترسم — inline في الـhead، مفيش مؤقت */
+const UPDGUARD = `<script>(function(){function k(n){try{if(n&&n.nodeType===1&&n.id&&n.id.indexOf('nabdUpd')>-1)n.remove()}catch(e){}}
+function scan(root){try{var a=root.querySelectorAll?root.querySelectorAll('[id*="nabdUpd"]'):[];for(var i=0;i<a.length;i++)k(a[i])}catch(e){}}
+scan(document);
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ad=ms[i].addedNodes;for(var j=0;j<ad.length;j++){var n=ad[j];if(n&&n.nodeType===1){if(n.id&&n.id.indexOf('nabdUpd')>-1)k(n);else scan(n)}}}}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}})();</script>`;
+
 const GUARD_PAGES = ['/', '/araa/', '/athkar/', '/reviews/', '/admin/'];
 const GUARD = `<script>/* nabd-update-bar-guard: يشيل أي شريط تحديث ملزوق تحت الشاشة جوه التطبيق — النافذة #nabdUpd وشريط التنقل بيفضلوا */
 (function(){try{if(location.hostname!=='appassets.androidplatform.net')return}catch(e){return}
@@ -398,6 +404,7 @@ const VIDJS = `<script>/* nabd-lesson-video: الفيديو بيفتح بره �
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF).replace(/@@SHARE_V@@/g, VER_SH);
   html = html.replace(/@@BUILD_ID@@/g, BUILD_ID);
+  if (html.indexOf('</head>') > -1) html = html.replace('</head>', UPDGUARD + '\n</head>');
   html = html.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/,
