@@ -2056,9 +2056,16 @@
     }
     var boxes = document.querySelectorAll('[data-bq]');
     var store = window.__nabdBQ || [];
+    /* أسئلة الكتاب التفاعلية: بتتصحح فورًا، ولما كل مجموعات الدرس تخلص بيتسجل الدرس
+       (ونفس عتبة الشهادة ٨٠٪). لو الدرس له «تدريب تفاعلي» أساسي، مفيش تسجيل مزدوج. */
+    var hasMain = !!(box && items);
+    var acc = hasMain ? null : { gid: gid, idx: i, res: {}, count: 0 };
     for (var k = 0; k < boxes.length; k++) {
       var its = store[parseInt(boxes[k].getAttribute('data-bq'), 10)];
-      if (its && its.length) mountQuiz(boxes[k], its, { cert: false, inline: true });
+      if (its && its.length) {
+        if (acc) acc.count++;
+        mountQuiz(boxes[k], its, { cert: false, inline: true, acc: acc, bi: k });
+      }
     }
   }
 
@@ -2449,6 +2456,26 @@
               score: ar(right) + ' من ' + ar(items.length), pct: pct, date: Date.now() });
           }
         } catch (e) {}
+      }
+      if (cfg.inline && cfg.acc && window.NABD_PROGRESS) {
+        try {
+          var A = cfg.acc;
+          A.res[cfg.bi] = { r: right, t: items.length };
+          var doneN = 0, totR = 0, totT = 0;
+          for (var kk in A.res) { if (A.res.hasOwnProperty(kk)) { doneN++; totR += A.res[kk].r; totT += A.res[kk].t; } }
+          if (doneN >= A.count && totT > 0) {
+            A.right = totR; A.total = totT;
+            var Ag = byId(D.grades, A.gid) || {};
+            var Ac = flatLessons(Ag)[A.idx] || { l: {}, unit: {} };
+            var Apct = Math.round(A.right * 100 / A.total);
+            window.NABD_PROGRESS.quiz({ key: 'L:' + A.gid + ':' + A.idx, kind: 'lesson', grade: A.gid,
+              gradeLabel: Ag.label || '', lesson: Ac.l.title || '', unit: Ac.unit.title || '', index: A.idx,
+              pct: Apct, right: A.right, total: A.total, date: Date.now() });
+            if (Apct >= 80) window.NABD_PROGRESS.cert({ kind: 'lesson', title: 'شهادة تقدير',
+              grade: A.gid, gradeLabel: Ag.label || '', lesson: Ac.l.title || '', unit: Ac.unit.title || '',
+              level: 'بدرجة تفوق', score: ar(A.right) + ' من ' + ar(A.total), pct: Apct, date: Date.now() });
+          }
+        } catch (e2) {}
       }
       var msg = pct >= 80 ? 'ممتاز! إجاباتك قوية.' :
         (pct >= 50 ? 'كويس، ومحتاج تراجع الأسئلة اللي غلطت فيها.' : 'راجع الدرس تاني، وبعدين أعد التدريب.');
