@@ -16,6 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: قائمة الـWorkers (تشخيص)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: 6404e2f3d7e87faf59141bffe4f4d1dd
+        run: |
+          code=$(curl -s -o deploy/worker-scripts.json -w '%{http_code}'             -H "Authorization: Bearer ${CF_TOKEN}"             "https://api.cloudflare.com/client/v4/accounts/${ACC}/workers/scripts")
+          echo "GET scripts HTTP ${code}"
+          head -c 1500 deploy/worker-scripts.json || true
+
       - name: نشر الـWorker
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
