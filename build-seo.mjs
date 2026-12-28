@@ -650,14 +650,14 @@ ATHG.forEach(function (gr) {
     title: gr.title + ' | ' + BRAND,
     desc: gr.title + ' الثابتة عن النبي ﷺ، بالنصّ كامل ورقم الحديث وحكمه، مع عدّاد يحفظ تقدّمك.',
     urlPath: '/' + _dir + '/',
-    body: '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/athkar/">أذكار</a> / ' + esc(gr.title) + '</p>' +
+    body: '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/athkar/" data-nospa="1">أذكار</a> / ' + esc(gr.title) + '</p>' +
       '<h1 class="page-title">' + esc(gr.title) + '</h1>' +
 
       '<div class="athkar-bar">' +
         '<input id="athkarSearch" class="athkar-search" type="search" placeholder="دوّر على ذكر…" aria-label="بحث في الأذكار">' +
       '</div>' +
       '<div data-athkar-static="1">' + aSection(gr) + '</div>' +
-      '<p style="margin-top:14px"><a class="btn btn-line btn-sm" href="/athkar/">‹ كل الأقسام</a></p>' +
+      '<p style="margin-top:14px"><a class="btn btn-line btn-sm" href="/athkar/" data-nospa="1">‹ كل الأقسام</a></p>' +
       '<div class="note" style="margin-top:6px"><span>العدد بيتحفظ على الجهاز ده. لو مسحت بيانات المتصفح، العدّاد يبدأ من الأول.</span></div>' +
       '<script defer src="/assets/athkar.min.js"></script>'
   }));
