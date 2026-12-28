@@ -1642,14 +1642,18 @@
         secs.push({ id: 'listen', h: 'نصّ الاستماع', open: false,
           body: '<div class="card lsec">' + lt.map(function (x) { return '<p>' + rich(x) + '</p>'; }).join('') + '</div>' });
       }
-      /* فيديو الدرس (lazy): مش بنحمّل iframe غير لما الطالب يدوس */
-      var _vid = (c.video && c.video.id) || '';
-      if (_vid) {
+      /* فيديو الدرس (lazy): مش بنحمّل iframe غير لما الطالب يدوس — والدرس ممكن يكون فيه أكتر من فيديو */
+      var _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
+      _vids = _vids.filter(function (v) { return v && v.id; });
+      if (_vids.length) {
         secs.push({ id: 'video', h: 'فيديو الدرس', open: true,
-          body: '<div class="card vidcard" data-yt="' + esc(_vid) + '">' +
-            '<button type="button" class="vidplay" data-ytplay="' + esc(_vid) + '" aria-label="تشغيل الفيديو">' +
-            '<img src="https://i.ytimg.com/vi/' + esc(_vid) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-            '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div>' });
+          body: _vids.map(function (v) {
+            return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(v.id) + '">' +
+              '<button type="button" class="vidplay" data-ytplay="' + esc(v.id) + '" aria-label="تشغيل الفيديو">' +
+              '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+              '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div>' +
+              (v.t ? '<p class="vidcap">' + esc(v.t) + '</p>' : '') + '</div>';
+          }).join('') });
       }
       if (c.goals && c.goals.length) {
         secs.push({ id: 'goals', h: 'أهداف الدرس', open: true,

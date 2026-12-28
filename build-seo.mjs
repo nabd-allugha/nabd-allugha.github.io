@@ -374,12 +374,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    مش بنحمّل أي iframe غير لما المستخدم يدوس: الصورة من i.ytimg.com بس.
    الإطار بيتبني وقت الضغط من youtube-nocookie (مفيش كوكيز إعلانات قبل التشغيل). */
 function videoCard(id, label) {
-  return '<section class="section vidsec"><div class="section-head"><h2>فيديو الدرس</h2>' +
-    '<span class="hint">' + esc(label) + '</span></div>' +
-    '<div class="card vidcard" data-yt="' + esc(id) + '">' +
+  return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(id) + '">' +
     '<button type="button" class="vidplay" data-ytplay="' + esc(id) + '" aria-label="تشغيل الفيديو">' +
     '<img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-    '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div></section>';
+    '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div>' +
+    (label ? '<p class="vidcap">' + esc(label) + '</p>' : '') + '</div>';
+}
+function videoSection(list) {
+  return '<section class="section vidsec"><div class="section-head"><h2>فيديو الدرس</h2>' +
+    '<span class="hint">' + esc(list.length > 1 ? (list.length + ' فيديوهات') : (list[0].t || 'شرح الدرس')) + '</span></div>' +
+    list.map((v) => videoCard(v.id, v.t)).join('') + '</section>';
 }
 const VIDJS = `<script>/* nabd-lesson-video: lazy — الإطار بيتحط وقت الضغط بس */
 (function(){function play(b){var id=b.getAttribute('data-ytplay');var box=b.parentNode;var f=document.createElement('iframe');
@@ -1309,7 +1313,8 @@ for (const g of D.grades) {
     let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
-    { const _vid = (c.video && c.video.id) || ''; if (_vid) body += videoCard(_vid, (c.video.t || 'شرح الدرس')); }
+    { const _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
+      const _v2 = _vids.filter((v) => v && v.id); if (_v2.length) body += videoSection(_v2); }
     /* مفيش خانة اسم جوه الدرس: الاسم بييجي من البروفايل */
     if (c.goals && c.goals.length) {
       body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +

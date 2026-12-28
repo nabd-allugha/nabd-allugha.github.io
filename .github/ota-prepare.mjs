@@ -23,7 +23,7 @@ const sha1_16 = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0
    (أي ملف يفشل بيلغي كل حاجة) — و٥.٢٥ ميجا على اتصال ضعيف معناها إن المزامنة عمرها ما تخلص.
    فمش بنبعتها في المانيفست: التطبيق بيقراها من المدمج جوه الـAPK. */
 /* ملفات دروس محددة اتغيّر محتواها ولازم توصل للتطبيق (استثناء بالاسم، مش الشجرة كلها) */
-const EXTRA_D = ['p1-0', 'p1-8', 'p4-5'].map((n) => n + '.min.js').filter((f) => fs.existsSync('assets/d/' + f));
+const EXTRA_D = ['p1-0', 'p1-8', 'p4-5', 'p4-6'].map((n) => n + '.min.js').filter((f) => fs.existsSync('assets/d/' + f));
 const ddir = 'assets/d';
 const dfiles = EXTRA_D;
 const qdir = 'assets/q';
