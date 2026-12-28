@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deploy:
@@ -30,4 +30,11 @@ jobs:
             -F 'nabd-admin-worker.js=@nabd-admin-worker.js;type=application/javascript+module')
           echo "HTTP ${code}"
           cat resp.json
+          cp resp.json ../deploy/last-deploy.json
+          cd ..
+          git config user.name "nabd-bot"
+          git config user.email "bot@nabd-allugha.local"
+          git add deploy/last-deploy.json
+          git commit -m "نشر الـWorker: نتيجة آخر محاولة [skip-ci]" || true
+          git push origin HEAD:main || true
           test "$code" = "200"
