@@ -1645,13 +1645,8 @@
       /* فيديو الدرس (lazy): مش بنحمّل iframe غير لما الطالب يدوس — والدرس ممكن يكون فيه أكتر من فيديو */
       var vidCardHTML = function (v) {
         var _u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
-        return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(v.id) + '">' +
-          '<a class="vidplay" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
-          '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-          '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
-          '<a class="vidbar" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
-          '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
-          (v.t ? '<p class="vidcap">' + esc(v.t) + '</p>' : '') + '</div>';
+        return '<p class="vidlink" data-yt="' + esc(v.id) + '"><a data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener">' +
+          'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a>' + (v.t ? ' <span class="vidlbl">(' + esc(v.t) + ')</span>' : '') + '</p>';
       };
       var _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
       _vids = _vids.filter(function (v) { return v && v.id; });
@@ -1666,11 +1661,17 @@
         };
         _vids.forEach(function (v) {
           var vt = vn(v.t), kk = -1;
+          if (v.sec) { (c.sections || []).forEach(function (sec, si) { if (kk < 0 && vn(sec.h) === vn(v.sec)) kk = si; }); }
           if (vt.length >= 4) {
             (c.sections || []).forEach(function (sec, si) {
               if (kk > -1) return;
               var h = vn(sec.h);
               if (h && (h === vt || h.indexOf(vt) > -1 || vt.indexOf(h) > -1)) kk = si;
+            });
+            if (kk < 0 && /شرح/.test(vt)) (c.sections || []).forEach(function (sec, si) {
+              if (kk > -1) return;
+              var h = vn(sec.h);
+              if (/شرح/.test(h) && !/ملخص|تقييم|تدريب/.test(h)) kk = si;
             });
           }
           if (kk > -1) { (_vidFor[kk] = _vidFor[kk] || []).push(v); } else { _vidsRest.push(v); }

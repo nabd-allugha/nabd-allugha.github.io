@@ -15,8 +15,9 @@ vm.runInContext(fs.readFileSync('assets/quiz.js', 'utf8'), ctx);
 const D = ctx.window.NABD;
 const Q = ctx.window.NABD_QUIZ || {};
 /* طبقة تعديلات الأستاذ من اللوحة */
-import { applyLessons } from './lessons-overlay.mjs';
+import { applyLessons, applyVideos } from './lessons-overlay.mjs';
 applyLessons(D);
+applyVideos(D);
 vm.runInContext(fs.readFileSync('assets/reviews.js', 'utf8'), ctx);
 const RV = ctx.window.NABD_REVIEWS || {};
 
@@ -384,13 +385,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    الإطار بيتبني وقت الضغط من youtube-nocookie (مفيش كوكيز إعلانات قبل التشغيل). */
 function videoCard(id, label) {
   const u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
-  return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(id) + '">' +
-    '<a class="vidplay" data-ytlink="1" href="' + u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
-    '<img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-    '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
-    '<a class="vidbar" data-ytlink="1" href="' + u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
-    '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
-    (label ? '<p class="vidcap">' + esc(label) + '</p>' : '') + '</div>';
+  return '<p class="vidlink" data-yt="' + esc(id) + '"><a data-ytlink="1" href="' + u + '" target="_blank" rel="noopener">' +
+    'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a>' + (label ? ' <span class="vidlbl">(' + esc(label) + ')</span>' : '') + '</p>';
 }
 function videoSection(list) {
   return '<section class="section vidsec"><div class="section-head"><h2>فيديو الدرس</h2>' +
@@ -1369,10 +1365,16 @@ for (const g of D.grades) {
         .replace(/[\u00AB\u00BB"'\u061F?:.\u060C\u061B!,]/g, ' ').replace(/\s+/g, ' ').trim();
       _vidsAll.forEach((v) => {
         const vt = vn(v.t); let kk = -1;
+        if (v.sec) { (c.sections || []).forEach((sec, si) => { if (kk < 0 && vn(sec.h) === vn(v.sec)) kk = si; }); }
         if (vt.length >= 4) (c.sections || []).forEach((sec, si) => {
           if (kk > -1) return;
           const h = vn(sec.h);
           if (h && (h === vt || h.indexOf(vt) > -1 || vt.indexOf(h) > -1)) kk = si;
+        });
+        if (kk < 0 && /شرح/.test(vt)) (c.sections || []).forEach((sec, si) => {
+          if (kk > -1) return;
+          const h = vn(sec.h);
+          if (/شرح/.test(h) && !/ملخص|تقييم|تدريب/.test(h)) kk = si;
         });
         if (kk > -1) { (_vidFor[kk] = _vidFor[kk] || []).push(v); } else { _vidsRest.push(v); }
       });

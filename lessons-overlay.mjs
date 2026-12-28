@@ -64,3 +64,27 @@ function countGrade(grades, gid) {
   (g.units || []).forEach((u) => { n += (u.lessons || []).length; });
   return n;
 }
+
+
+/* فيديوهات القناة المطابقة بالمنهج: ملف منفصل عن تحرير الأستاذ في اللوحة.
+   كل فيديو معاه «sec» = عنوان القسم في الصفحة اللي بيتحط جواه. */
+export function applyVideos(D) {
+  let doc;
+  try { doc = JSON.parse(fs.readFileSync('content/videos.json', 'utf8')); } catch (e) { return; }
+  const map = (doc && doc.videos) || {};
+  Object.keys(map).forEach((key) => {
+    const parts = key.split(':');
+    const gid = parts[0], idx = +parts[1];
+    const g = (D.grades || []).filter((x) => x.id === gid)[0];
+    if (!g) return;
+    let i = 0;
+    (g.units || []).forEach((u) => (u.lessons || []).forEach((l) => {
+      if (i !== idx) { i++; return; }
+      i++;
+      if (!l.content) l.content = {};
+      const cur = l.content.videos || (l.content.video ? [l.content.video] : []);
+      const add = map[key].filter((v) => !cur.some((x) => x.id === v.id));
+      l.content.videos = cur.concat(add);
+    }));
+  });
+}

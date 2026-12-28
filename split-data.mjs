@@ -10,8 +10,9 @@ vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('assets/data.js', 'utf8'), ctx);
 const D = ctx.window.NABD;
 /* طبقة تعديلات الأستاذ من اللوحة */
-import { applyLessons } from './lessons-overlay.mjs';
+import { applyLessons, applyVideos } from './lessons-overlay.mjs';
 applyLessons(D);
+applyVideos(D);
 
 /* ---------- بنك الأسئلة: تقسيم ---------- */
 const qctx = { window: {} };
