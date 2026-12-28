@@ -25,6 +25,20 @@ jobs:
           echo "GET scripts HTTP ${code}"
           head -c 1500 deploy/worker-scripts.json || true
 
+      - name: ضبط سر GITHUB_TOKEN على الـWorker
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GH_PAT: ${{ secrets.NABD_GH_TOKEN }}
+          ACC: 6404e2f3d7e87faf59141bffe4f4d1dd
+        run: |
+          if [ -z "$GH_PAT" ]; then echo "NABD_GH_TOKEN missing"; exit 1; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/${ACC}/workers/scripts/nabd-admin/secrets" \
+            -H "Authorization: Bearer ${CF_TOKEN}" -H "Content-Type: application/json" \
+            --data-binary @<(python3 -c "import json,os;print(json.dumps({'name':'GITHUB_TOKEN','text':os.environ['GH_PAT'],'type':'secret_text'}))"))
+          echo "set secret HTTP ${code}"
+          test "$code" = "200"
+
       - name: نشر الـWorker
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
