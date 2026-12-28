@@ -20,11 +20,11 @@ jobs:
         run: |
           set -e
           V=$(ls apk/*.apk | head -1)
-          TAG=v1.12
+          TAG=v1.13
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "release exists"
           else
-            gh release create "$TAG" --title "نبض اللغة 1.12" --notes "نسخة 1.12 (versionCode 15)" --target main
+            gh release create "$TAG" --title "نبض اللغة 1.13" --notes "نسخة 1.13 — محتوى الموقع الحالي (٢٠٧ ملف) مدموج جوه التطبيق: صفحات الدروس بكروت الفيديو + حارس شريط التحديث + تنقّل الأذكار" --target main
           fi
           gh release upload "$TAG" "$V" --clobber
           gh release view "$TAG" --json assets --jq '.assets[].url'
