@@ -1642,6 +1642,15 @@
         secs.push({ id: 'listen', h: 'نصّ الاستماع', open: false,
           body: '<div class="card lsec">' + lt.map(function (x) { return '<p>' + rich(x) + '</p>'; }).join('') + '</div>' });
       }
+      /* فيديو الدرس (lazy): مش بنحمّل iframe غير لما الطالب يدوس */
+      var _vid = (c.video && c.video.id) || '';
+      if (_vid) {
+        secs.push({ id: 'video', h: 'فيديو الدرس', open: true,
+          body: '<div class="card vidcard" data-yt="' + esc(_vid) + '">' +
+            '<button type="button" class="vidplay" data-ytplay="' + esc(_vid) + '" aria-label="تشغيل الفيديو">' +
+            '<img src="https://i.ytimg.com/vi/' + esc(_vid) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+            '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div>' });
+      }
       if (c.goals && c.goals.length) {
         secs.push({ id: 'goals', h: 'أهداف الدرس', open: true,
           body: '<div class="card lsec"><ul class="lgoal">' + c.goals.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul></div>' });
@@ -3760,6 +3769,19 @@
 
   /* ---------------- مسارات حقيقية + بيانات الصفحة لمحركات البحث ---------------- */
   var SITE = 'https://nabd-allugha.github.io';
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  while (t && t !== document.body) {
+    if (t.hasAttribute && t.hasAttribute('data-ytplay')) {
+      e.preventDefault();
+      var id = t.getAttribute('data-ytplay'), box = t.parentNode;
+      box.innerHTML = '<iframe class="vidframe" src="https://www.youtube-nocookie.com/embed/' + id +
+        '?autoplay=1&rel=0&modestbranding=1" title="فيديو الدرس" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      return;
+    }
+    t = t.parentNode;
+  }
+});
   var BRAND = 'نبض اللغة العربية — الأستاذ تميم عبدالتواب';
   var HOME_TITLE = 'نبض اللغة العربية — الأستاذ تميم عبدالتواب | شرح وتدريبات اللغة العربية';
   var HOME_DESC = 'شرح وتدريبات اللغة العربية على منهج وزارة التربية والتعليم ٢٠٢٦/٢٠٢٧ من رابعة ابتدائي لتالتة إعدادي، مع الأستاذ تميم عبدالتواب: شرح كل درس، قواعد نحوية وإملائية، وتدريبات تفاعلية بشهادة تقدير.';

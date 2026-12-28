@@ -370,6 +370,24 @@ setInterval(sweep,1000);
 document.addEventListener('scroll',sweep,{passive:true});window.addEventListener('resize',sweep)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
 </script>`;
+/* ---------- فيديو الدرس (lazy) ----------
+   مش بنحمّل أي iframe غير لما المستخدم يدوس: الصورة من i.ytimg.com بس.
+   الإطار بيتبني وقت الضغط من youtube-nocookie (مفيش كوكيز إعلانات قبل التشغيل). */
+function videoCard(id, label) {
+  return '<section class="section vidsec"><div class="section-head"><h2>فيديو الدرس</h2>' +
+    '<span class="hint">' + esc(label) + '</span></div>' +
+    '<div class="card vidcard" data-yt="' + esc(id) + '">' +
+    '<button type="button" class="vidplay" data-ytplay="' + esc(id) + '" aria-label="تشغيل الفيديو">' +
+    '<img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+    '<span class="vidbtn" aria-hidden="true">\u25B6</span></button></div></section>';
+}
+const VIDJS = `<script>/* nabd-lesson-video: lazy — الإطار بيتحط وقت الضغط بس */
+(function(){function play(b){var id=b.getAttribute('data-ytplay');var box=b.parentNode;var f=document.createElement('iframe');
+f.setAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1');
+f.setAttribute('title','فيديو الدرس');f.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen');
+f.setAttribute('allowfullscreen','');f.setAttribute('loading','lazy');f.className='vidframe';box.innerHTML='';box.appendChild(f);}
+document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document.body){if(t.hasAttribute&&t.hasAttribute('data-ytplay')){e.preventDefault();play(t);return}t=t.parentNode}});})();
+</script>`;
 function page({ title, desc, urlPath, body, jsonld, noindex, verify }) {
   let html = cacheBust(template).replace(/@@BUILD_LABEL@@/g, BUILD_LABEL).replace(/@@MANIFEST_V@@/g, VER_MF).replace(/@@SHARE_V@@/g, VER_SH);
   html = html.replace(/@@BUILD_ID@@/g, BUILD_ID);
@@ -426,6 +444,7 @@ if (_lm && LESSON_CHUNKS.has(_lm[1] + ':' + _lm[2])) {
     '<main id="app" tabindex="-1"><div class="view">' + body + '</div></main>');
   /* حارس شريط التحديث القديم: في الصفحات الخمس اللي بتفتح جوه التطبيق بس */
   if (GUARD && GUARD_PAGES.indexOf(urlPath) > -1) html = html.replace('</body>', GUARD + '\n</body>');
+  if (html.indexOf('data-ytplay=') > -1) html = html.replace('</body>', VIDJS + '\n</body>');
   return withExercises(html, urlPath);
 }
 
@@ -1290,6 +1309,7 @@ for (const g of D.grades) {
     let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
+    { const _vid = (c.video && c.video.id) || ''; if (_vid) body += videoCard(_vid, (c.video.t || 'شرح الدرس')); }
     /* مفيش خانة اسم جوه الدرس: الاسم بييجي من البروفايل */
     if (c.goals && c.goals.length) {
       body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +

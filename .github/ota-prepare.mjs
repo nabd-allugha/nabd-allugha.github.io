@@ -22,8 +22,10 @@ const sha1_16 = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0
 /* ملفات الدروس /assets/d: مدمجة في الـAPK بنفس المسار، والمزامنة عندها all-or-nothing
    (أي ملف يفشل بيلغي كل حاجة) — و٥.٢٥ ميجا على اتصال ضعيف معناها إن المزامنة عمرها ما تخلص.
    فمش بنبعتها في المانيفست: التطبيق بيقراها من المدمج جوه الـAPK. */
+/* ملفات دروس محددة اتغيّر محتواها ولازم توصل للتطبيق (استثناء بالاسم، مش الشجرة كلها) */
+const EXTRA_D = ['p1-0', 'p1-8', 'p4-5'].map((n) => n + '.min.js').filter((f) => fs.existsSync('assets/d/' + f));
 const ddir = 'assets/d';
-const dfiles = [];
+const dfiles = EXTRA_D;
 const qdir = 'assets/q';
 const qfiles = fs.existsSync(qdir) ? fs.readdirSync(qdir).filter((f) => f.endsWith('.min.js')).sort() : [];
 const all = [...UI, ...GPAGES, ...dfiles.map((f) => '/assets/d/' + f), ...qfiles.map((f) => '/assets/q/' + f)];
