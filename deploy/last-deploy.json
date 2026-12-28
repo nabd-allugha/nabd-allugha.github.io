@@ -1,17 +1,17 @@
 {
   "result": {
     "created_on": "2026-12-26T04:42:24.136307Z",
-    "modified_on": "2026-12-28T12:52:58.365662Z",
+    "modified_on": "2026-12-28T13:06:36.975828Z",
     "id": "nabd-admin",
     "tag": "4daa9158848b49fcbfdf41d18066f9fb",
     "entry_point": "nabd-admin-worker.js",
     "tags": null,
-    "deployment_id": "26fb803d87cb4bd8a9df8913b08abb29",
+    "deployment_id": "e1e43bb651064324aae83301c978d04f",
     "tail_consumers": null,
     "logpush": false,
     "has_assets": false,
     "has_modules": true,
-    "etag": "523483b72d212504e9145300b5535b1042005d6039da253222c64775c5bca344",
+    "etag": "1e453f3cbbd9c6afa9036d0c0c62d9f86e254d0b3020d6d7a00beb038ef9a791",
     "handlers": [
       "fetch"
     ],
