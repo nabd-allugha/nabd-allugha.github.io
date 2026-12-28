@@ -1273,8 +1273,8 @@ a.icon-btn:hover{text-decoration:none}
 
 
 /* «الخطوة اللي بعد كده» — ٦ كروت في عمودين */
-.nsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:400px){.nsgrid{grid-template-columns:1fr 1fr;gap:8px}}
+.nsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 26px}
+@media (max-width:400px){.nsgrid{grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 22px}}
 .nscard{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(32,56,100,.14);
  border-radius:14px;padding:11px 12px;text-decoration:none;color:var(--navy);text-align:right;
  font:inherit;cursor:pointer;width:100%;box-shadow:0 1px 2px rgba(32,56,100,.05)}
