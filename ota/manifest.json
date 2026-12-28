@@ -1,11 +1,11 @@
 {
- "v": "ota-61b8d30a898b",
+ "v": "ota-444d7f38f4d9",
  "minApk": 14,
  "count": 129,
  "files": {
   "/index.html": "13c3e74a868e2f5d",
   "/araa/index.html": "91662e234221216f",
-  "/athkar/index.html": "17fd7a06af3b2dd8",
+  "/athkar/index.html": "b137a4a83712b014",
   "/reviews/index.html": "0129f43444b8fc40",
   "/admin/index.html": "cbb3191b671f4031",
   "/assets/app.min.js": "66b9dc2396ed39c2",
