@@ -386,7 +386,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 function videoCard(id, label) {
   const u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
   return '<p class="vidlink" data-yt="' + esc(id) + '"><a data-ytlink="1" href="' + u + '" target="_blank" rel="noopener">' +
-    'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a>' + (label ? ' <span class="vidlbl">(' + esc(label) + ')</span>' : '') + '</p>';
+    'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a></p>';
 }
 function videoSection(list) {
   return '<section class="section vidsec"><div class="section-head"><h2>فيديو الدرس</h2>' +

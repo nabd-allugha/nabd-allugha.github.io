@@ -1646,7 +1646,7 @@
       var vidCardHTML = function (v) {
         var _u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
         return '<p class="vidlink" data-yt="' + esc(v.id) + '"><a data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener">' +
-          'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a>' + (v.t ? ' <span class="vidlbl">(' + esc(v.t) + ')</span>' : '') + '</p>';
+          'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a></p>';
       };
       var _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
       _vids = _vids.filter(function (v) { return v && v.id; });

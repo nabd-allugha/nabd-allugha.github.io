@@ -1452,3 +1452,9 @@ a.icon-btn:hover{text-decoration:none}
 .acb-c{font-size:11px;color:#7a6a4f;font-weight:600}
 .acardbtn.on .acb-c{color:#E8D9B8}
 .acb-a{font-size:18px;color:#C9A227;opacity:.9}
+
+/* لينك فيديو الدرس جوه القسم: كحلي بخط ذهبي رفيع، مش زر */
+.vidlink{margin:12px 0 4px}
+.vidlink a{color:#203864;text-decoration:none;border-bottom:1px solid #C9A227;padding-bottom:1px;font-weight:600}
+.vidlink a:visited{color:#203864}
+.vidlink a:active{color:#172a4d}
