@@ -361,6 +361,17 @@ async function handle(req, env) {
   const u = new URL(req.url);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (u.pathname === "/") return jout({ ok: true, service: "nabd-admin", store: "kv" }, 200);
+  if (req.method === "GET" && u.pathname.indexOf("/f/") === 0) {
+    const k = "file:" + u.pathname.slice(3);
+    let raw = "";
+    try { raw = (await env.KV.get(k)) || ""; } catch (e) { raw = ""; }
+    if (!raw) return new Response("not found", { status: 404, headers: { "cache-control": "no-store" } });
+    const dot = k.lastIndexOf(".");
+    const ext = dot > 0 ? k.slice(dot + 1).toLowerCase() : "";
+    const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", pdf: "application/pdf", svg: "image/svg+xml" };
+    const bin = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
+    return new Response(bin, { headers: { "content-type": MIME[ext] || "application/octet-stream", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
+  }
   if (u.pathname !== "/api/admin" && u.pathname !== "/adm/admin" && u.pathname !== "/adm") return jout({ ok: false, error: "not_found" }, 404);
   if (req.method !== "POST") return jout({ ok: false, error: "method_not_allowed" }, 405);
   let raw = "";
@@ -386,6 +397,25 @@ async function handle(req, env) {
     const ok = await pwCheck(b.password, h);
     if (!ok) await new Promise((r) => setTimeout(r, 400));
     return jout({ ok: ok, has: true, tag: await pwTagOf(h) });
+  }
+  if (action === "upload") {
+    const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+    const tstat = await tokenOk(tok);
+    if (tstat !== 1) return jout({ ok: false, error: tstat === 0 ? "unauthorized" : "auth_unavailable" }, tstat === 0 ? 401 : 503);
+    const b64 = String(b.data || "");
+    const name = String(b.name || "file");
+    if (!b64) return jout({ ok: false, error: "no_data" }, 400);
+    let bin;
+    try { bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return jout({ ok: false, error: "bad_data" }, 400); }
+    if (bin.length > 12 * 1024 * 1024) return jout({ ok: false, error: "too_big", maxMB: 12 }, 413);
+    const ext = (name.indexOf(".") > -1 ? name.slice(name.lastIndexOf(".") + 1) : "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+    const okExt = ["png", "jpg", "jpeg", "webp", "gif", "pdf", "svg"];
+    if (okExt.indexOf(ext) < 0) return jout({ ok: false, error: "bad_type", allowed: okExt }, 415);
+    const h = (await sha256hex(b64)).slice(0, 20);
+    const key = "file:" + h + "." + ext;
+    try { await env.KV.put(key, b64); } catch (e) { return jout({ ok: false, error: "kv_failed" }, 503); }
+    const origin = "https://nabd-admin.nabd-allugha.workers.dev";
+    return jout({ ok: true, url: origin + "/f/" + h + "." + ext, key: h + "." + ext, bytes: bin.length }, 200);
   }
   if (action === "login") {
     const h = await pwGet();

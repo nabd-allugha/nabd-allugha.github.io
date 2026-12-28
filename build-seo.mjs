@@ -774,6 +774,7 @@ const adminBody = `
     <button type="button" class="atab on" data-tab="reviews">الآراء</button>
     <button type="button" class="atab" data-tab="content">المحتوى</button>
     <button type="button" class="atab" data-tab="pass">كلمة السر</button>
+    <button type="button" class="atab" data-tab="lessons">الدروس</button>
   </div>
   <div class="rcard" id="twBox">
     <h3 style="margin:0 0 4px;font-size:15px">تعليق الأستاذ المباشر</h3>
@@ -783,6 +784,14 @@ const adminBody = `
   </div>
   <div id="rvFilters" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"></div>
   <div id="alist" class="rlist"></div>
+  <div id="lpanel" hidden>
+    <div class="rcard">
+      <h3 style="margin:0 0 6px;font-size:15px">الدروس</h3>
+      <p class="rempty" style="margin:0 0 8px">كل درس على الموقع: تقدر تخفيه أو ترجّعه، وترفع له صورة أو PDF.</p>
+      <input id="lq" class="rinput" placeholder="دوّر باسم الدرس أو الصف أو المفتاح (p4:5)…">
+    </div>
+    <div id="llist" class="rlist"></div>
+  </div>
   <div id="cpanel" hidden>
     <div class="rcard">
       <h3 style="margin:0 0 4px;font-size:15px">إعلان الرئيسية</h3>
@@ -1222,16 +1231,87 @@ const adminBody = `
   for(var i=0;i<tabs.length;i++){ (function(t){ t.addEventListener('click',function(){
     for(var k=0;k<tabs.length;k++) tabs[k].className='atab'+(tabs[k]===t?' on':'');
     var tabName=t.getAttribute('data-tab');
-    var isC=tabName==='content', isP=tabName==='pass';
+    var isC=tabName==='content', isP=tabName==='pass', isL=tabName==='lessons';
     document.getElementById('cpanel').hidden=!isC;
+    var lpn=document.getElementById('lpanel'); if(lpn) lpn.hidden=!isL;
     var pbox=document.getElementById('pBox'); if(pbox) pbox.hidden=!isP;
-    document.getElementById('alist').hidden=isC||isP;
-    var rfb=document.getElementById('rvFilters'); if(rfb) rfb.hidden=isC||isP;
-    var twb=document.getElementById('twBox'); if(twb) twb.hidden=isC||isP;
-    document.querySelector('#panel .arow').style.display=(isC||isP)?'none':'';
+    document.getElementById('alist').hidden=isC||isP||isL;
+    var rfb=document.getElementById('rvFilters'); if(rfb) rfb.hidden=isC||isP||isL;
+    var twb=document.getElementById('twBox'); if(twb) twb.hidden=isC||isP||isL;
+    document.querySelector('#panel .arow').style.display=(isC||isP||isL)?'none':'';
     if(isC) loadC();
+    if(isL) loadL();
     if(isP){ var pmsg=document.getElementById('pwMsg'); if(pmsg){ pmsg.className='rmsg'; pmsg.textContent=''; } }
   }); })(tabs[i]); }
+  /* ===== تاب الدروس ===== */
+  var LESSONS=null, LSTATE=null;
+  function esc2(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function loadL(){
+    var box=document.getElementById('llist'); if(!box) return;
+    if(LESSONS && LSTATE){ paintL(); return; }
+    box.innerHTML='<p class="rempty">بنجهّز قايمة الدروس…</p>';
+    fetch('/assets/lessons-admin.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      LESSONS=(j&&j.lessons)||[];
+      return call({action:'lessons-index'});
+    }).then(function(o){
+      LSTATE=(o&&o.j)||{};
+      paintL();
+    }).catch(function(){ box.innerHTML='<p class="rempty">مش قادر أجيب قايمة الدروس.</p>'; });
+  }
+  function paintL(){
+    var box=document.getElementById('llist'); if(!box) return;
+    var q=(document.getElementById('lq').value||'').trim();
+    var pub=(LSTATE&&LSTATE.published)||{}, dr=(LSTATE&&LSTATE.drafts)||{};
+    var rows=(LESSONS||[]).filter(function(x){ return !q || (x.title||'').indexOf(q)>-1 || (x.grade||'').indexOf(q)>-1 || (x.key||'').indexOf(q)>-1; });
+    if(!rows.length){ box.innerHTML='<p class="rempty">مفيش نتايج.</p>'; return; }
+    var byG={}; rows.forEach(function(x){ (byG[x.grade]=byG[x.grade]||[]).push(x); });
+    var h='';
+    Object.keys(byG).forEach(function(g){
+      h+='<h3 class="rhead">'+esc2(g)+' ('+byG[g].length+')</h3>';
+      byG[g].forEach(function(x){
+        var st = x.hidden ? 'مخفي' : 'منشور';
+        var extra = dr[x.key] ? ' · مسودة محفوظة' : (pub[x.key] ? ' · تعديل منشور' : '');
+        h+='<div class="aitem" data-k="'+esc2(x.key)+'"><div class="rname">'+esc2(x.title)+
+           ' <span class="rmsg" style="display:inline">'+esc2(x.key)+' — '+st+extra+'</span></div>'+
+           '<div class="arow"><button type="button" class="btn btn-line btn-sm js-tog">'+(x.hidden?'إرجاع ونشر':'إخفاء')+'</button>'+
+           '<label class="btn btn-line btn-sm" style="cursor:pointer;margin:0">رفع صورة/PDF<input type="file" class="js-up" accept="image/png,image/jpeg,image/webp,application/pdf" hidden></label>'+
+           '<span class="rmsg js-lm"></span></div></div>';
+      });
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('.js-tog').forEach(function(b){
+      b.addEventListener('click',function(){
+        var item=b.closest('.aitem'), k=item.getAttribute('data-k'), msg=item.querySelector('.js-lm');
+        var hide=/إخفاء/.test(b.textContent);
+        if(!confirm((hide?'إخفاء الدرس ':'إرجاع الدرس ')+k+' على الموقع؟')) return;
+        b.disabled=true; msg.className='rmsg js-lm'; msg.textContent='بنفّذ…';
+        call({action: hide?'lesson-hide':'lesson-show', key:k}).then(function(o){
+          b.disabled=false;
+          if(o&&o.ok&&o.j&&o.j.ok){ msg.textContent='اتنفّذ — البناء هيشتغل لوحده'; LESSONS=null; LSTATE=null; setTimeout(loadL,1200); }
+          else { msg.className='rmsg js-lm err'; msg.textContent=errMsg(o); }
+        }).catch(function(){ b.disabled=false; msg.className='rmsg js-lm err'; msg.textContent='مشكلة اتصال'; });
+      });
+    });
+    box.querySelectorAll('.js-up').forEach(function(inp){
+      inp.addEventListener('change',function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        var item=inp.closest('.aitem'), k=item.getAttribute('data-k'), msg=item.querySelector('.js-lm');
+        if(f.size>12*1024*1024){ msg.className='rmsg js-lm err'; msg.textContent='الملف أكبر من ١٢ ميجا'; return; }
+        msg.className='js-lm rmsg'; msg.textContent='بنرفع…';
+        var rd=new FileReader();
+        rd.onload=function(){
+          var b64=String(rd.result||'').split(',')[1]||'';
+          call({action:'upload', name:f.name, data:b64}).then(function(o){
+            if(o&&o.ok&&o.j&&o.j.ok){
+              msg.innerHTML='اترفع: <a href="'+esc2(o.j.url)+'" target="_blank" rel="noopener">'+esc2(o.j.url)+'</a>';
+            } else { msg.className='rmsg js-lm err'; msg.textContent=(o&&o.j&&o.j.error)||'الرفع فشل'; }
+          }).catch(function(){ msg.className='rmsg js-lm err'; msg.textContent='مشكلة اتصال'; });
+        };
+        rd.readAsDataURL(f);
+      });
+    });
+  }
+  (function(){ var lq=document.getElementById('lq'); if(lq) lq.addEventListener('input',function(){ if(LESSONS&&LSTATE) paintL(); }); })();
   var loaded=false, loadOk=false;
   function loadC(){
     if(loaded) return; loaded=true;
@@ -2274,4 +2354,26 @@ fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '
   fs.writeFileSync('200.html', shell.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>'));
 }
 console.log('200.html مكتوب بـnoindex');
+/* فهرس الدروس للوحة الإدارة: كل درس موجود على الموقع بعنوانه وصفّه وحالته.
+   بيتولّد من الصفحات المبنية نفسها، فمفيش مصدر بيانات تاني يتعارض معاها. */
+try {
+  const LIDX = [];
+  for (const g of (D.grades || [])) {
+    const gdir = g.id;
+    if (!fs.existsSync(gdir + '/lesson')) continue;
+    for (const d of fs.readdirSync(gdir + '/lesson')) {
+      if (!/^\d+$/.test(d)) continue;
+      const f = gdir + '/lesson/' + d + '/index.html';
+      if (!fs.existsSync(f)) continue;
+      const h = fs.readFileSync(f, 'utf8');
+      const t = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+      const title = t.split(' — ')[0].trim();
+      LIDX.push({ key: g.id + ':' + d, grade: g.label || g.short || g.id, gid: g.id, i: Number(d), title, hidden: h.indexOf('الدرس مش متاح') > -1 });
+    }
+  }
+  LIDX.sort((a, b) => (a.gid === b.gid ? a.i - b.i : a.gid < b.gid ? -1 : 1));
+  fs.writeFileSync('assets/lessons-admin.json', JSON.stringify({ v: 1, count: LIDX.length, lessons: LIDX }) + '\n');
+  console.log('lessons-admin:', LIDX.length);
+} catch (e) { console.log('lessons-admin: ' + e.message); }
+
 console.log('pages:', uniqUrls.length, '| lessons with content:', uniqUrls.filter((u) => u[0].includes('/lesson/')).length);
