@@ -1,4 +1,7 @@
 (function () {
+  /* إخفاء شريط «نسخة جديدة» اللي التطبيق بيحقنه: نعلّمه إنه اتشاف بدل ما يفضل يظهر */
+  try { if (window.NabdApp && window.NabdApp.dismissUpdate) window.NabdApp.dismissUpdate(); } catch (e) {}
+
   var D = window.NABD;
   var app = document.getElementById('app');
 
@@ -2058,12 +2061,13 @@
     var store = window.__nabdBQ || [];
     /* أسئلة الكتاب التفاعلية: بتتصحح فورًا، ولما كل مجموعات الدرس تخلص بيتسجل الدرس
        (ونفس عتبة الشهادة ٨٠٪). لو الدرس له «تدريب تفاعلي» أساسي، مفيش تسجيل مزدوج. */
-    var hasMain = !!(box && items);
-    var acc = hasMain ? null : { gid: gid, idx: i, res: {}, count: 0 };
+    /* كل درس عنده بنك أسئلة أساسي، فمش بنستثني حد: أسئلة الكتاب بتتسجل برضه
+       والتسجيل بياخد الأفضل بين الاتنين. */
+    var acc = { gid: gid, idx: i, res: {}, count: 0 };
     for (var k = 0; k < boxes.length; k++) {
       var its = store[parseInt(boxes[k].getAttribute('data-bq'), 10)];
       if (its && its.length) {
-        if (acc) acc.count++;
+        acc.count++;
         mountQuiz(boxes[k], its, { cert: false, inline: true, acc: acc, bi: k });
       }
     }
