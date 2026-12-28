@@ -3,7 +3,12 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
+/* صفحات الأذكار الفرعية: مش موجودة في نسخة الـAPK المدفونة (اتضافت بعد 1.12)،
+   فلو مش في المزامنة بتطلع «not found» جوه التطبيق. */
+const ATHKAR_SUB = ['/athkar/m/index.html', '/athkar/r/index.html', '/athkar/n/index.html',
+  '/athkar/e/index.html', '/athkar/x/index.html', '/athkar/d/index.html'];
 const UI = ['/index.html', '/araa/index.html', '/athkar/index.html', '/reviews/index.html', '/admin/index.html',
+  ...ATHKAR_SUB,
   '/assets/app.min.js', '/assets/style.min.css', '/assets/gindex.js', '/assets/reviews-list.json',
   '/assets/reviews-page.min.js', '/version.json',
   /* محرّك الألعاب وأصوله — قسم الألعاب جوه التطبيق */
