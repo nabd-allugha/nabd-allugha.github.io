@@ -224,11 +224,12 @@ try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ad=ms[i].
 <script>/* nabd-update-bar-guard: يشيل أي شريط تحديث ملزوق تحت الشاشة جوه التطبيق — النافذة #nabdUpd وشريط التنقل بيفضلوا */
 (function(){try{if(location.hostname!=='appassets.androidplatform.net')return}catch(e){return}
 var MARK=/نسخة جديدة|نسخه جديدة|إصدار جديد|اصدار جديد/,WORD=/التطبيق|تحديث/;
-function kill(el){try{if(!el||el.nodeType!==1)return;if(el.id==='nabdUpd')return;if(el.classList&&el.classList.contains('bottom-nav'))return;
+function killUpd(){try{var a=document.querySelectorAll('[id*="nabdUpd"]');for(var i=0;i<a.length;i++){try{a[i].remove()}catch(e){}}}catch(e){}}
+function kill(el){try{if(!el||el.nodeType!==1)return;if(el.classList&&el.classList.contains('bottom-nav'))return;
 var t=el.textContent||'';if(t.length>400)return;if(!MARK.test(t)||!WORD.test(t))return;
 var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
 var r=el.getBoundingClientRect();if(r.height<=0||r.height>150)return;if(r.bottom<innerHeight-70)return;el.remove()}catch(e){}}
-function sweep(){try{var k=document.body.children;for(var i=k.length-1;i>=0;i--)kill(k[i]);
+function sweep(){killUpd();try{var k=document.body.children;for(var i=k.length-1;i>=0;i--)kill(k[i]);
 var c=document.querySelectorAll('[style*="bottom:0"],[style*="bottom: 0"],[data-update-bar],[class*="update"],[id*="update"],[id*="upd"]');
 for(var j=0;j<c.length;j++)kill(c[j])}catch(e){}}
 function boot(){sweep();try{var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;sweep()},200)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}catch(e){}
