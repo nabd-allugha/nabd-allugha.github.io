@@ -1332,8 +1332,24 @@ for (const g of D.grades) {
     let body = '<p class="crumbs"><a href="/">الرئيسية</a> / <a href="/grades/">الصفوف</a> / <a href="/' + g.id + '/">' + esc(g.label || g.short) + '</a> / ' + esc(l.title) + '</p>' +
       '<h1 class="page-title">' + esc(l.title) + '</h1>' +
       '<p class="page-sub">' + esc(l.type) + ' · ' + esc(cur.unit.title) + (l.pages ? ' · ' + pageHTML(l.pages) : '') + '</p>';
-    { const _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
-      const _v2 = _vids.filter((v) => v && v.id); if (_v2.length) body += videoSection(_v2); }
+    /* كل فيديو في القسم اللي بيخصه: مطابقة عنوان الفيديو مع عنوان القسم،
+       واللي ملقاش قسم بيخصه يفضل في بلوك «فيديو الدرس» */
+    const _vidsAll = ((c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : [])).filter((v) => v && v.id);
+    const _vidFor = {}, _vidsRest = [];
+    (function () {
+      const vn = (x) => normAr(x).replace(/[\u0649\u064A]/g, '\u064A').replace(/\u0629/g, '\u0647')
+        .replace(/[\u00AB\u00BB"'\u061F?:.\u060C\u061B!,]/g, ' ').replace(/\s+/g, ' ').trim();
+      _vidsAll.forEach((v) => {
+        const vt = vn(v.t); let kk = -1;
+        if (vt.length >= 4) (c.sections || []).forEach((sec, si) => {
+          if (kk > -1) return;
+          const h = vn(sec.h);
+          if (h && (h === vt || h.indexOf(vt) > -1 || vt.indexOf(h) > -1)) kk = si;
+        });
+        if (kk > -1) { (_vidFor[kk] = _vidFor[kk] || []).push(v); } else { _vidsRest.push(v); }
+      });
+    })();
+    if (_vidsRest.length) body += videoSection(_vidsRest);
     /* مفيش خانة اسم جوه الدرس: الاسم بييجي من البروفايل */
     if (c.goals && c.goals.length) {
       body += '<section class="section"><div class="section-head"><h2>أهداف الدرس</h2></div><div class="card lsec"><ul class="lgoal">' +
@@ -1374,7 +1390,7 @@ for (const g of D.grades) {
           : '') +
         (c.audioNote ? '<p class="audio-note">' + esc(c.audioNote) + '</p>' : '') + '</div></section>';
     }
-    (c.sections || []).forEach((sec) => {
+    (c.sections || []).forEach((sec, si) => {
       if (/نصّ الاستماع|نص الاستماع|تفريغ التسجيل/.test(sec.h || '')) {
         const lparas = (sec.paras && sec.paras.length) ? sec.paras.slice() : (sec.list || []).slice();
         /* لا نصّ استماع في الكتاب: السكشن بيتشال بالكامل بدل زر بيكشف «مفيش نصّ» */
@@ -1486,6 +1502,7 @@ for (const g of D.grades) {
         body += sec.exercises.map((it, n) => '<div class="sq"><p><strong>' + ar(n + 1) + '.</strong> ' + qmd(it.q) + '</p>' +
           ((it.o && it.o.length) ? '<ul>' + it.o.map((o) => '<li>' + qmd(o) + '</li>').join('') + '</ul>' : '') + '</div>').join('');
       }
+      if (_vidFor[si] && _vidFor[si].length) body += _vidFor[si].map((v) => videoCard(v.id, v.t)).join('');
       body += isScript ? '</div></details></section>' : '</div></section>';
     });
     const items = Q[g.id + ':' + i] || [];

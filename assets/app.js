@@ -1643,20 +1643,41 @@
           body: '<div class="card lsec">' + lt.map(function (x) { return '<p>' + rich(x) + '</p>'; }).join('') + '</div>' });
       }
       /* فيديو الدرس (lazy): مش بنحمّل iframe غير لما الطالب يدوس — والدرس ممكن يكون فيه أكتر من فيديو */
+      var vidCardHTML = function (v) {
+        var _u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+        return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(v.id) + '">' +
+          '<a class="vidplay" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
+          '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+          '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
+          '<a class="vidbar" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
+          '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
+          (v.t ? '<p class="vidcap">' + esc(v.t) + '</p>' : '') + '</div>';
+      };
       var _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
       _vids = _vids.filter(function (v) { return v && v.id; });
-      if (_vids.length) {
-        secs.push({ id: 'video', h: 'فيديو الدرس', open: true,
-          body: _vids.map(function (v) {
-            var _u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
-            return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(v.id) + '">' +
-              '<a class="vidplay" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
-              '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
-              '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
-              '<a class="vidbar" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
-              '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
-              (v.t ? '<p class="vidcap">' + esc(v.t) + '</p>' : '') + '</div>';
-          }).join('') });
+      /* كل فيديو في القسم اللي بيخصه: بنطابق عنوان الفيديو مع عنوان القسم،
+         واللي ملقاش قسم بيخصه يفضل في بلوك «فيديو الدرس» */
+      var _vidFor = {}, _vidsRest = [];
+      (function () {
+        var vn = function (x) {
+          return String(x || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+            .replace(/[\u0649\u064A]/g, '\u064A').replace(/\u0629/g, '\u0647')
+            .replace(/[\u00AB\u00BB"'\u061F?:.\u060C\u061B!,]/g, ' ').replace(/\s+/g, ' ').trim();
+        };
+        _vids.forEach(function (v) {
+          var vt = vn(v.t), kk = -1;
+          if (vt.length >= 4) {
+            (c.sections || []).forEach(function (sec, si) {
+              if (kk > -1) return;
+              var h = vn(sec.h);
+              if (h && (h === vt || h.indexOf(vt) > -1 || vt.indexOf(h) > -1)) kk = si;
+            });
+          }
+          if (kk > -1) { (_vidFor[kk] = _vidFor[kk] || []).push(v); } else { _vidsRest.push(v); }
+        });
+      })();
+      if (_vidsRest.length) {
+        secs.push({ id: 'video', h: 'فيديو الدرس', open: true, body: _vidsRest.map(vidCardHTML).join('') });
       }
       if (c.goals && c.goals.length) {
         secs.push({ id: 'goals', h: 'أهداف الدرس', open: true,
@@ -1673,7 +1694,8 @@
         var empty = !((sec.paras && sec.paras.length) || (sec.list && sec.list.length) || (sec.table && sec.table.length) || (sec.dictHeads && sec.dictHeads.length) ||
           (sec.verses && sec.verses.length) || (sec.exercises && sec.exercises.length) || (sec.free && sec.free.length) ||
           (sec.blocks && sec.blocks.length) ||
-          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) || (sec.flow && sec.flow.length));
+          (sec.rubric && sec.rubric.rows && sec.rubric.rows.length) || (sec.flow && sec.flow.length) ||
+          (_vidFor[k] && _vidFor[k].length));
         if (empty) return;
         /* «تدريبات»: بتتعرض من بيانات الدرس زي باقي الأقسام.
            استثناء واحد: لو الدرس ليه بيانات في محرّك التمارين التفاعلية، المحرّك هو اللي بيعرضها. */
@@ -1857,6 +1879,7 @@
           body: listenCard('l:' + g.id + ':' + i, lparas) + (_lp ? '<div class="laudio2">' + _lp + '</div>' : '') });
         return;
       }
+      if (_vidFor[k] && _vidFor[k].length) inner += _vidFor[k].map(vidCardHTML).join('');
       secs.push({ id: 's' + k, h: secH, page: secPage, open: sec.open === false ? false : true, body: inner });
       });
       /* درس ليه بيانات في محرّك التمارين ومفيهوش قسم «تدريبات»: نضيفه آخر الصفحة عشان المحرّك يركّب فيه */
