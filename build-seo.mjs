@@ -385,8 +385,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    الإطار بيتبني وقت الضغط من youtube-nocookie (مفيش كوكيز إعلانات قبل التشغيل). */
 function videoCard(id, label) {
   const u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
-  return '<p class="vidlink" data-yt="' + esc(id) + '"><a data-ytlink="1" href="' + u + '" target="_blank" rel="noopener">' +
-    'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a></p>';
+  return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(id) + '">' +
+    '<a class="vidplay" data-ytlink="1" href="' + u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
+    '<img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+    '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
+    '<a class="vidbar" data-ytlink="1" href="' + u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
+    '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
+    (label ? '<p class="vidcap">' + esc(label) + '</p>' : '') + '</div>';
 }
 function videoSection(list) {
   return '<section class="section vidsec"><div class="section-head"><h2>فيديو الدرس</h2>' +

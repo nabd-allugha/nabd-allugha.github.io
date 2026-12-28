@@ -1645,8 +1645,13 @@
       /* فيديو الدرس (lazy): مش بنحمّل iframe غير لما الطالب يدوس — والدرس ممكن يكون فيه أكتر من فيديو */
       var vidCardHTML = function (v) {
         var _u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
-        return '<p class="vidlink" data-yt="' + esc(v.id) + '"><a data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener">' +
-          'لو حابب تسمع الشرح كامل من على اليوتيوب دوس هنا</a></p>';
+        return '<div class="viditem"><div class="card vidcard" data-yt="' + esc(v.id) + '">' +
+          '<a class="vidplay" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener" aria-label="شوف الشرح كامل على يوتيوب">' +
+          '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+          '<span class="vidbtn" aria-hidden="true">\u25B6</span></a></div>' +
+          '<a class="vidbar" data-ytlink="1" href="' + _u + '" target="_blank" rel="noopener"><span>شوف الشرح كامل على يوتيوب</span>' +
+          '<span class="vibico" aria-hidden="true">\u2197</span></a>' +
+          (v.t ? '<p class="vidcap">' + esc(v.t) + '</p>' : '') + '</div>';
       };
       var _vids = (c.videos && c.videos.length) ? c.videos : ((c.video && c.video.id) ? [c.video] : []);
       _vids = _vids.filter(function (v) { return v && v.id; });
