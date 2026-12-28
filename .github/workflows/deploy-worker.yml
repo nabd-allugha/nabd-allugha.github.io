@@ -1,0 +1,33 @@
+name: deploy-worker
+# ينشر الـWorker nabd-admin على Cloudflare بالتوكن الموجود أصلًا في أسرار الريبو
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/**'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: نشر الـWorker
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: 6404e2f3d7e87faf59141bffe4f4d1dd
+        run: |
+          set -e
+          cd deploy
+          code=$(curl -s -o resp.json -w '%{http_code}' -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/${ACC}/workers/scripts/nabd-admin" \
+            -H "Authorization: Bearer ${CF_TOKEN}" \
+            -F 'metadata=@worker-meta.json;type=application/json' \
+            -F 'nabd-admin-worker.js=@nabd-admin-worker.js;type=application/javascript+module')
+          echo "HTTP ${code}"
+          cat resp.json
+          test "$code" = "200"

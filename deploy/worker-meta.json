@@ -1,0 +1,7 @@
+{
+  "main_module": "nabd-admin-worker.js",
+  "compatibility_date": "2025-01-01",
+  "bindings": [
+    { "type": "kv_namespace", "name": "KV", "namespace_id": "6ee39e6b20ca4d93977c3ebd8f3eb144" }
+  ]
+}
