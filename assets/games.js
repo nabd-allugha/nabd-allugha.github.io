@@ -485,7 +485,8 @@
       '<p class="page-sub">ألعاب على محتوى الدروس نفسها — كل لعبة ليها هدف تعليمي مكتوب تحتها. اختار الباب اللي عايز تتدرّب عليه.</p>';
     var famChips = '<button type="button" class="gpchip on" data-fam="all">الكل</button>' +
       FAMILIES.map(function (f) { return '<button type="button" class="gpchip" data-fam="' + f.id + '">' + esc(f.name) + '</button>'; }).join('');
-    h += '<div class="gpfam"><span class="gpfam-l">بالباب:</span>' + famChips + '</div>';
+    h += '<div class="gpfam-wrap" data-gpfam-wrap><div class="gpfam" data-gpfam><span class="gpfam-l">بالباب:</span>' + famChips + '</div>' +
+      '<span class="gpmore" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></svg></span></div>';
     FAMILIES.forEach(function (f) {
       var ts = TYPES.filter(function (t) { return t.fam === f.id; });
       if (!ts.length) return;
@@ -1066,12 +1067,28 @@
     else drawMcq();
   };
 
+  /* شرائح «بالباب»: سطر واحد بسكرول أفقي — السهم والتدرّج يختفوا عند آخر الصف */
+  function famScrollSync(host) {
+    var root = host || document;
+    var f = root.querySelector('[data-gpfam]'), w = root.querySelector('[data-gpfam-wrap]');
+    if (!f || !w) return;
+    var end = f.scrollWidth - f.clientWidth;
+    var atEnd = Math.abs(f.scrollLeft) >= end - 4;
+    w.classList.toggle('at-end', atEnd);
+    if (!f.__famBound) {
+      f.__famBound = 1;
+      f.addEventListener('scroll', function () { famScrollSync(host); }, { passive: true });
+      window.addEventListener('resize', function () { famScrollSync(host); });
+    }
+  }
+
   window.NABD_gamesPage = function (host, sub) {
     if (!host) return;
     if (!sub || sub.length === 0) {
       /* صفحة الألعاب الستاتيكية فيها الكروت مكتوبة في الـHTML وقت البناء —
          منمسحهاش ومنحسبش حاجة، بنربط فلتر «بالباب» بس */
       if (!host.hasAttribute('data-games-static')) host.innerHTML = pageHtml();
+      famScrollSync(host);
       var famSel = 'all', typeSel = 'all';
       function applyFilter() {
         host.querySelectorAll('[data-fam-block]').forEach(function (sec) {

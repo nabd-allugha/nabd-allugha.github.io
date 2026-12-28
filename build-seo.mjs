@@ -1996,9 +1996,11 @@ function gstage(tid) {
   };
   const gnum = (n) => { const w = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩']; return String(n).split('').map((d) => w[+d]).join(''); };
   const gCountLabel = (n) => n === 0 ? 'قريب' : (n === 1 ? 'لعبة واحدة' : gnum(n) + ' لعبة');
-  const hubChips = '<div class="gpfam"><span class="gpfam-l">بالباب:</span>' +
+  const hubChips = '<div class="gpfam-wrap" data-gpfam-wrap><div class="gpfam" data-gpfam><span class="gpfam-l">بالباب:</span>' +
     '<button type="button" class="gpchip on" data-fam="all">الكل</button>' +
-    GFAMILIES.map((f) => '<button type="button" class="gpchip" data-fam="' + f.id + '">' + esc(f.name) + '</button>').join('') + '</div>';
+    GFAMILIES.map((f) => '<button type="button" class="gpchip" data-fam="' + f.id + '">' + esc(f.name) + '</button>').join('') + '</div>' +
+    '<span class="gpmore" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></svg></span></div>' +
+    '<script>(function(){function s(){var f=document.querySelector("[data-gpfam]"),w=document.querySelector("[data-gpfam-wrap]");if(!f||!w)return;var e=f.scrollWidth-f.clientWidth;w.classList.toggle("at-end",Math.abs(f.scrollLeft)>=e-4);}s();var f=document.querySelector("[data-gpfam]");if(f){f.addEventListener("scroll",s,{passive:true});window.addEventListener("resize",s);}})();</script>';
   const hubSections = GFAMILIES.map((f) => {
     const ts = GTYPESARR.filter((t) => t.fam === f.id);
     if (!ts.length) return '';

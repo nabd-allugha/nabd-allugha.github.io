@@ -751,10 +751,16 @@ body.search-open{overflow:hidden}
 
 /* ---------- صفحة الألعاب ---------- */
 .gpage{padding-bottom:28px}
-.gpfam{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}
+.gpfam-wrap{position:relative}
+.gpfam{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding-inline:14px}
+.gpfam::-webkit-scrollbar{display:none;height:0}
+.gpfam-wrap::after{content:"";position:absolute;top:0;bottom:14px;inset-inline-end:0;width:74px;z-index:1;background:linear-gradient(to right,var(--bg,#FDF2DC) 0%,var(--bg,#FDF2DC) 34%,rgba(253,242,220,.55) 68%,rgba(253,242,220,0) 100%);pointer-events:none}
+.gpfam-wrap .gpmore{position:absolute;z-index:2;inset-inline-end:8px;top:50%;transform:translateY(-58%);width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;box-shadow:0 6px 14px -8px rgba(0,0,0,.55);pointer-events:none}
+.gpfam-wrap .gpmore svg{width:16px;height:16px;stroke:var(--navy);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gpfam-wrap.at-end::after,.gpfam-wrap.at-end .gpmore{display:none}
 .gpfam::--scrollbar{display:none}
 .gpfam-l{flex:0 0 auto;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}
-.gpchip{flex:0 0 auto;width:auto;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.gpchip{flex:0 0 auto;width:auto;scroll-snap-align:center;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
 .gpchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .gfam{margin:16px 0 6px}
 .gfam-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
