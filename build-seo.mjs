@@ -824,7 +824,7 @@ const adminBody = `
 <script>
 (function(){
   var API_P='https://nabd-allugha.pages.dev/api/admin';
-  var API_W='https://nabd-admin.nabd-allugha.workers.dev/api/admin';
+  var API_W='https://nabd-admin.nabd-allugha.workers.dev/adm/admin';
   /* مسار بديل على نفس الـWorker مش بيبدأ بـ/api/ — تطبيق الأندرويد بيعترض أي مسار /api/ */
   var API_A='https://nabd-admin.nabd-allugha.workers.dev/adm/admin';
   var APIK='nabd_admin_api';
