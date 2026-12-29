@@ -524,7 +524,7 @@ const MODELS = {
   title: 'النماذج الاسترشادية — تالتة إعدادي',
   count: 17,
   pages: 55,
-  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1/nabd-models-p3-term1.pdf',
+  url: 'https://github.com/nabd-allugha/nabd-allugha.github.io/releases/download/models-p3-term1-v2/nabd-models-p3-term1-v2.pdf',
   /* النموذجان ١٦ و١٧ — ملفات مستقلة، الـ١٥ ملف بتاعهم ما اتغيّرش */
   extra: [
     { n: 16, name: 'النموذج الاسترشادي السادس عشر', pages: 3, withAnswers: true,
