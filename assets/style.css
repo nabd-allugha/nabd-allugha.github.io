@@ -1329,7 +1329,7 @@ a.icon-btn:hover{text-decoration:none}
     border-top:1px solid rgba(32,56,100,.10);font-size:13px;line-height:1.85;color:var(--muted)}
   .ltbl.lvocab>.trow>.vx[data-l]:not([data-l=""]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
   .ltbl.lvocab>.trow>.vx[data-l]:not([data-l=""])::before{content:attr(data-l) ":";font-weight:700;color:#8a6d14;font-size:12.5px;line-height:1.85}
-  .ltbl>.trow>.tcell:empty{display:none!important}
+  .ltbl>.trow>.tcell:empty:not(input):not(textarea):not(select){display:none!important}
   .ltbl.lvdots>.trow{display:grid;grid-template-columns:minmax(0,1fr) 84px}
   .ltbl.khatt>.trow{display:grid;grid-template-columns:1fr 1fr}
   /* «أصنع قاموسي»: صف العناوين يفضل فوق الخانات عشان الطالب يعرف يكتب إيه */
